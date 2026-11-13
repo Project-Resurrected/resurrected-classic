@@ -1,0 +1,10 @@
+{
+  "name": "ResurrectedClassic",
+  "savepath": "ResurrectedClassic/",
+  "title": "Resurrected Classic",
+  "version": "0.1.0-dev",
+  "extendedSaves": true,
+  "plugins": [],
+  "description": "Development scaffold for Resurrected Classic; gameplay remains stock D2R until rules are implemented."
+}
+

@@ -1,0 +1,22 @@
+# Copy to ignored modkit-testing.toml only in a prepared Windows test environment.
+# Configure and reserve dedicated slots before use; no slots are assigned by this scaffold.
+[game]
+install_dir = "C:/Program Files (x86)/Diablo II Resurrected"
+slots_dir = "D:/resurrected-classic-slots"
+slot_count = 3
+client_size = [1920, 1080]
+[mod]
+name = "Resurrected Classic"
+folder = "ResurrectedClassic"
+plugins_subdir = "../../d2rloader/plugins"
+plugin_dlls = ["core-rules.dll", "core-maps.dll", "core-ui.dll"]
+[saves]
+root = "~/Saved Games/Diablo II Resurrected/mods"
+slot1_name = "{folder}"
+slot_name = "{folder}-s{slot}"
+[runs]
+dir = "~/resurrected-classic-runs"
+[checks]
+modules = ["stock_checks", "scaffold_checks"]
+paths = ["tests/game"]
+

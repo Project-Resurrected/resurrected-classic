@@ -1,0 +1,17 @@
+[project]
+repo = "synpoox/resurrected-classic"
+default_branch = "main"
+glossary = "GLOSSARY.md"
+adr_dir = "docs/adr"
+[issues]
+prs_are_triage_surface = false
+wayfinder = false
+[branches]
+ticket = "ticket/"
+research = "research/"
+keep = ["research/*", "backup/*"]
+[testing]
+game_slots = []
+generated = ["generated/", "out/"]
+junctions = []
+

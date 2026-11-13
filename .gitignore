@@ -1,0 +1,13 @@
+out/
+generated/
+d2r-data/
+.toolkit/
+classic-data/
+plugin/build/
+dist/
+coverage/
+__pycache__/
+*.py[cod]
+modkit-testing.toml
+.d2r-local*
+

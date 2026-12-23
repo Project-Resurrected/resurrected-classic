@@ -17,7 +17,7 @@ jobs:
       - name: Check out pinned toolkit
         uses: actions/checkout@v4
         with:
-          repository: synpoox/d2rAI-toolkit
+          repository: Project-Resurrected/d2rAI-toolkit
           ref: ${{ steps.pin.outputs.sha }}
           path: .toolkit
           token: ${{ secrets.TOOLKIT_READ_TOKEN || github.token }}

@@ -1,5 +1,6 @@
 name: Scaffold checks
-on: [push, pull_request, workflow_dispatch]
+# Started by hand only (AGENTS.md).
+on: workflow_dispatch
 permissions:
   contents: read
 jobs:

@@ -58,7 +58,8 @@ It builds the data, delegates configured test slots to slot_install.py, and copi
 as in pd2-resurrected. Slot locks are managed by the toolkit. Use a dedicated copy; no test slot is assigned here.
 The mod has its own extended-save folder and requires D2RLoader. Do not reuse real characters.
 
-CI runs portable checks only; it installs dependencies inside its disposable GitHub runner.
+CI is started by hand only, when a clean machine is the thing being tested; no PR or merge needs it (AGENTS.md).
+It runs portable checks only and installs dependencies inside its disposable GitHub runner.
 If the toolkit is private, configure TOOLKIT_READ_TOKEN with read access to it; the repository token alone may
 not read another private repository. No self-hosted PC or game runner is configured.
 

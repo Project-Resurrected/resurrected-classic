@@ -1,7 +1,7 @@
 # Resurrected Classic
 
-Development scaffold for a Diablo II: Resurrected mod, using [d2rAI-toolkit](https://github.com/synpoox/d2rAI-toolkit)
-and the architecture of [pd2-resurrected](https://github.com/synpoox/pd2-resurrected).
+Development scaffold for a Diablo II: Resurrected mod, using [d2rAI-toolkit](https://github.com/Project-Resurrected/d2rAI-toolkit)
+and the architecture of [pd2-resurrected](https://github.com/Project-Resurrected/pd2-resurrected).
 
 **Status: scaffold only.** Gameplay is stock D2R. A classic patch/ruleset and reference baseline have not been chosen.
 Nothing is installed on your PC by creating this repository or running its cloud checks.

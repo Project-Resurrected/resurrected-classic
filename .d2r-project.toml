@@ -1,5 +1,5 @@
 [project]
-repo = "synpoox/resurrected-classic"
+repo = "Project-Resurrected/resurrected-classic"
 default_branch = "main"
 glossary = "GLOSSARY.md"
 adr_dir = "docs/adr"

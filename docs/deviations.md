@@ -9,5 +9,5 @@ still plays like D2R's Classic mode; what is not ported yet is not a deviation a
 | Flee, blind and freeze on hit | Every hit, whatever number the item holds | Flee on every hit; blind at most 99%, and less against monsters far above your level. The item shows its own number (blind and freeze +25) | D2R turns the number into a chance |
 | Magic and exploding arrow items | No level | Shown as level 1 | D2R needs a level |
 | The Eye of Etlich, cold length | 50 to 299 frames | 50 to 255 frames | D2R saves this in 8 bits |
-| Enhanced damage on an item | Minimum and maximum damage roll their percentage separately | One roll for both | D2R has one roll; the range is the same |
+| Enhanced damage on an item | Minimum and maximum damage roll their percentage separately | One roll for both | D2R has one roll. The range is the same, and so is the extra point on the weapon's own damage |
 | Names of rare items | Own list of item types for each word | D2R's list, slightly different for about one word in four | Only the name changes |

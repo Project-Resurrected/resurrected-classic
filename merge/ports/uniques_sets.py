@@ -55,6 +55,16 @@ def set_bonuses(reference) -> Table:
     return Table("sets", ["name", *header(8)], rows)
 
 
+def unique_items(reference) -> Table:
+    """The mods past `nummods` are never applied (0x6fdb9cb0): SuperKhalimFlail lists six and counts five."""
+    table = reference.table("uniqueitems")
+    names = [column.lower() for column in table.header]
+    for row in table.records():
+        for n in range(int(row[names.index("nummods")]) + 1, 11):
+            row[names.index(f"itemmod{n}code")] = ""
+    return table
+
+
 UNIQUE_MODS, FULL_SET = {}, {}
 for n in range(1, 11):
     UNIQUE_MODS |= mod(f"itemmod{n}", (f"prop{n}", f"par{n}", f"min{n}", f"max{n}"))
@@ -70,9 +80,10 @@ def empty(*names: str) -> dict:
 port({
     "uniqueitems": Rule(
         key=("name", "index"),
+        source=unique_items,
         cols=UNIQUE_MODS | empty(*(f"{part}{n}" for n in (11, 12) for part in ("prop", "par", "min", "max"))) | {
             "code": "code", "diablocloneweight": absent, "lvl": ANY_LEVEL,
-            "lvl req": absent,  # 0x6fdbd2c0 asks for a level on magic, rare and set items only
+            "lvl req": absent,  # 0x6fdbd2c0 takes no level from the unique itself, only from + skills and exceptional bases
             # 1.06b has no switch for a row (loader 0x6fd8d590). It takes the first unique of a base that this game has
             # not dropped yet; until a hook does that, the rings and amulets are equally likely.
             "spawnable": always("1"), "rarity": always("1"),

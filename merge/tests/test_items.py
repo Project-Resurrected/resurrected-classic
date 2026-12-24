@@ -1,4 +1,5 @@
 """Item mods and affixes. The classes that need the 1.06b reference or D2R's tables are skipped where those are missing."""
+import json
 import sys
 import unittest
 from pathlib import Path
@@ -132,9 +133,43 @@ class AffixPoolTests(unittest.TestCase):
                     rolled[name] |= now.keys()
         self.assertEqual({name: len(rows) for name, rows in rolled.items()}, {"magicprefix": 86, "magicsuffix": 108})
 
+    def test_mods_match_d2rs_own_classic_rows(self):
+        """D2R's version 0 rows came from the same game, so they check the property mapping from outside. The maximum is
+        left out: the port lowers it on purpose."""
+        def mods(row):
+            return [(row[f"mod{n}code"], row[f"mod{n}param"] or "0", row[f"mod{n}min"] or "0") for n in (1, 2, 3)]
+
+        different, compared = set(), 0
+        for name in ("magicprefix", "magicsuffix"):
+            for ours, theirs in zip(dicts(build(name)), dicts(d2r_table(name)), strict=True):
+                if theirs["version"] == "0" and theirs["mod1code"]:
+                    compared += 1
+                    different |= {(ours["name"], a, b) for a, b in zip(mods(ours), mods(theirs)) if a != b}
+        self.assertEqual(compared, 86 + 108)
+        self.assertEqual(different, set())
+
     def test_affix_ids_stay(self):
         for name in ("magicprefix", "magicsuffix", "uniqueitems", "setitems", "sets"):
             self.assertEqual([row[0] for row in build(name).rows], [row[0] for row in d2r_table(name).rows])
+
+
+@unittest.skipUnless(REFERENCE, "needs the 1.06b reference and D2R's tables")
+class UniqueTests(unittest.TestCase):
+    def test_mods_past_the_count_are_left_out(self):
+        rows = {row["index"]: row for row in dicts(build("uniqueitems"))}
+        self.assertEqual([rows["SuperKhalimFlail"][f"prop{n}"] for n in (4, 5, 6)], ["att", "manasteal", ""])
+
+
+@unittest.skipUnless(REFERENCE, "needs the 1.06b reference and D2R's tables")
+class ResistanceTests(unittest.TestCase):
+    def test_each_of_the_four_rolls(self):
+        """D2R's function 1 rolls, function 3 repeats the first roll. The gate lets these cells change, not that they do."""
+        ops = json.loads((merge_106b.ROOT / "patches" / "020-resistances.json").read_text("utf-8"))["ops"]
+        changed = next(op["set"] for op in ops if op["key"] == "res-all")
+        for bank in merge_106b.BANKS:
+            row = next(row for row in dicts(d2r_table("properties", bank)) if row["code"] == "res-all") | changed
+            self.assertEqual([(row[f"func{n}"], row[f"stat{n}"]) for n in range(1, 6)],
+                             [("1", "fireresist"), ("1", "lightresist"), ("1", "coldresist"), ("1", "poisonresist"), ("", "")])
 
 
 @unittest.skipUnless(REFERENCE, "needs the 1.06b reference and D2R's tables")

@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Initial development scaffold; no gameplay changes.
+- Development scaffold.
 - Baseline fixed: Diablo II 1.06b. Plugins renamed to classic-* and loaded from the mod's own folder.
 - Weapon damage and reach from 1.06b. Normal base items have no level requirement.
 - New characters are Classic characters of the five classes only, in both graphics modes, and cannot be converted to the expansion.
@@ -36,3 +36,6 @@
 - Monster hits, champions, enchanted uniques, their explosions, hit recovery and usable corpses follow 1.06b.
 - The bolts of cantors, vampires, Mephisto and Doom Knights grow with the monster's level.
 - Freezing Arrow's blast carries the bow's damage, and Multiple Shots bosses fire 3 or 5 missiles, Lightning Enchanted bolts included. Fist of the Heavens can be cast without a target. Skeletal mages' missiles and the skeletons' speed follow 1.06b.
+- Skill tooltips say what the skills do here: arrows and javelins that always hit, the real mana of Double Swing, Frenzy, Prayer and
+  Sanctuary, the damage taken under Decrepify and Berserk, and no promises the build does not keep, in every language.
+- Player notes, and one command that builds a release candidate archive.

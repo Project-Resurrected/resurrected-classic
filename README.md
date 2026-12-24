@@ -3,8 +3,12 @@
 Diablo II **1.06b** (pre-expansion, five classes, four acts) recreated in Diablo II: Resurrected, using [d2rAI-toolkit](https://github.com/Project-Resurrected/d2rAI-toolkit)
 and the architecture of [pd2-resurrected](https://github.com/Project-Resurrected/pd2-resurrected).
 
-**Status: foundation.** Gameplay is still D2R's Classic mode. The [ruleset](docs/adr/0003-ruleset.md) and its
-[reference hashes](106b-baseline.json) are fixed; the port follows the [roadmap](docs/roadmap.md).
+**Status: before the first release candidate.** The 1.06b rules are ported: characters, skills, items, drops, prices, monsters,
+their behaviour, mercenaries and the world rules. What is left is playing it through ([validation](TESTING.md)) and the owner's
+decision on publication. Nothing has been released.
+
+For players: [what it is, how to install it, what differs](docs/player-notes.md). The rules are in the
+[ruleset](docs/adr/0003-ruleset.md), what stays different from 1.06b in [deviations](docs/deviations.md).
 
 ## Structure
 
@@ -12,19 +16,19 @@ and the architecture of [pd2-resurrected](https://github.com/Project-Resurrected
 | --- | --- |
 | mod.json, patches/, assets/, files/data/ | Modkit project and authored inputs |
 | 106b-baseline.json | SHA-256 of every 1.06b reference file |
-| merge/ | 1.06b source mappings; generated data goes in ignored generated/data/ |
-| plugin/classic-rules/ | Shared rules plugin |
-| plugin/classic-maps/ | Shared map/event plugin |
-| plugin/classic-ui/ | Client-only presentation plugin |
+| merge/ | The 1.06b table converter, its rules (merge/ports/) and the diff gate; generated data goes in ignored generated/data/ |
+| plugin/classic-rules/ | Rules plugin for host and guests: combat, drops, prices, experience, monster behaviour |
+| plugin/classic-maps/ | World plugin for host and guests: portals, cow level, Atma |
+| plugin/classic-ui/ | Client-only plugin: Classic characters only, no respec |
 | third_party/loot-filter/ | The shared loot filter, a client-only plugin of its own ([docs](docs/loot-filter.md), [credits](NOTICE.md)) |
-| plugin/common/ | Project lifecycle and future project-only engine facts |
-| tools/ | Toolkit entry point, Windows build/install helpers and portable tests |
+| plugin/common/ | Project lifecycle and project-only engine facts |
+| tools/ | Toolkit entry point, Windows build, install and release candidate helpers, portable tests |
 | tests/game/ | Opt-in toolkit game checks |
-| companions/ | Default loot filter; future companion choices |
+| companions/ | Default loot filter |
 | docs/adr/, GLOSSARY.md, docs/deviations.md | Decisions, vocabulary and known gaps |
 
 See [architecture](docs/adr/0001-project-architecture.md), [roadmap](docs/roadmap.md) and [validation](TESTING.md).
-There are no PD2 content imports or gameplay hooks.
+Each gameplay hook is a part with its own off word (TESTING.md). There are no PD2 content imports.
 
 ## Developer environment
 
@@ -62,6 +66,9 @@ To install, close the target game first and use tools/install.ps1 -Game <test-ga
 It builds the data and delegates configured test slots to slot_install.py; the four DLLs go into the mod's own folder.
 Slot locks are managed by the toolkit. Use a dedicated copy; slot numbers are machine settings and are not kept here.
 The mod has its own extended-save folder and requires D2RLoader. Do not reuse real characters.
+
+`python tools/release_candidate.py` builds a versioned archive with a manifest into `dist/` from the committed tree and uploads
+nothing: [docs/release-candidate.md](docs/release-candidate.md).
 
 CI is started by hand only, when a clean machine is the thing being tested; no PR or merge needs it (AGENTS.md).
 It runs portable checks only and installs dependencies inside its disposable GitHub runner.

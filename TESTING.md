@@ -447,9 +447,38 @@ Game + 0x106 is 1 in a Classic game. What is open to it, read in build 0x6ab3782
 | Expansion recipes in the cube, runeword and upgrade recipes, the token, the Uber portals | 0x529090 skips recipes of version 100. The 51 left are 1.06b's |
 | Affixes, uniques | Rows of version 100 are not rolled; the ported pool is 1.06b's |
 | Act V | No level of Acts I to IV leads there. The portal after Diablo only works outside Classic (0x5e57e0), and D2R has a waypoint panel without Act V for Classic |
+| Items on a mercenary | Both commands that open its equipment panel stop in a Classic game (0x11bf74, 0x1e71d0) |
 | Terror Zones, Heralds, Sunder charms | See World rules |
 
 Not closed: a save file of an expansion character that the player copies into the mod's save folder still shows on the character
 screen and plays as an expansion character. Whether it can join a Classic game over TCP/IP has not been read.
 
 By hand: kill Diablo in Normal, Nightmare and Hell. The end screen shows and the next difficulty opens; no portal leads to Act V.
+
+## Release candidate (#43)
+
+| Check | Expected | Status |
+| --- | --- | --- |
+| tools/release_candidate.py on a clean commit | An archive, manifest.json and SHA256SUMS in dist/<version>/, from a build whose gates and tests passed | Passed, 2026-12-24, Windows |
+| The same with an untracked file | Refused, nothing built | Passed, 2026-12-24 |
+| Unpack the archive into the mods folder of a test copy | The game starts, every part of the three plugins says "on", a new character can be made and saved | Not run |
+
+## Qualification (milestone 8)
+
+One full pass in the game before a release candidate is called good. Nothing here has been run on the merged build. Use the archive
+of the release candidate, not a developer install, and note its commit. A row passes when nothing in it contradicts 1.06b or
+docs/deviations.md, the game never crashes, and the loader log has no error of a classic-* plugin.
+
+| # | Check | How |
+| --- | --- | --- |
+| 1 | Acts I to IV, Normal | One character from the first step to Diablo, every quest, every waypoint, the cow level once |
+| 2 | Nightmare and Hell through Hell Diablo | The same character or a prepared one; each act boss, and each boss area once |
+| 3 | Each class | Amazon, Barbarian, Necromancer, Paladin, Sorceress: create, play Act I, use each skill of the three tabs once (prepared character), read its tooltip at level 1 and 20 |
+| 4 | Softcore and hardcore | Die in both: softcore loses experience and gold and gets its corpse back, hardcore cannot enter a game again |
+| 5 | Save and reload | After each act, with items in bag, belt, cube, stash and hands, a hired mercenary and a half-done quest; all is back, only the mercenary's gained levels are gone |
+| 6 | Host and guest | Two players over TCP/IP, both with this archive: the same party through one act and an act boss; portals, shared experience, drops, a trade, a duel; swap host and guest |
+| 7 | No expansion access | The by-hand steps of "No expansion access"; no rune, jewel, charm, elite item, respec or fifth act anywhere in rows 1 to 6 |
+| 8 | Comforts | The in-game column of "D2R's conveniences in a Classic game" |
+| 9 | Languages | Read the skill tab of one class in German, Russian, Japanese and both Chinese scripts, in both graphics modes: no missing text, no cut-off line |
+| 10 | Build 95032 | Rows 1 to 9 |
+| 11 | Build 93847 | Start, create a character, play to the first quest, read the tooltips of one class, save and reload. The engine is the same one, see docs/release-candidate.md |

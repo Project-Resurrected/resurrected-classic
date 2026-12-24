@@ -799,7 +799,9 @@ void EvilHole() {
 }
 
 void Fallen() {
-    Check(FallenReach[0].expected[2] == 15 && FallenReach[0].bytes[2] == 20, "Fallen run from a death within 20, not 15");
+    Check(FallenDistance(-19, 1) == 19 && FallenDistance(20, 0) == 20, "Fallen run from a death within 20 along x");
+    Check(FallenDistance(1, 39) == 19 && FallenDistance(0, -40) == 20, "and within 40 along y");
+    Check(FallenDistance(13, 12) == 19 && FallenDistance(26, 26) == 19, "an even diagonal counts as y");
 }
 
 }  // namespace

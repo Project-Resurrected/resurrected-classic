@@ -27,7 +27,7 @@ A slot on another drive must be reached through a junction on the drive the conf
 
 Needs the cells of [docs/ai-cells.md](docs/ai-cells.md). Each part has its own word in the off list and logs `ai: <monster> (n so far)`
 the 1st, 100th and 10,000th time it thinks; the byte patches (`ai-greater-mummy`, `ai-zealot`, `ai-maggot-queen`,
-`ai-arrow-trap`, `ai-evil-hole`, `ai-fallen`) only report `on` at start. Not run in a game yet.
+`ai-arrow-trap`, `ai-evil-hole`) only report `on` at start. Not run in a game yet.
 
 | Check | Expected |
 | --- | --- |
@@ -38,7 +38,7 @@ the 1st, 100th and 10,000th time it thinks; the byte patches (`ai-greater-mummy`
 | Fetish Shaman | Raises his own dead fetishes within 100; puts Fetish Aura on a living one when you are nearer than 20 |
 | Clay Golem | Follows, fights and returns by 1.06b's leash |
 | Bats | Swoop in, bite and flutter off; no straight chase |
-| Fallen | Run when one dies within 20 tiles; their shaman raises only his own |
+| Fallen | Run when one dies within 20 along the map's x axis (screen upper left to lower right) or 40 along y (upper right to lower left); their shaman raises only his own |
 | Corpulent beside a corpse | Eats it, spits once, then runs 16 |
 | Frog demon at 20 tiles | Stays up; it dives again only beyond 32 |
 | Zakarum priest in reach | Never casts; below 33% life teleports past you |

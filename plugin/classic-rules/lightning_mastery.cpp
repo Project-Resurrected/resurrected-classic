@@ -4,8 +4,10 @@
 // shift, and at least 1 point. The percent is dm12 of the skill's own row, 5 to 75. The client's description
 // (D2Client 0x6fbb4ac0) shows the lower cost; the check whether the mana is enough (D2Common 0x6fdcce05) still asks for
 // the full one, so D2R's checks stay.
-// D2R 0x33aa00 gives the cost without a unit. The three places below hold one: the server's charge 0x436830, the client's
-// 0x2188b0 and `usmc` in the description formulas (0x33b3b0), which every "Mana Cost" line of the tab uses.
+// D2R 0x33aa00 gives the cost without a unit. Three places have one: the server's charge 0x436830, the client's 0x2188b0 and
+// `usmc` in the description formulas (0x33b3b0), which every "Mana Cost" line of the tab uses.
+// The loader has replaced 0x436830 with its own function, so both calls of it (0x43b135 for a cast and an aura's pulse, 0x43b5b4
+// for an attack) go to Charge, which lets it do its work and then gives the discount back.
 #include "byte_patch.h"
 #include "d2r.h"
 
@@ -34,22 +36,21 @@ auto InTab(int32_t skill) noexcept -> bool {
     return std::find(std::begin(Tab), std::end(Tab), skill) != std::end(Tab);
 }
 
-// Each site: load the arguments, call the plugin, put back what the code after it reads.
+// What to give back of the mana a charge took. In shares, because the charge may be a part of the full cost.
+auto Refund(int32_t spent, int32_t full, int32_t low) noexcept -> int32_t {
+    return spent <= 0 || low >= full ? 0 : spent - static_cast<int32_t>(static_cast<int64_t>(spent) * low / full);
+}
+
+// Each site but the two calls: load the arguments, call the plugin, put back what the code after it reads.
 constexpr size_t Address = 2;  // of the call's target in "mov rax,imm64" or r10
 constexpr byte_patch::Patch Sites[] = {
-    // movzx ecx,[rsi+106] / mov r8d,r14d / mov edx,ebp / call cost / mov ebx,eax / test eax,eax / jg +4 / xor eax,eax / jmp out
-    {0x4369ef, "server charge", 27,
-     {0x0f, 0xb6, 0x8e, 0x06, 0x01, 0x00, 0x00, 0x45, 0x8b, 0xc6, 0x8b, 0xd5, 0xe8, 0x00, 0x40, 0xf0, 0xff, 0x8b, 0xd8, 0x85, 0xc0,
-      0x7f, 0x04, 0x33, 0xc0, 0xeb, 0x61},
-     {0x48, 0xb8, 0, 0, 0, 0, 0, 0, 0, 0,  // mov rax,ChargeCost
-      0x45, 0x8b, 0xc6,                    // mov r8d,r14d
-      0x8b, 0xd5,                          // mov edx,ebp
-      0x48, 0x8b, 0xcf,                    // mov rcx,rdi (the unit)
-      0xff, 0xd0,                          // call rax
-      0x8b, 0xd8,                          // mov ebx,eax
-      0x85, 0xc0,                          // test eax,eax
-      0x74, 0x62,                          // je out: a cost of 0 returns 0, as before
-      0x90}},
+    // padding before 0x43acb0: a call reaches only 2 GB, the plugin is further away
+    {0x43aca1, "way to the plugin", 12,
+     {0xcc, 0xcc, 0xcc, 0xcc, 0xcc, 0xcc, 0xcc, 0xcc, 0xcc, 0xcc, 0xcc, 0xcc},
+     {0x48, 0xb8, 0, 0, 0, 0, 0, 0, 0, 0,  // mov rax,Charge
+      0xff, 0xe0}},                        // jmp rax
+    {0x43b135, "server charge of a cast", 5, {0xe8, 0xf6, 0xb6, 0xff, 0xff}, {0xe8, 0x67, 0xfb, 0xff, 0xff}},
+    {0x43b5b4, "server charge of an attack", 5, {0xe8, 0x77, 0xb2, 0xff, 0xff}, {0xe8, 0xe8, 0xf6, 0xff, 0xff}},
     // mov rcx,rbx / call 0x34a0e0 / movzx ecx,al / mov r8d,ebp / mov edx,esi / call cost / mov edi,eax
     {0x218927, "client charge", 23,
      {0x48, 0x8b, 0xcb, 0xe8, 0xb1, 0x17, 0x13, 0x00, 0x0f, 0xb6, 0xc8, 0x44, 0x8b, 0xc5, 0x8b, 0xd6, 0xe8, 0xc4, 0x20, 0x12, 0x00,
@@ -77,9 +78,11 @@ constexpr byte_patch::Patch Sites[] = {
 namespace {
 
 constexpr int UnitType = 0x00, SkillId = 0x00, MinMana = 0x226, ManaShift = 0x228, Mana = 0x22a, LvlMana = 0x22c;
-constexpr int32_t Player = 0, Mastery = 63;
+constexpr int32_t Player = 0, Mastery = 63, StatMana = 8;
 constexpr uint64_t SkillLevelById = 0x33d960;  // (unit, skill) -> level with bonuses, 0 without the skill
 constexpr uint64_t DataFlag = 0x34a0e0;        // (unit) -> which tables
+constexpr uint64_t ServerCharge = 0x436830;    // (game, unit, skill, level) -> whether the mana was enough
+constexpr uint64_t AddUnitStat = 0x2f34f0;     // (unit, stat, amount, layer)
 
 auto CostFor(d2r::Unit* unit, const uint8_t* record, int32_t level) noexcept -> int32_t {
     const int32_t mana = d2r::At<int16_t>(record, Mana), perLevel = d2r::At<int16_t>(record, LvlMana);
@@ -93,8 +96,27 @@ auto CostFor(d2r::Unit* unit, const uint8_t* record, int32_t level) noexcept -> 
     return Cost(mana + perLevel * std::max(level - 1, 0), d2r::At<uint8_t>(record, ManaShift), d2r::At<int16_t>(record, MinMana), percent);
 }
 
+auto RecordOf(d2r::Unit* unit, int32_t skill) noexcept -> const uint8_t* {
+    return d2r::api.getSkillRecord(d2r::Engine<uint8_t (*)(d2r::Unit*) noexcept>(DataFlag)(unit), skill);
+}
+
+auto Charge(void* game, d2r::Unit* unit, int32_t skill, int32_t level) noexcept -> int32_t {
+    const auto charge = d2r::Engine<int32_t (*)(void*, d2r::Unit*, int32_t, int32_t) noexcept>(ServerCharge);
+    const uint8_t* record = InTab(skill) ? RecordOf(unit, skill) : nullptr;
+    if (record == nullptr) {
+        return charge(game, unit, skill, level);
+    }
+    const int32_t full = CostFor(nullptr, record, level), low = CostFor(unit, record, level);
+    const int32_t before = d2r::api.unitStat(unit, StatMana, 0);
+    const int32_t result = charge(game, unit, skill, level);
+    if (const int32_t back = Refund(before - d2r::api.unitStat(unit, StatMana, 0), full, low); back > 0) {
+        d2r::Engine<void (*)(d2r::Unit*, int32_t, int32_t, int32_t) noexcept>(AddUnitStat)(unit, StatMana, back, 0);
+    }
+    return result;
+}
+
 auto ChargeCost(d2r::Unit* unit, int32_t skill, int32_t level) noexcept -> int32_t {
-    const uint8_t* record = d2r::api.getSkillRecord(d2r::Engine<uint8_t (*)(d2r::Unit*) noexcept>(DataFlag)(unit), skill);
+    const uint8_t* record = RecordOf(unit, skill);
     return record == nullptr ? 0 : std::max(CostFor(unit, record, level), 0);
 }
 
@@ -109,12 +131,15 @@ void InstallLightningMastery(const D2RL::PluginContext* context, char* report, s
         std::snprintf(report, size, "failed: the plugin could not be kept loaded; nothing patched");
         return;
     }
-    const void* const targets[] = {reinterpret_cast<const void*>(&ChargeCost), reinterpret_cast<const void*>(&ChargeCost),
-                                   reinterpret_cast<const void*>(&CostFor)};
+    const void* const targets[] = {reinterpret_cast<const void*>(&Charge), nullptr, nullptr,  // the two calls go to the first
+                                   reinterpret_cast<const void*>(&ChargeCost), reinterpret_cast<const void*>(&CostFor)};
+    static_assert(std::size(targets) == std::size(Sites));
     byte_patch::Patch patches[std::size(Sites)];
     for (size_t i = 0; i < std::size(Sites); ++i) {
         patches[i] = Sites[i];
-        std::memcpy(patches[i].bytes + Address, &targets[i], sizeof(targets[i]));
+        if (targets[i] != nullptr) {
+            std::memcpy(patches[i].bytes + Address, &targets[i], sizeof(targets[i]));
+        }
     }
     if (byte_patch::Apply(*context, patches, report, size)) {
         std::snprintf(report, size, "on: Lightning Mastery lowers the mana cost of its tab");

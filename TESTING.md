@@ -396,6 +396,8 @@ Not run in game yet. Each line names the part's off word in classic-rules-off.tx
 | Skeletal mages with Skeleton Mastery 0 and 10 | Their missiles have level 1 and 11 |
 | Raise Skeleton, walk away | The skeletons keep up like the mages (speed 6) |
 | `ltngmastery`: the same with less mana than Nova's full cost | It cannot be cast: 1.06b asks for the full cost |
+| `ltngmastery`, after the fix of the server's charge: Nova level 1 with Lightning Mastery 0, 1 and 20, and Fire Ball | Nova takes 15, 13 and 6 mana on the server and the client, Fire Ball 5 each time; the globe does not jump back after a cast |
+| `ltngmastery` at 20: a Charged Bolt, Teleport, Thunder Storm and Telekinesis each; then Prayer or Sanctuary active, and a Double Throw | The first four take what their panel shows; the others take the same as without the part (`ltngmastery` in classic-rules-off.txt) |
 
 ## Area radii (#29)
 

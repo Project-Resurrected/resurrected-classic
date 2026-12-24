@@ -41,3 +41,4 @@
 - Skill tooltips say what the skills do here: arrows and javelins that always hit, the real mana of Double Swing, Frenzy, Prayer and
   Sanctuary, the damage taken under Decrepify and Berserk, and no promises the build does not keep, in every language.
 - Player notes, and one command that builds a release candidate archive.
+- Lightning Mastery's lower mana cost is now charged, not only shown. A part whose code the loader has replaced reports "failed" instead of "on".

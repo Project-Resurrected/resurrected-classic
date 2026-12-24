@@ -23,7 +23,18 @@ int main() {
     Check(Cost(24, 8, 1, 15) == 21 * 256 && Cost(24, 8, 1, 63) == 9 * 256, "24 mana: 21 at 15%, 9 at 63%");
     Check(Cost(1, 7, 1, 63) == 256, "never below 1 point");
     Check(InTab(54) && !InTab(47), "Teleport, not Fire Ball");
+    Check(Refund(15 * 256, 15 * 256, 6 * 256) == 9 * 256 && Refund(15 * 256, 15 * 256, 15 * 256) == 0, "15 mana taken, 9 back");
+    Check(Refund(1920, 3840, 1536) == 1152 && Refund(0, 3840, 1536) == 0 && Refund(-9, 3840, 1536) == 0, "half a charge, none, and mana gained");
     for (const auto& site : Sites) {
+        if (site.size == 5) {
+            const auto target = [&](const uint8_t* code) {
+                int32_t distance;
+                std::memcpy(&distance, code + 1, sizeof(distance));
+                return site.rva + 5 + distance;
+            };
+            Check(target(site.expected) == ServerCharge && target(site.bytes) == Sites[0].rva, "a call of the charge goes to the plugin");
+            continue;
+        }
         Check((site.bytes[0] == 0x48 && site.bytes[1] == 0xb8) || (site.bytes[0] == 0x49 && site.bytes[1] == 0xba), "the call's target sits where the address goes");
     }
     Check(monster_bolts::Level(334, 5, 26) == 26 && monster_bolts::Level(335, 3, 60) == 60, "the monster's level");

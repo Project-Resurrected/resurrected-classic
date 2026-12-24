@@ -13,6 +13,26 @@ with no Expansion box. A character that somehow is another class is refused, and
 By hand, weapon table: a normal War Hammer shows 11 to 20 damage and a Hunter's Bow 2 to 7, with no level requirement.
 `drcap` shows only on monsters: no 1.06b item grants physical resistance.
 
+## Item generation (#14)
+
+Not run in game. plugin/tests checks the odds; these check that the hooks reach the game. The regular drop chance and the elite
+drops also need 1.06b's treasure classes (#11).
+
+| Check | Expected |
+| --- | --- |
+| Plugin log | `itemrolls`, `itemquality` and `dropchance` say `on:`; each stays off with its word in the off switch |
+| 200 or more kills in one area with 1 player, then with 4 | Drops from about 20% of plain monsters, then about 80%; never above 90% |
+| 1,000 or more normal items from plain level 30 monsters, no magic find | Magic 3.4%, set 1.0%, rare 0.6%, unique 0.1% |
+| The same with 300% magic find on the killer | Magic 13.4%, set 4.0%, rare 2.3%, unique 0.4% |
+| Champions, uniques and act bosses, Acts 1 to 3 | The elite drop is always magic |
+| The same in Act 4 | Magic, about 1 in 8 rare; never set or unique |
+| Normal, Nightmare and Hell drops | Exceptional bases 0%, 10%, 20%; from elites 0%, 20%, 40%; never a unique or set one |
+| 100 or more plain normal items that can have sockets | 33% have them, always the base's maximum (at most 3, a helm 2). Superior items have none |
+| Rare items | 4 to 6 affixes, none with a level above the item's level + 2 |
+| Sets and uniques from low-level monsters | Can drop above the item's level; a second copy of a unique in one game never drops |
+| Gambling in Nightmare and Hell | No exceptional items |
+| Chests with 1 and with 8 players | The same amount of loot |
+
 Copy modkit-testing.example.toml to ignored modkit-testing.toml in a Windows test environment and configure paths.
 Lock one of the slots the machine's slot registry gives resurrected-classic before using it.
 Use MODKIT_TESTING_CONFIG and MODKIT_RUN with toolkit testing/game_slots.py and slot_install.py.

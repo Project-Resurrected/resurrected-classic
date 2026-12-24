@@ -160,16 +160,27 @@ class UniqueTests(unittest.TestCase):
         self.assertEqual([rows["SuperKhalimFlail"][f"prop{n}"] for n in (4, 5, 6)], ["att", "manasteal", ""])
 
 
+def patched(patch, table, key, bank):
+    """D2R's row with the changes of a patches/ file. The gate lets those cells change; it does not ask that they do."""
+    ops = json.loads((merge_106b.ROOT / "patches" / patch).read_text("utf-8"))["ops"]
+    row = next(row for row in d2r_table(table, bank).records() if row[0] == key)
+    return merge_106b.as_dict(d2r_table(table, bank), row) | next(op["set"] for op in ops if op["key"] == key)
+
+
 @unittest.skipUnless(REFERENCE, "needs the 1.06b reference and D2R's tables")
-class ResistanceTests(unittest.TestCase):
+class PatchTests(unittest.TestCase):
     def test_each_of_the_four_rolls(self):
-        """D2R's function 1 rolls, function 3 repeats the first roll. The gate lets these cells change, not that they do."""
-        ops = json.loads((merge_106b.ROOT / "patches" / "020-resistances.json").read_text("utf-8"))["ops"]
-        changed = next(op["set"] for op in ops if op["key"] == "res-all")
+        """D2R's function 1 rolls, function 3 repeats the first roll."""
         for bank in merge_106b.BANKS:
-            row = next(row for row in dicts(d2r_table("properties", bank)) if row["code"] == "res-all") | changed
+            row = patched("020-resistances.json", "properties", "res-all", bank)
             self.assertEqual([(row[f"func{n}"], row[f"stat{n}"]) for n in range(1, 6)],
                              [("1", "fireresist"), ("1", "lightresist"), ("1", "coldresist"), ("1", "poisonresist"), ("", "")])
+
+    def test_enhanced_damage_leaves_throw_damage_alone(self):
+        for bank in merge_106b.BANKS:
+            for end in ("min", "max"):
+                row = patched("021-throw-damage.json", "itemstatcost", f"item_{end}damage_percent", bank)
+                self.assertEqual([row[f"op stat{n}"] for n in (1, 2, 3)], [f"{end}damage", f"secondary_{end}damage", ""])
 
 
 @unittest.skipUnless(REFERENCE, "needs the 1.06b reference and D2R's tables")

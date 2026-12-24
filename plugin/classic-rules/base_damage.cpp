@@ -1,13 +1,17 @@
 // basedamage: enhanced damage also adds one point to the weapon's own minimum and maximum damage, as in 1.06b.
 //
-// 1.06b D2Common 0x6fdb9460, which rolls every item mod: for a percentage it also writes the table's damage + 1 on the
-// item, the maximum (stat 22) with stat 17 and the minimum (stat 21) with stat 18. Enhanced damage (0x6fdb9b50) sends
-// both. A unique item goes the same way without a percentage, so its plain "+ to minimum damage" raises the minimum too.
-// It writes the point, it does not add it, so two mods still give one. A two-handed grip adds the difference of the two
-// table pairs on top (D2Game 0x6fd1e130), so the point counts there; a thrown weapon's pair (stats 159, 160) stays.
+// 1.06b D2Common 0x6fdb9460, which rolls every item mod: when enhanced damage (0x6fdb9b50) calls it, it also writes the
+// table's damage + 1 on the item, the maximum (stat 22) with stat 17 and the minimum (stat 21) with stat 18. Plain
+// "+ to minimum damage" (0x6fdb9420) does not ask for that. It writes the point, it does not add it, so two mods still
+// give one. A thrown weapon's pair (stats 159, 160) gets neither the point nor the percentage (patches/021).
+//
+// Not ported, the owner decides: 1.06b multiplies the one-hand pair only. A two-handed grip then adds the plain
+// difference of the two table pairs (D2Game 0x6fd1e157, screen 0x6fbb50af, tooltip 0x6fb93513), so a Great Sword with
+// 100% does 39-62. D2R multiplies the two-hand pair, 52-86 with the point.
 //
 // D2R 0x3d0720 writes the table's damage without the point. The damage is not in the save: the item decoder (0x378860,
-// saves and network) writes the table's again. So the point is set after both, from the mods the item holds.
+// saves and network) writes the table's again. So the point is set after both, from the mods the item holds. An
+// ethereal weapon would lose it on a reload, but a drop is only ethereal from item version 100 (0x4432b3); Classic makes 2.
 // D2R 0x3d0c50 also turns a percentage worth less than one point into "+1 to maximum damage"; 1.06b keeps the percentage.
 #include "base_damage.h"
 #include "byte_patch.h"
@@ -22,7 +26,6 @@ using d2r::Engine;
 using d2r::Unit;
 
 constexpr int32_t Weapon = 0x2d;  // itemtypes row
-constexpr int32_t UniqueQuality = 7;
 constexpr int32_t MagicList = 0x40;
 constexpr uint64_t ApplyProperty = 0x3d4620;
 constexpr uint64_t DecodeItem = 0x378860;
@@ -59,17 +62,12 @@ void SetPoint(Unit* item) noexcept {
     if (mods == nullptr || record == nullptr) {
         return;
     }
-    const bool unique = Engine<int32_t (*)(Unit*) noexcept>(rva::ItemQuality)(item) == UniqueQuality;
-    const auto mod = [&](int32_t stat) {
-        return Engine<int32_t (*)(uint32_t, void*, int32_t, int32_t) noexcept>(rva::ListStatValue)(flag, mods, stat, 0);
-    };
     for (const Side& side : Sides) {
-        if (!base_damage::HasPoint(mod(side.percent), unique, mod(side.stat) != 0 || mod(side.twoHandStat) != 0)) {
-            continue;
-        }
+        const int32_t percent = Engine<int32_t (*)(uint32_t, void*, int32_t, int32_t) noexcept>(rva::ListStatValue)(
+            flag, mods, side.percent, 0);
         for (const auto& [stat, column] : {std::pair {side.stat, side.table}, std::pair {side.twoHandStat, side.twoHandTable}}) {
             const int32_t now = Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(rva::UnitBaseStat)(item, stat, 0);
-            const int32_t want = base_damage::WithPoint(now, record[column]);
+            const int32_t want = base_damage::WithPoint(now, record[column], percent);
             if (want != now) {
                 Engine<void (*)(Unit*, int32_t, int32_t, int32_t) noexcept>(rva::SetUnitStat)(item, stat, want, 0);
             }

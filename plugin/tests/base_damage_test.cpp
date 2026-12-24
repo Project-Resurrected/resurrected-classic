@@ -14,16 +14,11 @@ void Check(bool ok, const char* what) {
 }  // namespace
 
 int main() {
-    using base_damage::HasPoint;
     using base_damage::WithPoint;
-    Check(HasPoint(10, false, false), "enhanced damage on any item");
-    Check(!HasPoint(0, false, true), "plain + damage on a magic, rare or set item");
-    Check(HasPoint(0, true, true), "plain + damage on a unique item");
-    Check(!HasPoint(0, true, false), "a unique item without damage mods");
-
-    Check(WithPoint(5, 5) == 6 && WithPoint(6, 6) == 7, "Stoutnail: 5-6 becomes 6-7");
-    Check(WithPoint(WithPoint(5, 5), 5) == 6, "a second mod or a reload adds nothing");
-    Check(WithPoint(0, 0) == 0, "a damage pair the weapon does not have stays empty");
-    Check(WithPoint(3, 5) == 3, "a damage something else changed stays");
+    Check(WithPoint(5, 5, 100) == 6 && WithPoint(6, 6, 100) == 7, "Stoutnail: 5-6 becomes 6-7");
+    Check(WithPoint(1, 1, 0) == 1 && WithPoint(4, 4, 0) == 4, "Gull: plain + damage leaves the dagger's 1-4");
+    Check(WithPoint(WithPoint(5, 5, 100), 5, 100) == 6, "a second mod or a reload adds nothing");
+    Check(WithPoint(0, 0, 100) == 0, "a damage pair the weapon does not have stays empty");
+    Check(WithPoint(3, 5, 100) == 3, "a damage something else changed stays");
     return g_failed;
 }

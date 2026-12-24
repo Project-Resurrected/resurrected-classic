@@ -1,0 +1,7 @@
+{
+ "about": "Enhanced damage does not reach throw damage, as in 1.06b (D2Game 0x6fcce3ad reads the plain stats 159 and 160). D2R takes each op stat as a target. Listed in merge/ports/throw_damage.py.",
+ "ops": [
+  {"op": "set", "table": "itemstatcost", "key": "item_maxdamage_percent", "set": {"op stat3": ""}},
+  {"op": "set", "table": "itemstatcost", "key": "item_mindamage_percent", "set": {"op stat3": ""}}
+ ]
+}

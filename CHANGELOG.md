@@ -10,4 +10,4 @@
 - Magic, rare, superior, unique and set item mods from 1.06b: its own affix pool with equal odds, no level requirement on
   unique items, and set bonuses only for the complete set.
 - All resistances rolls each of the four separately, and enhanced damage also raises the weapon's own minimum and maximum
-  damage by one, as in 1.06b.
+  damage by one, as in 1.06b. It no longer raises throw damage.

@@ -34,8 +34,10 @@ reference files. Not yet checked in a game; use a new Classic character in a loc
 | Prismatic amulet | Fire, lightning, cold and poison resistance roll separately, 15 to 24 each (1.06b never rolls the listed 25); one "All Resistances" line only when the four are equal. Required level 20 |
 | An item with a fixed value to all resistances | Still one "All Resistances" line |
 | Stoutnail | `basedamage on` in the plugin status. Its enhanced damage works from 6-7, a normal Spiked Club's from 5-6; the tooltip damage follows |
-| Weapons with enhanced damage: magic, unique, set, superior, from the cube | Each one point above its base type before the percentage, a two-handed weapon and a bow too, a thrown weapon's throw damage not |
-| Gull | Unique with + to minimum and maximum damage and no percentage: one more point on each. A magic weapon of Craftsmanship gets none |
+| Weapons with enhanced damage: magic, unique, set, superior, from the cube | Each one point above its base type before the percentage, a two-handed weapon and a bow too |
+| Superior throwing weapon with enhanced damage | The percentage and the point raise its melee damage; its throw damage is the base type's |
+| Great Sword, two-handed, with 100% enhanced damage | 52 to 86. 1.06b does 39 to 62 (docs/deviations.md, the owner decides) |
+| Gull, a weapon of Craftsmanship | Plain + to damage gives no extra point: Gull works from the dagger's 1-4 |
 | Hand Axe with 10-15% enhanced damage | Shows the percentage, not "+1 to maximum damage" |
 | Save, leave and load twice with those weapons | The damage stays the same, not a point more or less |
 | Arcanna's Sign, then a second Arcanna item | Required level 15, +15 mana, 20% mana regeneration; no set bonus until all four are worn |

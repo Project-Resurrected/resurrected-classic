@@ -1,0 +1,11 @@
+// The monster AI parts: one word in classic-rules-off.txt per monster.
+#pragma once
+
+#include "parts.h"
+
+#define AI_PART(name) void name(const D2RL::PluginContext* context, char* report, size_t size) noexcept
+AI_PART(InstallAiMephisto);
+#undef AI_PART
+
+#define AI_PARTS \
+    {"ai-mephisto", true, InstallAiMephisto},

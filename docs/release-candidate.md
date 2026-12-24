@@ -1,7 +1,7 @@
 # Release candidate
 
 ```text
-python tools/release_candidate.py --version 0.1.0-rc1
+python tools/release_candidate.py
 ```
 
 builds everything from the committed tree and writes three files to the git-ignored `dist/<version>/`:

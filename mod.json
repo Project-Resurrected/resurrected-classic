@@ -2,7 +2,7 @@
   "name": "ResurrectedClassic",
   "savepath": "ResurrectedClassic/",
   "title": "Resurrected Classic",
-  "version": "0.1.0-dev",
+  "version": "0.1.0-alpha",
   "extendedSaves": true,
   "plugins": [
     "plugin/build/Release/classic-rules.dll",

@@ -13,7 +13,8 @@ with no Expansion box. A character that somehow is another class is refused, and
 By hand, weapon table: a normal War Hammer shows 11 to 20 damage and a Hunter's Bow 2 to 7, with no level requirement.
 
 By hand, item bases, gems, cube and gambling (#9), on new items in a new Classic game:
-- Requirements: a Maul needs 69 strength, a Hatchet or any other exceptional base level 25, no normal base a level.
+- Requirements: a Maul needs 69 strength, a Hatchet or any other exceptional base level 25, no normal base and no
+  quest item a level (Khalim's Flail, Khalim's Will and the Gidbinn must work at any level).
 - Gems, perfect: Amethyst +58 attack rating, +10 strength, +17 defense (weapon, helm, shield). Ruby 6-9 fire damage, +24 life,
   29% fire resistance. Sapphire +24 mana in a helm. Topaz 1-14 lightning damage, 24% magic find. Diamond +68% damage to undead,
   +30 attack rating, 19% all resistances. Emerald about 6 poison damage over 3 seconds. No gem asks for a level.
@@ -22,8 +23,11 @@ By hand, item bases, gems, cube and gambling (#9), on new items in a new Classic
 - Vendors: nobody sells mana potions or an endless supply of throwing potions. Keys stack to 6, arrows to 250, bolts to 150.
 - Cube: 3 healing + 3 mana potions give a Rejuvenation Potion, with any gem added a Full one. 3 perfect gems + a magic item reroll
   it. 6 gems + a sword give a Long Sword with 3 sockets. 3 rings give a magic amulet, 3 amulets a magic ring. An extra item stops
-  every recipe. 3 Rejuvenation Potions, and recipes with a Stone of Jordan, do nothing. The recipes with a fixed affix (Prismatic
-  Amulet, Garnet, Cobalt, Coral and Viridian Ring, Spikes, Leech, Savage) need #10's affix tables.
+  every recipe. 3 Rejuvenation Potions, and recipes with a Stone of Jordan, do nothing.
+  Each recipe with a fixed affix gives the one in its name: Prismatic Amulet, Garnet, Cobalt, Coral and Viridian Ring, Small Shield
+  of Spikes, Long Sword of the Leech, Savage Bardiche.
+- Cube, throwing potions: ring + any ruby + one stack of exactly 4 Exploding Potions gives a Garnet Ring; a stack of 3 or 5, or two
+  stacks of 2, does nothing and stays. Healing potion + a single Rancid Gas Potion gives an Antidote; a stack of 2 does nothing.
 - Gambling: 85% magic, 7% rare, 5% set, 3% unique. Over 200 items expect about 14 rare, 10 set and 6 unique.
 
 `drcap` shows only on monsters: no 1.06b item grants physical resistance.

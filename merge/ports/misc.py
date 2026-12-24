@@ -37,7 +37,7 @@ port({
         },
         kept=ITEM_KEPT | {
             "level": "D2R also hides an item above the vendor's level from the shop, 1.06b does not; drops are #14",
-            "hraltimagiclvl": "misspelt, so 1.06b never reads it; nothing here can be magic in a shop",
+            "hraltimagiclvl": "nothing here can be magic in a shop",
             "useable": CODING, "quest": CODING, "spellicon": CODING, "compactsave": "save format",
             "invheight": "an item neither game drops",
         },

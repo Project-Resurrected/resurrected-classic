@@ -49,9 +49,9 @@ def thrown(column: str):
 def levelreq(src: Row, d2r: Row) -> str:
     """1.06b asks only for level 25 on an exceptional base (D2Common 0x6fdbd170); affixes raise it.
 
-    Exceptional: no better version, not unique, no throwing potion (type 38). Wirt's Leg counts too.
+    Exceptional: no better version, not a quest item, no throwing potion (type 38).
     """
-    return "25" if src["ubercode"] == "0" and src["unique"] != "1" and src["type"] != "38" else ""
+    return "25" if src["ubercode"] == "0" and src["quest"] in ("", "0") and src["type"] != "38" else ""
 
 
 def drops(column: str):
@@ -83,7 +83,7 @@ ITEM_KEPT = {  # the same answer in weapons, armor and misc
     "uniqueinvfile": PICTURE, "rarity": DROPS, "spawnable": DROPS,
     "hralti*": "this spelling is taken as Hratli*",
     "completed": "development flag; unfinished rows still drop",
-    "unique": "1.06b uses it for the level requirement (levelreq above); in D2R it would stop normal drops",
+    "unique": "in D2R it would stop normal drops",
 }
 ITEM_NEW = {
     "namestr": CODING, "normcode": CODING, "ultracode": CODING, "usesound": CODING, "dropsound": CODING,

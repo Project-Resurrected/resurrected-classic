@@ -74,13 +74,15 @@ SKILL: dict[str, dict[str, str]] = {
     # Necromancer
     "67": {"calc1": "ln12"},
     "70": {"petmax": "lvl", **blank("calc1", "aurastat1", "aurastatcalc1", "aurastat2", "aurastatcalc2", "aurastat3",
-                                    "aurastatcalc3")},  # 0x6fd42340, limit 0x6fceaa60
+                                    "aurastatcalc3"),
+           "passivestat4": "velocitypercent", "passivecalc4": "100"},  # 0x6fd42340: speed 200%, limit 0x6fceaa60
     "72": {"aurastatcalc1": "-par5"},
     "74": {"Param5": "50"},  # 0x6fd41730: half physical, half fire
     "75": golem("par2*(lvl-1)") | {"calc1": f"(100+(par1*(lvl-1)))*(100+{GOLEM_LIFE})/100-100", "Param8": "",
                                    **blank("aurastat1", "aurastatcalc1")},
-    "76": {"calc2": "ln56/10", "calc3": "ln56/10"},  # 0x6fd43c20: a tenth on a cursed player; D2R has one cell with mercenaries
-    "80": {"petmax": "lvl", **blank("calc1", "aurastat1", "aurastatcalc1", "passivestat1", "passivecalc1")},
+    "76": {"calc2": "ln56/10", "calc3": "ln56/10"},  # 0x6fd43c20: a tenth on a cursed player; mercenaries: iron_maiden_merc.cpp
+    "80": {"petmax": "lvl", **blank("calc1", "aurastat1", "aurastatcalc1", "passivestat1", "passivecalc1"),
+           "sumsk1calc": "skill('Skeleton Mastery'.lvl)+1"},  # 0x6fd3e9f0: the level of the mage's missile
     "85": golem("par4*(lvl-1)"),
     "87": blank("aurastat4", "aurastatcalc4"),
     "90": {"calc1": GOLEM_LIFE, "Param8": "", "aurastat1": "thorns_percent",
@@ -103,7 +105,7 @@ SKILL: dict[str, dict[str, str]] = {
     "109": blank("aurastat2", "aurastatcalc2"), "120": blank("aurastat2", "aurastatcalc2"),
     "112": {"EType": "", "Param1": "8"},  # 0x6fccfb40: physical, all of Concentration (D2R counts eighths)
     "119": NO_ATTACK_BONUS | blank("passivestat3", "passivecalc3", "Param7"),
-    "121": {"Param3": "1", "Param4": "2", "Param5": "6", "Param6": "2"},  # Holy Bolt's healing, 0x6fccf3b0
+    "121": {"TargetableOnly": "", "Param3": "1", "Param4": "2", "Param5": "6", "Param6": "2"},  # Holy Bolt's healing, 0x6fccf3b0
     "122": blank("aurastat3", "aurastatcalc3", "passivestat1", "passivecalc1"),
     "123": {"aurastatcalc2": "-dm34", "aurastatcalc3": "-dm34", "aurastatcalc4": "-dm34"},
     # Barbarian
@@ -130,7 +132,7 @@ SKILL["132"], SKILL["143"] = {"Param5": "8"}, {"Param1": "", "Param2": "", "Para
 FORMULAS = ["calc1", "calc2", "calc3", "calc4", "calc5", "auralencalc", "aurarangecalc", "petmax", "tohitcalc",
             *(f"aurastatcalc{i}" for i in range(1, 7)), *(f"passivecalc{i}" for i in range(1, 7)),
             *(f"sumsk{i}calc" for i in range(1, 5))]
-WIRING = ["seqtrans", "alwayshit", "auratargetstate", "passiveitype", "srvmissilea", "Param7", "Param8",
+WIRING = ["TargetableOnly", "seqtrans", "alwayshit", "auratargetstate", "passiveitype", "srvmissilea", "Param7", "Param8",
           *(f"aurastat{i}" for i in range(1, 7)), *(f"passivestat{i}" for i in range(1, 7)), *(f"sumskill{i}" for i in range(1, 5))]
 
 
@@ -216,6 +218,7 @@ MISSILE_COLS = {
                       "CollideKill", "CollideType", "Size")},
     "Range": reach, "VelLev": lambda src, d2r: "",
     "HitShift": own("hitshift")("HitShift"),
+    "NoMultiShot": lambda src, d2r: "1" if number(src["explosion"]) or src["id"] == "327" else "",  # 0x6fcdce30
     "SrcDamage": missile(lambda src: {"2": "128", "1": "64"}.get(src["srcdamage"], src["srcdamage"]))("SrcDamage"),
     "MinDamage": own("mindamage")("MinDamage"), "MaxDamage": own("maxdamage")("MaxDamage"),
     **{c: own("levdamage")(c) for c in (*spread("MinLevDam", 0), *spread("MaxLevDam", 0))},
@@ -245,7 +248,7 @@ DESC: dict[str, dict[str, str]] = {
     "28": {"descline3": ""}, "32": {"descline4": "74", "desccalca4": "par4*(lvl-1)"},
     "38": {"desccalca3": "ln12"}, "43": {"desctexta1": "StrSkill39"}, "46": {"descline3": ""}, "53": {"desccalca3": "par2"},
     "58": {"desccalca2": "dm34", "dsc2calca2": "par5*100/4"}, "61": {"desccalca1": "dm12"},
-    "62": {"desccalca2": "edmn", "desccalcb2": "edmx", "dsc2line2": ""}, "63": {"descline1": ""}, "65": {"desccalca1": "dm12"},
+    "62": {"desccalca2": "edmn", "desccalcb2": "edmx", "dsc2line2": ""}, "63": {"str short": "skillld63", "str long": "skillld63", "descline1": ""}, "65": {"desccalca1": "dm12"},
     "67": {"desccalca3": "ln12"}, "69": blank("descline1", "descline2", "descline4"),
     "70": {"desccalca2": "lvl", "desccalca6": "0", **blank("descline3", "descline4", "descline5")}, "72": {"desccalca3": "-par5"},
     "75": {"descline3": "", "descline4": "", "desccalca5": SKILL["75"]["calc1"], **NO_MONSTER_STATS},
@@ -294,7 +297,7 @@ def desc(column: str, otherwise):
 DESC_COLS = {
     **{c: c for c in ("SkillPage", "SkillRow", "SkillColumn", "IconCel")},
     **{c: desc_line(c) for c in LINES}, **{c: desc(c, no_synergy(c)) for c in CALCS},
-    **{c: desc(c, lambda src, d2r, c=c: d2r[c]) for c in TEXTS},
+    **{c: desc(c, lambda src, d2r, c=c: d2r[c]) for c in (*TEXTS, "str short", "str long")},
     **{f"dsc3line{i}": (lambda src, d2r: "") for i in range(1, 8)},  # "receives bonuses from"
 }
 
@@ -314,7 +317,7 @@ SKILL_KEPT = {
     "searchmonsternear": SAME, "selectdead": SAME, "skillpage": "in skilldesc", "skillrow": "in skilldesc",
     "skillcolumn": "in skilldesc", "iconcel": "in skilldesc", "shiver": LOOKS, "periodic": STATE, "passive": STATE,
     "lineofsight": "Leap and Leap Attack need D2R's check to land", "searchenemyxy": "Fend finds its targets through it",
-    "targetableonly": "Fist of the Heavens: not settled whether D2R's function survives a cast without a target",
+    "targetableonly": "only Fist of the Heavens differs, set in SKILL",
 }
 SKILL_NEW = {
     **dict.fromkeys(("skilldesc", "srv*", "clt*", "prg*", "summon", "summode", "pettype", "aitype", "finishing", "immediate", "repeat",
@@ -327,19 +330,19 @@ SKILL_NEW = {
     **dict.fromkeys(("keepcursorstateonkill", "continuecastunselected", "clearselectedonhold"), "how D2R reads the mouse"),
     **{f"passivestat{i}": SUNDER for i in range(7, 15)}, **{f"passivecalc{i}": SUNDER for i in range(7, 15)},
     "maxlvl": "1.06b has no cell for it", "minmana": "1 in both, 0 for Magic Arrow and Inferno (D2Game 0x6fd44180)",
-    "enhanceable": "which skills + to skills raises: not compared", "restrict": "shape shifting", "param9": NOT_READ, "param1[01]": NOT_READ,
+    "enhanceable": "the ten skills + to skills never raises are 1.06b's (D2Common 0x6fdcf570)", "restrict": "shape shifting", "param9": NOT_READ, "param1[01]": NOT_READ,
 }
 MISSILE_KEPT = {
     "id": MOVED, "levdamage": MOVED, "elevel": MOVED, "elevellen": MOVED, "levrange": MOVED, "missile": CODING, "open": DEVELOPMENT,
     "beta": DEVELOPMENT, "flicker": LOOKS, "light": LOOKS, "initsteps": LOOKS, "specialsetup": "how 1.06b throws potions; D2R has its own",
-    "neverdup": "which missiles a Multishot boss doubles; D2R's NoMultiShot decides, its list is not the same", "qty": "1.06b's ammunition counter",
+    "neverdup": "1.06b's Multiple Shots asks explosion instead (0x6fcdce30)", "qty": "1.06b's ammunition counter",
     "collision": "D2R's missiles take no room on the map", "candestroy": "nothing shoots missiles down",
     "param1": "a flicker radius, or a blast radius D2R keeps in sHitPar1 or the skill", "param2": NOT_READ,
 }
 MISSILE_NEW = {
     **dict.fromkeys(("pclt*", "psrv*", "clt*", "chitpar?", "submissile?", "hitsubmissile?", "explosionmissile", "missileskill",
                      "resultflags", "hitflags", "srvcalc1", "param[345]", "shitpar[13]", "shitcalc1", "damagerate", "applymastery",
-                     "nomultishot", "nouniquemod", "clientcol", "town", "srctown", "canslow"), ENGINE),
+                     "nouniquemod", "clientcol", "town", "srctown", "canslow"), ENGINE),
     **dict.fromkeys(("anim*", "zoffset", "*sound", "progoverlay"), LOOKS),
 }
 DESC_NEW = {
@@ -375,7 +378,7 @@ OWN_MISSILES = {
     "678": NOVA,  # the trap casts Nova
     "681": element("fire", 2, 14, 18, 6),  # 0x6fcd00d0: the vampire's meteor leaves MeteorFire
 }
-BOLT = "casts a 1.06b missile, which is ported; its level is the monster's own in 1.06b (0x6fd3e9f0) and needs a hook: #29"
+BOLT = "casts a 1.06b missile, which is ported; the hook monsterbolts gives it the monster's level"
 EVENT = "Uber Diablo, whom 1.06b does not have"
 NEW_SKILLS = {
     "319": "missile 675 carries the damage", "327": "raises a corpse like Resurrect, no numbers", "33[2-6]": BOLT,

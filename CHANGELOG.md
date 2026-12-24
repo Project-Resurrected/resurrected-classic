@@ -25,7 +25,7 @@
 - All resistances rolls each of the four separately, and enhanced damage also raises the weapon's own minimum and maximum
   damage by one, as in 1.06b. It no longer raises throw damage.
 - Vendors, prices and the gamble window from 1.06b: vendors pay a quarter of the price, a gamble costs the same at any level.
-- Skills and missiles from 1.06b: damage, mana, masteries and auras; no synergies, no casting delays. Lightning Mastery's mana discount is not in yet.
+- Skills and missiles from 1.06b: damage, mana, masteries and auras; no synergies, no casting delays. Lightning Mastery makes the skills of its tab cheaper.
 - Item quality, magic find, affixes, rares, sockets, set and unique level gates, exceptional upgrades and the drop chance per
   extra player follow 1.06b.
 - Monsters think as in 1.06b, one off switch (`ai-*`) per kind; their numbers are the cells of docs/ai-cells.md.
@@ -34,3 +34,5 @@
   tenth of each gem, a low-quality item a quarter.
 - Monster thinks read 1.06b's numbers, bosses cast at 1.06b's skill levels, and only monsters with a shield, Diablo and the first Doom Knight block.
 - Monster hits, champions, enchanted uniques, their explosions, hit recovery and usable corpses follow 1.06b.
+- The bolts of cantors, vampires, Mephisto and Doom Knights grow with the monster's level.
+- Freezing Arrow's blast carries the bow's damage, and Multiple Shots bosses fire 3 or 5 missiles, Lightning Enchanted bolts included. Fist of the Heavens can be cast without a target. Skeletal mages' missiles and the skeletons' speed follow 1.06b.

@@ -1,7 +1,6 @@
 # Deviations
 
-Player-visible differences from 1.06b that this mod keeps on purpose. Until the ruleset is ported (docs/roadmap.md), the mod
-still plays like D2R's Classic mode; what is not ported yet is not a deviation and is not listed here.
+Player-visible differences from 1.06b that this mod keeps on purpose.
 
 | Feature | 1.06b | Here | Reason |
 | --- | --- | --- | --- |
@@ -21,7 +20,6 @@ still plays like D2R's Classic mode; what is not ported yet is not a deviation a
 | Two Conviction auras of different level | A monster keeps the one that pulsed last | It keeps the higher one | D2R's own rule for equal auras; only a party with two of them can see it |
 | Andariel, Duriel, Mephisto, Diablo, Izual, Hephasto | Exact life, defence, attack rating, experience | Up to 1.1% off, life up to 0.3% | Some values are over 32,767, the most a D2R monster cell holds; theirs are whole percents of another table |
 | Enchanted uniques' missiles with damage of their own | The missile's damage is added once more as the element, for Spectral Hit a random one | Only the shooter's damage is | Few uniques shoot one; it needs a hook on every missile hit |
-| Hit recovery during Concentrate and Smite | A hard hit interrupts them (D2Game 0x6fced6d0) | It never does | D2R asks the skill's `interrupt` cell, which is 0 for both; 1.06b has the same cell but asks only for the kind of move |
 | Claw viper cold | On its charge only | On its bite | D2R gives the charge the bite's element |
 | Drops of the Preserved Dead in Act 3 (sewers, dungeon) | Act 3's | Act 2's, where they live too | A D2R monster has one treasure class for a difficulty; every other kind lives in one act |
 | Mercenary stats | Life, defence, weapon and skill drawn apart | They rise together with the level, between the same ends | D2R has one gain per level |
@@ -40,7 +38,7 @@ still plays like D2R's Classic mode; what is not ported yet is not a deviation a
 | Price of unidentified armor with bonus defense | Counts the bonus: an unidentified Pelta Lunata sells for 199 | Base defense only: it sells for about 21 | D2R's price reads the base defense (0x36f6a5) |
 | Price of an item with gems | Scepters and staves lose their threefold price; wear takes nothing off the gems' share when you sell | They keep it; wear counts for the whole price | No room for it in D2R's code without a larger hook |
 | Thorns and Iron Golem against players | Return a smaller share than against monsters | The same share | D2R has one number for both |
-| Iron Maiden on a cursed mercenary | Returns the full percentage | A tenth, as for a player | D2R has one number for both |
+| Mace Mastery | Scepters, wands, clubs, hammers and maces (D2Common 0x6fe01b14) | Staves too | D2R's item type for blunt weapons includes them, and other rules use the same type |
 | Blessed Hammer | Takes the caster's whole damage bonus, Might and Fanaticism too (D2Game 0x6fccfb40) | Only Concentration's | D2R's hit function reads that one aura |
 | Fend | Strikes every monster in reach | At most 12 | D2R's own limit; more do not fit around a player |
 | Which unique ring or amulet drops | In table order: Nagelring, Manald Heal, Stone of Jordan; Nokozan Relic, Eye of Etlich, Mahim-Oak Curio. One that a player in the game carries counts as dropped | D2R's roll by rarity among all of them. If the one it picks has already dropped in the game, the item becomes rare | Players could carry the first two and force a Stone of Jordan; open question for the owner (#14) |

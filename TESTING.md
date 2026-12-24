@@ -58,6 +58,12 @@ its word in the off switch.
 | Vendors at character level 25 or more | Still sell plain items |
 | Vendors in Nightmare and Hell | No exceptional items; healing potions are Greater in Nightmare and Super in Hell |
 
+Copy modkit-testing.example.toml to ignored modkit-testing.toml in a Windows test environment and configure paths.
+Lock one of the slots the machine's slot registry gives resurrected-classic before using it.
+Use MODKIT_TESTING_CONFIG and MODKIT_RUN with toolkit testing/game_slots.py and slot_install.py.
+Run game_checks.py --path <absolute project>/tests/game --module classic_checks list first, then run a tag in a locked slot.
+A slot on another drive must be reached through a junction on the drive the config names, or the game exits at start-up.
+
 ## Monster and party rules (#12)
 
 classic-rules parts `monresist`, `monelem`, `monplayers`, `minions`, `noplayers`, `partyexp`, `lowexp`, `corpseexp`. Not run in
@@ -236,17 +242,16 @@ levels 1, 10 and 20 (merge/skill_damage.py). In game, look at the skill panel an
 | Fire Bolt, level 1 and 20 | 3-6 and 31-34 damage, 2.5 mana at both |
 | Lightning, level 20 | 1-192 damage, 17.5 mana; faster cast rate changes nothing |
 | Frozen Orb, level 1 and 20 | 32-35 and 146-149, no casting delay |
-| Any skill panel | No "receives bonuses from", no casting delay; points in another skill change no number |
+| Any skill panel | No "receives bonuses from", no casting delay; points in another skill, masteries aside, change no number |
 | Blizzard, Fire Wall, Meteor at level 20 | Cast twice at once; the Blizzard and the Fire Wall last longer than at level 1 |
 | Hydra | More than six at once; Fire Mastery does not raise their damage |
 | Fire Mastery, level 1 and 20 | +18% and +100% |
 | Cold Mastery, level 1 and 20 (stat 335) | 23 and 85 |
-| Lightning Mastery | No damage bonus. Its mana discount is not ported |
+| Lightning Mastery | No damage bonus; the discount is in "Skill hooks (#29)" |
 | Energy Shield, level 1 | 15% of the damage, 2 mana for a point |
 | Inferno, held on one monster | Damage per second near the panel's: `LastCollide` is 1.06b's 0 |
 | Fire, Cold, Ice, Exploding, Immolation and Freezing Arrow, Poison and Plague Javelin | Always hit; Magic Arrow can miss |
 | Cold and Immolation Arrow | Half of the bow's damage |
-| Exploding and Freezing Arrow, two monsters close together | In 1.06b the second one also takes the bow's damage; write down what D2R does |
 | Charged Strike, level 1 and 20 | Three bolts at both, 2-4 and 40-42 |
 | Decoy | The Amazon's own maximum life, no resistances |
 | Valkyrie, level 2 | 20% more life and damage, 5% defense and attack rating; can be cast again at once |
@@ -299,15 +304,9 @@ Not run in game. plugin/tests checks the odds; these check that the hooks reach 
 | Gambling in Nightmare and Hell | No exceptional items |
 | Chests with 1 and with 8 players | The same amount of loot |
 
-Copy modkit-testing.example.toml to ignored modkit-testing.toml in a Windows test environment and configure paths.
-Lock one of the slots the machine's slot registry gives resurrected-classic before using it.
-Use MODKIT_TESTING_CONFIG and MODKIT_RUN with toolkit testing/game_slots.py and slot_install.py.
-Run game_checks.py --path <absolute project>/tests/game --module classic_checks list first, then run a tag in a locked slot.
-A slot on another drive must be reached through a junction on the drive the config names, or the game exits at start-up.
-
 ## Monster AI (#17)
 
-Needs the cells of [docs/ai-cells.md](docs/ai-cells.md). Each part has its own word in the off list and logs `ai: <monster> (n so far)`
+Reads the cells of [docs/ai-cells.md](docs/ai-cells.md). Each part has its own word in the off list and logs `ai: <monster> (n so far)`
 the 1st, 100th and 10,000th time it thinks; the byte patches (`ai-greater-mummy`, `ai-zealot`, `ai-maggot-queen`,
 `ai-arrow-trap`, `ai-evil-hole`, `ai-corrupt-archer`, `ai-diablo`) only report `on` at start. Not run in a game yet.
 
@@ -359,7 +358,7 @@ Not run in game. A new game for each round, one player.
 
 ## Monster combat (#31)
 
-Not run in game yet. Run the first four rows twice, the second time with the part's word in `classic-rules-off.txt`: the last column
+Not run in game yet. Run the first five rows twice, the second time with the part's word in `classic-rules-off.txt`: the last column
 is what D2R does then. The other rows are cells and have no word.
 
 | Part or check | How | Expected | With the word |
@@ -377,3 +376,22 @@ is what D2R does then. The other rows are cells and have no word.
 | Crows' nests | Stony Field, ten new games | About one group of crows in five is a single nest | |
 | Mercenary stun | A mercenary stunned by Smite or Duriel | 10 seconds at most | |
 | Falling meteors | The meteors of Act 4, Normal and Hell, two minutes each | As many in Hell as in Normal | |
+
+## Skill hooks (#29)
+
+Not run in game yet. Each line names the part's off word in classic-rules-off.txt.
+
+| Do | Expected |
+| --- | --- |
+| `ltngmastery`: Lightning Mastery 1 and 20, look at Nova level 1 (15 mana) and cast it | The panel shows 13 and 6, and the cast takes the same; Fire Ball does not change. 1.06b's own panel showed 12 and 5 while it charged 13 and 6 (D2Client 0x6fbb4ac0 rounds down after the shift); ours shows the real charge |
+| `monsterbolts`: a cantor's lightning in Normal and Hell (monster level 22 and 72) | 23-26 and 73-76 damage before resistances |
+| `monsterbolts`: Mephisto's ice bolt in Normal and Hell (level 26 and 76) | 87-93 and 237-243 cold damage, and 28-29 and 78-79 physical |
+| `monsterbolts`: a Doom Knight's fire bolt in Normal and Hell (level 27 and 77) | 57-63 and 157-163 |
+| `mercmaiden`: a mercenary cursed by an Oblivion Knight's Iron Maiden hits | The mercenary takes back 200% to 250% of the damage dealt, the player a tenth of that |
+| `freezearrow`: Freezing Arrow into a close group | Everyone in the blast takes the bow's damage and the cold, the struck monster once; Exploding Arrow gives the bow's damage only to the struck one |
+| `multishot`: several Multiple Shots bosses that shoot | Some always fire 3 missiles, the others always 5; every missile that hits is visible |
+| A boss with Multiple Shots and Lightning Enchanted, hit it | Its charged bolts are multiplied too, and all of them are visible |
+| Fist of the Heavens on empty ground | The cast plays, nothing falls and no mana is taken. If the mana globe dips when the client predicts the cost, it must be back at once |
+| Skeletal mages with Skeleton Mastery 0 and 10 | Their missiles have level 1 and 11 |
+| Raise Skeleton, walk away | The skeletons keep up like the mages (speed 6) |
+| `ltngmastery`: the same with less mana than Nova's full cost | It cannot be cast: 1.06b asks for the full cost |

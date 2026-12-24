@@ -6,7 +6,8 @@
 //   rare     4 to 6 affixes                                                D2Common 0x6fdc2090
 //   sockets  33%, always the type's maximum, plain normal items only       D2Game 0x6fccb680
 //   set      no level gate, twice the durability                           D2Common 0x6fdc23e0
-//   unique   no level gate (one of each per game is already D2R's rule)    D2Game 0x6fccab90
+//   unique   no level gate, five times the durability, which a failed      D2Game 0x6fccab90
+//            roll keeps (one of each per game is already D2R's rule)
 // 1.06b hands out rings and amulets with several uniques in table order; D2R's rarity roll stays (docs/deviations.md).
 #include "byte_patch.h"
 
@@ -27,6 +28,10 @@ constexpr byte_patch::Patch Patches[] = {
     // cmp ecx,eax / jg next row -> cmp ecx,eax / nop: the unique's level against the item's
     {0x443c66, "unique level", 8, {0x3b, 0xc8, 0x0f, 0x8f, 0x94, 0x00, 0x00, 0x00},
      {0x3b, 0xc8, 0x66, 0x0f, 0x1f, 0x44, 0x00, 0x00}},
+    // test si,si / jne skip -> cmp esi,100 / jae skip (esi is the format): five times the durability
+    {0x4439a0, "unique durability", 5, {0x66, 0x85, 0xf6, 0x75, 0x5c}, {0x83, 0xfe, 0x64, 0x73, 0x5c}},
+    // cmp ax,r13w (1) -> cmp al,100: a failed unique roll does not triple it on top
+    {0x44313b, "failed unique", 4, {0x66, 0x41, 0x3b, 0xc5}, {0x3c, 0x64, 0x90, 0x90}},
 };
 
 constexpr uint16_t Expansion = 100;

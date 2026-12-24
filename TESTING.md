@@ -30,6 +30,7 @@ drops also need 1.06b's treasure classes (#11).
 | 100 or more plain normal items that can have sockets | 33% have them, always the base's maximum (at most 3, a helm 2). Superior items have none |
 | Rare items | 4 to 6 affixes, none with a level above the item's level + 2 |
 | Sets and uniques from low-level monsters | Can drop above the item's level; a second copy of a unique in one game never drops |
+| Durability | A unique has 5 times its base's, a set item 2 times, at most 255 |
 | Gambling in Nightmare and Hell | No exceptional items |
 | Chests with 1 and with 8 players | The same amount of loot |
 

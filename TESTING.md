@@ -4,8 +4,9 @@
 | --- | --- | --- |
 | tools/tests unit/integration tests | Modkit consumes the scaffold, layering works, no-op patch changes no gameplay | Passed, 2026-12-24, Windows |
 | plugin/build.ps1 | Three x64 DLLs compile with the pinned SDK and toolkit | Passed, 2026-12-24, toolkit 59af102, PluginSDK 0.4.0 |
+| plugin/tests/parts_test | All parts on by default, one word each, no two parts at the same bytes. With a game image as its argument it compares the bytes too | Passed, 2026-12-24, blank and on the loader 1.3.1 image |
 | merge/tests, merge/table_gate.py | Every difference from 1.06b in a ported table is taken or has a reason | Passed, 2026-12-24 |
-| classic-plugins-loaded | Three plugins load, `drcap on`, `classicmode on` | Passed, 2026-12-24 |
+| classic-plugins-loaded | The three classic-* plugins load and every part says "on" | Passed, 2026-12-24, with `drcap` and `classicmode` only |
 | classic-create-a, -b, -hardcore | The five classes, and a Hardcore Barbarian, save as Classic (version byte 1) | Passed, 2026-12-24 |
 
 By hand, create screen: only the five classes and only "Classic" in the version list show; the same in legacy graphics (Toggle),

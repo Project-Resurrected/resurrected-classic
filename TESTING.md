@@ -66,7 +66,7 @@ A slot on another drive must be reached through a junction on the drive the conf
 
 ## Monster and party rules (#12)
 
-classic-rules parts `monresist`, `monelem`, `monplayers`, `minions`, `noplayers`, `partyexp`, `lowexp`, `corpseexp`. Not run in
+classic-rules parts `monbase`, `monresist`, `monelem`, `monplayers`, `minions`, `noplayers`, `partyexp`, `lowexp`, `corpseexp`. Not run in
 game yet. Each one is off when its word is in classic-rules-off.txt. A tester alone leaves `noplayers` out and types `/players 8`; that
 raises the count, not the party.
 
@@ -77,6 +77,9 @@ raises the count, not the party.
 | Weapon hit on a Hell Dark Shape (wraith, physical resist 80); the same with Stone Skin | 20% of the damage; 5%, never none | 20%; none at 100 or more |
 | Fire on Andariel (fire resist -50) under a Lower Resist of more than 50 | 150% plus the curse's percent, so over 200% | 200% |
 | Lower Resist on it | The full reduction counts from 100 | A fifth counts |
+| Hell Skeleton alone, server stats | Life 321-445, defence 305, attack rating 964, damage 25-57, experience 2442 | 160-222, 254, 642, 20-47, 939 (seen in game 2026-12-24, before the part) |
+| Nightmare Skeleton alone | Life 102-141, defence 147, attack rating 352, damage 11-25, experience 454 | 51-70, 122, 234, 9-20, 267 (seen likewise) |
+| Hell Hungry Dead (zombie2) alone | Life 367-662, experience 3147 | 183-331, 1210 (seen likewise) |
 | Skeleton level in Normal, Nightmare, Hell | 2, 27, 52 (table port, no hook) | - |
 | Hit by a monster with an elemental attack | Elemental damage taken | None |
 | Radament's poison in Normal, length 232 (1000 cut to a byte) | 90 to 135 life over 46 seconds, before resistance | None; with D2R's own factors four times that in 19 seconds |

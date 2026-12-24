@@ -3,6 +3,7 @@
 #include "parts.h"
 
 void InstallDrCap(const D2RL::PluginContext* context, char* report, size_t size) noexcept;  // dr_cap.cpp
+void InstallMonsterBase(const D2RL::PluginContext* context, char* report, size_t size) noexcept;  // monster_base.cpp
 void InstallMonsterResist(const D2RL::PluginContext* context, char* report, size_t size) noexcept;  // monster_resist.cpp
 void InstallMonsterElement(const D2RL::PluginContext* context, char* report, size_t size) noexcept;  // monster_element.cpp
 void InstallMonsterPlayers(const D2RL::PluginContext* context, char* report, size_t size) noexcept;  // monster_players.cpp
@@ -48,6 +49,7 @@ void InstallMultishot(const D2RL::PluginContext* context, char* report, size_t s
 namespace {
 parts::Part g_parts[] = {
     {"drcap", true, InstallDrCap},
+    {"monbase", true, InstallMonsterBase},
     {"monresist", true, InstallMonsterResist},
     {"monelem", true, InstallMonsterElement},
     {"monplayers", true, InstallMonsterPlayers},

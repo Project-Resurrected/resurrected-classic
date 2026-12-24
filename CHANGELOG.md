@@ -7,6 +7,8 @@
 - Weapon damage and reach from 1.06b. Normal base items have no level requirement.
 - New characters are Classic characters of the five classes only, in both graphics modes, and cannot be converted to the expansion.
 - Physical resistance caps at 95 percent, as in 1.06b, for players and monsters.
+- Nightmare and Hell monsters have 1.06b's full life, defence, attack rating, damage and experience: D2R halves their life and
+  lowers the rest in Classic games.
 - Monsters are never immune, gain full life for each extra player, and party experience is split by level across the area.
   Revived monsters keep that life, and a kill by a dead player gives no experience. Experience lost at death stays lost,
   and `/players` does nothing.

@@ -15,6 +15,7 @@
 #include "ai_spider.cpp"
 #include "ai_thorn_hulk.cpp"
 #include "ai_vampire.cpp"
+#include "ai_vulture.cpp"
 
 #include <algorithm>
 #include <cstring>
@@ -493,6 +494,19 @@ void Spider() {
     g_life = 100;
 }
 
+void Vulture() {
+    g_vulture = [](Game*, Unit* unit, Context*) noexcept { *reinterpret_cast<int32_t*>(reinterpret_cast<uint8_t*>(unit) + 0x0c) = g_level; };
+    Monster m(1, true);
+    g_level = 4;
+    m.Run(VultureThink, {}, "delay12", "a vulture waits after its blow");
+    g_level = 1;
+    m.Run(VultureThink, {}, "", "not after anything else");
+    m.c.contact = 0;
+    g_level = 4;
+    m.Run(VultureThink, {}, "", "nor out of reach");
+    g_level = 0;
+}
+
 }  // namespace
 
 int main() {
@@ -513,5 +527,6 @@ int main() {
     Blunderbore();
     MaggotYoung();
     Spider();
+    Vulture();
     return g_failed;
 }

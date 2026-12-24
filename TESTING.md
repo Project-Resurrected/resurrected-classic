@@ -26,7 +26,10 @@ drops also need 1.06b's treasure classes (#11).
 | The same with 300% magic find on the killer | Magic 13.4%, set 4.0%, rare 2.3%, unique 0.4% |
 | Champions, uniques and act bosses, Acts 1 to 3 | The elite drop is always magic |
 | The same in Act 4 | Magic, about 1 in 8 rare; never set or unique |
-| Normal, Nightmare and Hell drops | Exceptional bases 0%, 10%, 20%; from elites 0%, 20%, 40%; never a unique or set one |
+| Elites in Normal, Nightmare and Hell | Exceptional bases 0%, 20%, 40% of what has an exceptional version; never a unique or set one |
+| Plain monsters in Nightmare and Hell | Fewer than 10% and 20%: none whose item level is more than 2 above the monster's. A level 27 Skeleton never drops a Rune Sword |
+| Diablo and Izual, 20 kills each | The item that falls after the potion is always magic. The other one can be rare |
+| Find Item on 30 corpses, with 300% magic find and without | At most one item for each success, never rare, set or unique, and no more magic items with magic find. Gold does not grow with gold find |
 | 100 or more plain normal items that can have sockets | 33% have them, always the base's maximum (at most 3, a helm 2). Superior items have none |
 | Rare items | 4 to 6 affixes, none with a level above the item's level + 2 |
 | Sets and uniques from low-level monsters | Can drop above the item's level; a second copy of a unique in one game never drops |

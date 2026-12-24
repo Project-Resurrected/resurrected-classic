@@ -2,6 +2,7 @@
 #include "item_quality.cpp"
 
 #include <cmath>
+#include <iterator>
 
 namespace {
 int g_failed = 0;
@@ -92,5 +93,38 @@ int main() {
     Check(std::abs(rare - Rolls / 8) < 600, "one elite item in eight is rare in Act 4");
     Check(UpgradePercent(0, true) == 0 && UpgradePercent(1, false) == 10 && UpgradePercent(2, false) == 20 &&
               UpgradePercent(1, true) == 20 && UpgradePercent(2, true) == 40, "exceptional odds 0/10/20, elites twice that");
+
+    // Level limit: a Skeleton of level 27 and a Long Sword upgraded to a Rune Sword.
+    enum { RuneSword, ShortSword, Gladius, AtLimit, HighAxe, Axe, Quest, NotSpawned, Lonely };
+    constexpr ItemRow Items[] = {{30, 44, true}, {30, 1, true}, {30, 27, true}, {30, 29, true}, {28, 44, true},
+                                 {28, 3, true},  {30, 1, false}, {30, 2, false}, {99, 60, true}};
+    const auto rows = [&Items](int i, ItemRow& row) {
+        const bool found = i >= 0 && i < static_cast<int>(std::size(Items));
+        if (found) {
+            row = Items[i];
+        }
+        return found;
+    };
+    int swords = 0;
+    for (int i = 0; i < Rolls; ++i) {
+        const int item = HeldToLevel(rows, RuneSword, 27, seed);
+        Check(item == ShortSword || item == Gladius, "an item above the limit becomes one of its type up to the monster's level");
+        swords += item == ShortSword;
+    }
+    Check(std::abs(swords - Rolls / 2) < 800, "all of them equally likely");
+    Check(HeldToLevel(rows, AtLimit, 27, seed) == AtLimit && HeldToLevel(rows, AtLimit, 26, seed) == ShortSword,
+          "2 levels above the monster stays, 3 does not");
+    Check(HeldToLevel(rows, HighAxe, 27, seed) == Axe, "another type has its own list");
+    Check(HeldToLevel(rows, Lonely, 27, seed) == Nothing, "without a lower item of the type nothing drops");
+
+    // Diablo's class: the elite's item (it can bring another), a potion, the extra item. Twice, from the same address.
+    BossExtra extra;
+    const int diablo = 0, other = 0;
+    for (int kill = 0; kill < 2; ++kill) {
+        Check(!extra(&diablo, BossExtra::Diablo, true) && !extra(&diablo, BossExtra::Diablo, true), "the elite's item is not the extra one");
+        Check(!extra(&diablo, BossExtra::Diablo, false), "nor is the potion");
+        Check(!extra(&other, 5, true) && extra(&diablo, BossExtra::Diablo, true), "the item after the potion is");
+    }
+    Check(!extra(&other, 5, false) && !extra(&other, 5, true), "other monsters have none");
     return g_failed;
 }

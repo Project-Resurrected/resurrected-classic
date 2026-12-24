@@ -1,12 +1,16 @@
-// itemquality: the quality of a drop, and the exceptional upgrade.
+// itemquality: the quality of a drop, the exceptional upgrade, and Find Item.
 //
 // 1.06b picks the item, may swap it for its exceptional version (D2Game 0x6fcc9f70: 10% in Nightmare, 20% in Hell, twice
-// that from an elite), then rolls the quality twice:
+// that from an elite). A plain monster's item more than 2 levels above it becomes a random one of its type that is not above
+// the monster (0x6fcd5860). Then it rolls the quality twice:
 //   1. for a monster's drop and a killer with magic find: unique, rare, set, magic at one in base * 100 / magic find
 //      (0x6fccaa60), so magic find adds in full;
 //   2. if that misses, the plain roll when the item is made: one in base (0x6fccb7d0).
 // base is ratio - level for unique, rare and set, and ratio - level / divisor below them. Only the killer's own magic find
-// counts. An elite's item is magic, or rare one time in eight in Act 4, never unique or set (0x6fcd5d20).
+// counts. An elite's item is magic, or rare one time in eight in Act 4, never unique or set (0x6fcd5d20). The extra item of an
+// act boss is always magic (0x6fcd5fe0, table 0x6fd5ee50).
+// Find Item (0x6fd3a7e0, 0x6fcd7e70) takes one item of the monster's plain class, elite or not, with a quality of 1 to 4 that
+// the skill rolled: no magic find, no gold find, no roll for whether something drops.
 // D2R 0x4421b0 has one roll with diminished magic find. The hook makes roll 1 and answers 0, "not decided": 0x444200 then
 // makes roll 2. That is 1.06b's own code for items of format 0, which the patches open for Classic (see item_rolls.cpp).
 #include "byte_patch.h"
@@ -50,6 +54,49 @@ constexpr int UpgradePercent(int difficulty, bool elite) noexcept {
     return difficulty * (elite ? 20 : 10);
 }
 
+constexpr int Nothing = -1;
+struct ItemRow {
+    int type, level;
+    bool offered;  // spawnable, no quest item, in 1.06b
+};
+
+// The item a monster of this level leaves in place of `item`, or Nothing. rows(i, ItemRow&) is false past the last row.
+template <class Rows>
+int HeldToLevel(const Rows& rows, int item, int level, uint32_t* seed) noexcept {
+    ItemRow wanted {}, row {};
+    if (!rows(item, wanted) || wanted.level <= level + 2) {
+        return item;
+    }
+    const auto fits = [&] { return row.offered && row.type == wanted.type && row.level <= level; };
+    int count = 0;
+    for (int i = 0; rows(i, row); ++i) {
+        count += fits();
+    }
+    int left = count != 0 ? static_cast<int>(d2r::RandomBelow(seed, count)) : 0;
+    for (int i = 0; rows(i, row); ++i) {
+        if (fits() && left-- == 0) {
+            return i;
+        }
+    }
+    return Nothing;
+}
+
+// Whether an item is the extra one of Diablo or Izual, the act bosses of Act 4. Their class (merge/treasure.py) drops the
+// elite's item, a potion and the extra item in this order, and only the potion is not from an elite's class.
+struct BossExtra {
+    static constexpr int Diablo = 243, Izual = 256;  // monstats rows
+    const void* potionFrom = nullptr;
+
+    bool operator()(const void* dropper, int monster, bool eliteClass) noexcept {
+        if (monster != Diablo && monster != Izual) {
+            return false;
+        }
+        const bool extra = eliteClass && potionFrom == dropper;
+        potionFrom = eliteClass ? nullptr : dropper;
+        return extra;
+    }
+};
+
 }  // namespace item_quality
 
 namespace {
@@ -63,21 +110,34 @@ constexpr uint64_t DropQuality = 0x4421b0;  // (game, dropper, killer, level, it
 constexpr uint8_t DropQualityEntry[] = {0x48, 0x89, 0x5c, 0x24, 0x20, 0x4c, 0x89, 0x44, 0x24, 0x18, 0x48, 0x89, 0x54, 0x24, 0x10};
 constexpr uint64_t DropItem = 0x444680;  // (game, dropper, item, quality, set or unique row + 1, flags) -> the item
 constexpr uint8_t DropItemEntry[] = {0x4c, 0x8b, 0xdc, 0x55, 0x53, 0x56, 0x57, 0x41, 0x56, 0x48, 0x8d, 0x6c, 0x24, 0xa0};
+constexpr uint64_t FindItem = 0x446e80;  // (game, corpse, player, quality); D2R drops the quality and rolls as for a kill
+constexpr uint8_t FindItemEntry[] = {0x48, 0x83, 0xec, 0x58, 0x4c, 0x89, 0x44, 0x24, 0x30, 0x4c, 0x8d, 0x4c, 0x24, 0x20};
+// (game, dropper, killer, treasure class, quality or 0, level, 1 to skip NoDrop, items out, count out, most items)
+constexpr uint64_t DropTreasure = 0x441300;
+constexpr uint8_t DropTreasureEntry[] = {0x40, 0x53, 0x55, 0x56, 0x57, 0x41, 0x54, 0x41, 0x55, 0x41, 0x56, 0x41, 0x57};
+constexpr uint64_t UnitLevel = 0x43e8a0;        // (unit, 0) -> a monster's level
 constexpr uint64_t ItemRatio = 0x313f20;        // (dataFlag, item, difficulty, version) -> itemratio row
 constexpr uint64_t ItemByCode = 0x314070;       // (dataFlag, code, int32* item) -> items record or null
 constexpr uint64_t UnitStatTotal = 0x2f5c60;    // (unit, stat, layer)
 constexpr uint64_t MonsterHasType = 0x38e870;   // (monster, mask) -> bool
 constexpr uint16_t SuperUniqueOrUnique = 0x2 | 0x8;
 constexpr uint32_t MonBoss = 0x40;              // bit of d2r::rva::MonFlags
+constexpr int MonTreasureClass = 0xc0;          // uint16, then 0x10 for each difficulty (field table 0x39db30)
+constexpr int ItemType = 0x12e, ItemVersion = 0xfe, ItemLevel = 0x10d, ItemQuest = 0x13a, ItemSpawnable = 0x143;
 constexpr int MagicFindStat = 80, FirstLevelOfAct4 = 103, Classic = 1, AlwaysMagic = 1024;
 
 using DropQualityFn = int64_t (*)(Game*, Unit*, Unit*, int32_t, int32_t, const uint16_t*) noexcept;
 using DropItemFn = Unit* (*)(Game*, Unit*, int32_t, int32_t, int32_t, uint32_t) noexcept;
+using FindItemFn = void (*)(Game*, Unit*, Unit*, int32_t) noexcept;
+using DropTreasureFn = void (*)(Game*, Unit*, Unit*, uint16_t, int32_t, int32_t, int32_t, Unit**, int32_t*, int32_t) noexcept;
 DropQualityFn g_dropQuality = nullptr;
 DropItemFn g_dropItem = nullptr;
+FindItemFn g_findItem = nullptr;
 
-// The swap decided with the quality, for the drop call that follows it.
-thread_local struct { Unit* dropper; int32_t item, upgraded; } t_upgrade {};
+// The item decided with the quality, for the drop call that follows it.
+thread_local struct { Unit* dropper; int32_t item, dropped; } t_decided {};
+thread_local item_quality::BossExtra t_bossExtra;
+thread_local bool t_findItem = false;
 
 bool IsElite(uint32_t dataFlag, Unit* monster) noexcept {
     const auto* record = Engine<const uint8_t* (*)(uint32_t, int32_t) noexcept>(d2r::rva::MonStatsRecord)(
@@ -106,8 +166,32 @@ int32_t Exceptional(uint32_t dataFlag, int32_t item) noexcept {
     return row;
 }
 
+// The upgrade roll and, for a plain monster, the level limit. A normal item keeps to the limit through its treasure class
+// already (merge/treasure.py), so only an upgraded one is checked.
+int32_t Upgraded(Game* game, Unit* dropper, int32_t item, bool monster, bool elite) noexcept {
+    const uint32_t dataFlag = d2r::DataFlag(game);
+    uint32_t* seed = d2r::api.unitSeed(dropper);
+    const int32_t better = Exceptional(dataFlag, item);
+    if (better == item || d2r::RandomBelow(seed, 100) >= static_cast<uint32_t>(
+                              item_quality::UpgradePercent(At<uint8_t>(game, d2r::rva::GameDifficulty), elite))) {
+        return item;
+    }
+    if (!monster || elite) {
+        return better;
+    }
+    const auto rows = [dataFlag](int32_t i, item_quality::ItemRow& row) {
+        const auto* record = Engine<const uint8_t* (*)(uint32_t, int32_t) noexcept>(d2r::rva::ItemRecord)(dataFlag, i);
+        if (record != nullptr) {
+            row = {At<int16_t>(record, ItemType), At<uint8_t>(record, ItemLevel),
+                   At<uint8_t>(record, ItemSpawnable) != 0 && At<uint8_t>(record, ItemQuest) == 0 && At<uint16_t>(record, ItemVersion) == 0};
+        }
+        return record != nullptr;
+    };
+    return item_quality::HeldToLevel(rows, better, Engine<int32_t (*)(Unit*, int32_t) noexcept>(UnitLevel)(dropper, 0), seed);
+}
+
 int64_t DropQualityHook(Game* game, Unit* dropper, Unit* killer, int32_t level, int32_t item, const uint16_t* mods) noexcept {
-    t_upgrade = {};
+    t_decided = {};
     const uint32_t dataFlag = d2r::DataFlag(game);
     if (dataFlag != Classic || dropper == nullptr) {
         return g_dropQuality(game, dropper, killer, level, item, mods);
@@ -117,19 +201,18 @@ int64_t DropQualityHook(Game* game, Unit* dropper, Unit* killer, int32_t level, 
     // A treasure class with Magic 1024 is an elite's: a champion has one for its elite drop and one for its plain drop.
     const bool magicOnly = mods != nullptr && mods[0] >= AlwaysMagic;
     const bool elite = monster && (magicOnly || IsElite(dataFlag, dropper));
-    const int difficulty = At<uint8_t>(game, d2r::rva::GameDifficulty);
+    const bool bossExtra = monster && t_bossExtra(dropper, At<int32_t>(dropper, 4), magicOnly);
 
-    const int32_t better = Exceptional(dataFlag, item);
-    if (better != item &&
-        d2r::RandomBelow(seed, 100) < static_cast<uint32_t>(item_quality::UpgradePercent(difficulty, elite))) {
-        t_upgrade = {dropper, item, better};
-        item = better;
+    t_decided = {dropper, item, Upgraded(game, dropper, item, monster, elite)};
+    item = t_decided.dropped;
+    if (item == item_quality::Nothing) {
+        return item_quality::Magic;  // DropItemHook drops nothing
     }
     if (elite || magicOnly) {
-        return item_quality::EliteQuality(elite && InAct4(dropper), seed);
+        return item_quality::EliteQuality(elite && !bossExtra && InAct4(dropper), seed);
     }
     const auto* ratio = Engine<const int32_t* (*)(uint32_t, int32_t, uint32_t, uint16_t) noexcept>(ItemRatio)(
-        dataFlag, item, difficulty, 0);
+        dataFlag, item, At<uint8_t>(game, d2r::rva::GameDifficulty), 0);
     if (!monster || killer == nullptr || At<int32_t>(killer, d2r::rva::UnitType) > 1 || ratio == nullptr) {
         return 0;
     }
@@ -138,30 +221,61 @@ int64_t DropQualityHook(Game* game, Unit* dropper, Unit* killer, int32_t level, 
 }
 
 Unit* DropItemHook(Game* game, Unit* dropper, int32_t item, int32_t quality, int32_t fixedRow, uint32_t flags) noexcept {
-    const auto upgrade = t_upgrade;
-    t_upgrade = {};
-    if (upgrade.dropper != nullptr && upgrade.dropper == dropper && upgrade.item == item) {
-        item = upgrade.upgraded;
+    const auto decided = t_decided;
+    t_decided = {};
+    if (decided.dropper != nullptr && decided.dropper == dropper && decided.item == item) {
+        item = decided.dropped;
+    } else if (d2r::DataFlag(game) == Classic && dropper != nullptr && fixedRow == 0) {
+        // D2R skips DropQuality when the quality is given: Find Item and some chests.
+        item = Upgraded(game, dropper, item, At<int32_t>(dropper, d2r::rva::UnitType) == 1, false);
+    }
+    if (item == item_quality::Nothing) {
+        // 1.06b drops nothing after a kill and gold for Find Item (treasure class 1)
+        constexpr uint32_t Gold = 'g' | 'l' << 8 | 'd' << 16 | ' ' << 24;
+        if (!t_findItem || Engine<const uint8_t* (*)(uint32_t, uint32_t, int32_t*) noexcept>(ItemByCode)(
+                               d2r::DataFlag(game), Gold, &item) == nullptr) {
+            return nullptr;
+        }
     }
     return g_dropItem(game, dropper, item, quality, fixedRow, flags);
+}
+
+void FindItemHook(Game* game, Unit* corpse, Unit* player, int32_t quality) noexcept {
+    const uint32_t dataFlag = d2r::DataFlag(game);
+    const auto* record = dataFlag == Classic && corpse != nullptr
+        ? Engine<const uint8_t* (*)(uint32_t, int32_t) noexcept>(d2r::rva::MonStatsRecord)(dataFlag, At<int32_t>(corpse, 4))
+        : nullptr;
+    if (record == nullptr) {
+        g_findItem(game, corpse, player, quality);
+        return;
+    }
+    const auto treasure = At<uint16_t>(record, MonTreasureClass + 0x10 * At<uint8_t>(game, d2r::rva::GameDifficulty));
+    const int32_t level = Engine<int32_t (*)(Unit*, int32_t) noexcept>(UnitLevel)(corpse, 0);
+    t_findItem = true;
+    Engine<DropTreasureFn>(DropTreasure)(game, corpse, nullptr, treasure, quality, level, 1, nullptr, nullptr, 1);
+    t_findItem = false;
 }
 
 }  // namespace
 
 void InstallItemQuality(const D2RL::PluginContext* context, char* report, size_t size) noexcept {
     if (!context->CheckExpectedBytes(DropQuality, DropQualityEntry, sizeof(DropQualityEntry)) ||
-        !context->CheckExpectedBytes(DropItem, DropItemEntry, sizeof(DropItemEntry))) {
-        std::snprintf(report, size, "failed: 0x%llx or 0x%llx is not the expected code; nothing patched",
-                      static_cast<unsigned long long>(DropQuality), static_cast<unsigned long long>(DropItem));
+        !context->CheckExpectedBytes(DropItem, DropItemEntry, sizeof(DropItemEntry)) ||
+        !context->CheckExpectedBytes(FindItem, FindItemEntry, sizeof(FindItemEntry)) ||
+        !context->CheckExpectedBytes(DropTreasure, DropTreasureEntry, sizeof(DropTreasureEntry))) {
+        std::snprintf(report, size, "failed: 0x%llx, 0x%llx, 0x%llx or 0x%llx is not the expected code; nothing patched",
+                      static_cast<unsigned long long>(DropQuality), static_cast<unsigned long long>(DropItem),
+                      static_cast<unsigned long long>(FindItem), static_cast<unsigned long long>(DropTreasure));
         return;
     }
     if (!byte_patch::Apply(*context, item_quality::Patches, report, size)) {
         return;
     }
     if (!context->InstallInlineHook(DropItem, DropItemEntry, sizeof(DropItemEntry), DropItemHook, &g_dropItem) ||
-        !context->InstallInlineHook(DropQuality, DropQualityEntry, sizeof(DropQualityEntry), DropQualityHook, &g_dropQuality)) {
-        std::snprintf(report, size, "failed: a hook could not be installed; drops keep D2R's quality roll");
+        !context->InstallInlineHook(DropQuality, DropQualityEntry, sizeof(DropQualityEntry), DropQualityHook, &g_dropQuality) ||
+        !context->InstallInlineHook(FindItem, FindItemEntry, sizeof(FindItemEntry), FindItemHook, &g_findItem)) {
+        std::snprintf(report, size, "failed: a hook could not be installed; drops keep some of D2R's rolls");
         return;
     }
-    std::snprintf(report, size, "on: 1.06b drop quality, magic find in full, exceptional upgrades");
+    std::snprintf(report, size, "on: 1.06b drop quality, magic find in full, exceptional upgrades, Find Item");
 }

@@ -36,6 +36,25 @@ By hand, item bases, gems, cube and gambling (#9), on new items in a new Classic
   stacks of 2, does nothing and stays. Healing potion + a single Rancid Gas Potion gives an Antidote; a stack of 2 does nothing.
 - Gambling: 85% magic, 7% rare, 5% set, 3% unique. Over 200 items expect about 14 rare, 10 set and 6 unique.
 
+By hand, vendors and gambling (#26). The plugin log must say `on:` for `gambling`, `vendorstock` and `wornprice`; each stays off with
+its word in the off switch.
+
+| Check | Expected |
+| --- | --- |
+| Open a gamble window 5 times | 12 items, no sure ring or amulet, never a throwing weapon; a bought item leaves its place empty |
+| Gamble prices, at any level | Ring 48,000, amulet 63,000, Great Maul 83,375, Full Plate Mail 591,400 |
+| Buy and sell the same plain weapon | The vendor pays a quarter. Scroll of Town Portal 100, Identify 80, 250 arrows 62 |
+| Sell a good item | At most 5,000 / 10,000 / 15,000 / 20,000 by act in Normal, 25,000 in Nightmare and Hell |
+| Sell a weapon at half durability | Half of what it brings when repaired |
+| Sell throwing weapons | A quarter of the price of each piece left: a plain Throwing Spear, 32 of 80, brings 784 |
+| Repair with a throwing weapon that is not full | Neither the smith nor "repair all" refills it or charges for it |
+| A weapon with 3 Perfect Skulls, in Nightmare | Besides their properties the skulls add 7,500 when you sell it, and at most 3,750 to a repair |
+| Repair a plain Great Maul at half durability | About 201 gold: an eighth of its price for the missing half, at every smith |
+| A plain wand or staff without skills | Three times its base price: Wand 615 |
+| A Cap with 3 and one with 5 defense | 63 and 106 gold; Charsi asks 59 and 99 |
+| Vendors at character level 25 or more | Still sell plain items |
+| Vendors in Nightmare and Hell | No exceptional items; healing potions are Greater in Nightmare and Super in Hell |
+
 Copy modkit-testing.example.toml to ignored modkit-testing.toml in a Windows test environment and configure paths.
 Lock one of the slots the machine's slot registry gives resurrected-classic before using it.
 Use MODKIT_TESTING_CONFIG and MODKIT_RUN with toolkit testing/game_slots.py and slot_install.py.

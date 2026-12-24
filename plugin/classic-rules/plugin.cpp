@@ -24,6 +24,9 @@ void InstallBlockLock(const D2RL::PluginContext* context, char* report, size_t s
 void InstallWhirlwind(const D2RL::PluginContext* context, char* report, size_t size) noexcept;  // whirlwind.cpp
 void InstallSequences(const D2RL::PluginContext* context, char* report, size_t size) noexcept;  // sequences.cpp
 void InstallBaseDamage(const D2RL::PluginContext* context, char* report, size_t size) noexcept;  // base_damage.cpp
+void InstallGambling(const D2RL::PluginContext* context, char* report, size_t size) noexcept;  // gambling.cpp
+void InstallVendorStock(const D2RL::PluginContext* context, char* report, size_t size) noexcept;  // vendor_stock.cpp
+void InstallWornPrice(const D2RL::PluginContext* context, char* report, size_t size) noexcept;  // worn_price.cpp
 
 #define CLASSIC_PLUGIN_FLAGS D2RL::PluginFlags::Shared | D2RL::PluginFlags::ModScopedOnly | D2RL::PluginFlags::NativeHooks
 namespace {
@@ -51,6 +54,9 @@ parts::Part g_parts[] = {
     {"whirlwind", true, InstallWhirlwind},
     {"sequences", true, InstallSequences},
     {"basedamage", true, InstallBaseDamage},
+    {"gambling", true, InstallGambling},
+    {"vendorstock", true, InstallVendorStock},
+    {"wornprice", true, InstallWornPrice},
 };
 }
 #include "entry.h"

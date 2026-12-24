@@ -11,7 +11,7 @@ import merge_106b
 import reference
 import table_gate
 from reference import Table
-from rules import ROW, Rule, levelreq, one_hand, stock, two_hand
+from rules import ROW, Rule, gamble_cost, levelreq, one_hand, stock, two_hand
 
 RULE = Rule(key=("code", "code"), cols={"dam": "dam"}, kept={"co*": "price"}, new={"new": "D2R"})
 
@@ -86,6 +86,11 @@ class MergeTests(unittest.TestCase):
         self.assertEqual(levelreq(base, {}), "25")
         for other in ({"ubercode": "9ha"}, {"quest": "2"}, {"type": "38"}):  # normal, quest, throwing potion
             self.assertEqual(levelreq(base | other, {}), "")
+
+    def test_gamble_price(self):
+        self.assertEqual(gamble_cost()({"cost": "1800"}, {}), 48000)
+        self.assertEqual(gamble_cost(share=2)({"cost": "100"}, {}), 2750)
+        self.assertEqual(gamble_cost()({"cost": "50000"}, {}), 800000)  # 1.06b's most
 
     def test_vendor_stock(self):
         cols = stock(HratliMagicLvl="given")

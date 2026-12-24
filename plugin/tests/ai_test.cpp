@@ -11,6 +11,7 @@
 #include "ai_maggot_young.cpp"
 #include "ai_mephisto.cpp"
 #include "ai_oblivion_knight.cpp"
+#include "ai_panther_javelin.cpp"
 #include "ai_panther_woman.cpp"
 #include "ai_pet.cpp"
 #include "ai_sand_raider.cpp"
@@ -594,6 +595,23 @@ void SkeletonMage() {
     g_nearDist = -1;
 }
 
+void PantherJavelin() {
+    Monster m(7, false);
+    m.Aips({70, 70, 12, 10, 15});
+    g_nearDist = 7;
+    m.Run(PantherJavelinThink, {9}, "flee16 delay15", "a thrower steps back");
+    m.Run(PantherJavelinThink, {10, 69}, "attack4", "or throws");
+    g_nearDist = 13;
+    m.Run(PantherJavelinThink, {69}, "chase4", "beyond 12 she comes closer");
+    m.Run(PantherJavelinThink, {70, 70}, "idle15", "or waits");
+    g_nearDist = 30;
+    g_found.found = reinterpret_cast<Unit*>(m.body);
+    g_found.dist = 13;
+    m.Run(PantherJavelinThink, {70}, "approach7", "from 30 she joins her kind");
+    g_found = {};
+    g_nearDist = -1;
+}
+
 }  // namespace
 
 int main() {
@@ -620,5 +638,6 @@ int main() {
     MaggotQueen();
     WaterWatcher();
     SkeletonMage();
+    PantherJavelin();
     return g_failed;
 }

@@ -5,7 +5,7 @@
 // (D2Client 0x6fbb4ac0) shows the lower cost; the check whether the mana is enough (D2Common 0x6fdcce05) still asks for
 // the full one, so D2R's checks stay.
 // D2R 0x33aa00 gives the cost without a unit. The three places below hold one: the server's charge 0x436830, the client's
-// 0x2188b0 and the "Mana Cost" line 0x290bf0.
+// 0x2188b0 and `usmc` in the description formulas (0x33b3b0), which every "Mana Cost" line of the tab uses.
 #include "byte_patch.h"
 #include "d2r.h"
 
@@ -35,7 +35,7 @@ auto InTab(int32_t skill) noexcept -> bool {
 }
 
 // Each site: load the arguments, call the plugin, put back what the code after it reads.
-constexpr size_t Address = 2;  // of the call's target in "mov rax,imm64"
+constexpr size_t Address = 2;  // of the call's target in "mov rax,imm64" or r10
 constexpr byte_patch::Patch Sites[] = {
     // movzx ecx,[rsi+106] / mov r8d,r14d / mov edx,ebp / call cost / mov ebx,eax / test eax,eax / jg +4 / xor eax,eax / jmp out
     {0x4369ef, "server charge", 27,
@@ -61,20 +61,17 @@ constexpr byte_patch::Patch Sites[] = {
       0xff, 0xd0,                          // call rax
       0x8b, 0xf8,                          // mov edi,eax
       0x90}},
-    // the cost of record r10 at level r11d into eax; r8d the shift, r9d lvlmana, ecx the shift
-    {0x290cdf, "mana cost line", 47,
-     {0x45, 0x0f, 0xbf, 0x82, 0x28, 0x02, 0x00, 0x00, 0x41, 0x8d, 0x53, 0xff, 0x45, 0x0f, 0xbf, 0x8a, 0x2c, 0x02, 0x00, 0x00, 0x41,
-      0x8b, 0xc8, 0x41, 0x0f, 0xaf, 0xd1, 0x03, 0xd0, 0x41, 0x0f, 0xbf, 0x82, 0x26, 0x02, 0x00, 0x00, 0xc1, 0xe0, 0x08, 0xd3, 0xe2,
-      0x3b, 0xc2, 0x0f, 0x4e, 0xc2},
-     {0x48, 0xb8, 0, 0, 0, 0, 0, 0, 0, 0,              // mov rax,ShownCost
-      0x4c, 0x89, 0x54, 0x24, 0x40,                    // mov [rsp+40],r10: the line's text buffer, not filled yet
-      0x49, 0x8b, 0xca,                                // mov rcx,r10
-      0x41, 0x8b, 0xd3,                                // mov edx,r11d
-      0xff, 0xd0,                                      // call rax
-      0x4c, 0x8b, 0x54, 0x24, 0x40,                    // mov r10,[rsp+40]
-      0x45, 0x0f, 0xbf, 0x82, 0x28, 0x02, 0x00, 0x00,  // movsx r8d,word [r10+228]
-      0x45, 0x0f, 0xbf, 0x8a, 0x2c, 0x02, 0x00, 0x00,  // movsx r9d,word [r10+22c]
-      0x41, 0x8b, 0xc8}},                              // mov ecx,r8d
+    // usmc in a description's formula: (lvlmana x (level - 1) + mana) << shift into ebx; r11 the record, rbp the unit, eax the level
+    {0x33bba0, "mana cost line", 33,
+     {0x41, 0x0f, 0xbf, 0x9b, 0x2c, 0x02, 0x00, 0x00, 0xff, 0xc8, 0x41, 0x0f, 0xb6, 0x8b, 0x28, 0x02, 0x00, 0x00, 0x0f, 0xaf, 0xd8,
+      0x41, 0x0f, 0xbf, 0x83, 0x2a, 0x02, 0x00, 0x00, 0x03, 0xd8, 0xd3, 0xe3},
+     {0x49, 0xba, 0, 0, 0, 0, 0, 0, 0, 0,  // mov r10,CostFor
+      0x44, 0x8b, 0xc0,                    // mov r8d,eax
+      0x49, 0x8b, 0xd3,                    // mov rdx,r11
+      0x48, 0x8b, 0xcd,                    // mov rcx,rbp
+      0x41, 0xff, 0xd2,                    // call r10
+      0x8b, 0xd8,                          // mov ebx,eax
+      0x0f, 0x1f, 0x44, 0x00, 0x00, 0x0f, 0x1f, 0x40, 0x00}},
 };
 
 namespace {
@@ -101,11 +98,6 @@ auto ChargeCost(d2r::Unit* unit, int32_t skill, int32_t level) noexcept -> int32
     return record == nullptr ? 0 : std::max(CostFor(unit, record, level), 0);
 }
 
-auto ShownCost(const uint8_t* record, int32_t level) noexcept -> int32_t {
-    const uint32_t slot = d2r::Engine<uint32_t (*)() noexcept>(d2r::rva::LocalPlayerSlot)();
-    return CostFor(d2r::Engine<d2r::Unit* (*)(uint32_t) noexcept>(d2r::rva::ClientPlayer)(slot), record, level);
-}
-
 }  // namespace
 }  // namespace lightning_mastery
 
@@ -118,7 +110,7 @@ void InstallLightningMastery(const D2RL::PluginContext* context, char* report, s
         return;
     }
     const void* const targets[] = {reinterpret_cast<const void*>(&ChargeCost), reinterpret_cast<const void*>(&ChargeCost),
-                                   reinterpret_cast<const void*>(&ShownCost)};
+                                   reinterpret_cast<const void*>(&CostFor)};
     byte_patch::Patch patches[std::size(Sites)];
     for (size_t i = 0; i < std::size(Sites); ++i) {
         patches[i] = Sites[i];

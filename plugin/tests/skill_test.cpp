@@ -20,7 +20,7 @@ int main() {
     Check(Cost(1, 7, 1, 63) == 256, "never below 1 point");
     Check(InTab(54) && !InTab(47), "Teleport, not Fire Ball");
     for (const auto& site : Sites) {
-        Check(site.bytes[0] == 0x48 && site.bytes[1] == 0xb8, "the call's target sits where the address goes");
+        Check((site.bytes[0] == 0x48 && site.bytes[1] == 0xb8) || (site.bytes[0] == 0x49 && site.bytes[1] == 0xba), "the call's target sits where the address goes");
     }
     return g_failed == 0 ? 0 : 1;
 }

@@ -24,6 +24,15 @@ Run game_checks.py --path <absolute project>/tests/game --module classic_checks 
 A slot on another drive must be reached through a junction on the drive the config names, or the game exits at start-up.
 
 
+## Skill hooks (#29)
+
+Not run in game yet. Each line names the part's off word in classic-rules-off.txt.
+
+| Do | Expected |
+| --- | --- |
+| `ltngmastery`: Lightning Mastery 1 and 20, look at Nova level 1 (15 mana) and cast it | The panel shows 13 and 6, and the cast takes the same; Fire Ball does not change |
+| `ltngmastery`: the same with less mana than Nova's full cost | It cannot be cast: 1.06b asks for the full cost |
+
 ## Skill tables (#8)
 
 Not run in game yet. merge/table_gate.py compares the damage of every skill and missile, and every mana cost, with 1.06b at
@@ -39,7 +48,7 @@ levels 1, 10 and 20 (merge/skill_damage.py). In game, look at the skill panel an
 | Hydra | More than six at once; Fire Mastery does not raise their damage |
 | Fire Mastery, level 1 and 20 | +18% and +100% |
 | Cold Mastery, level 1 and 20 (stat 335) | 23 and 85 |
-| Lightning Mastery | No damage bonus. Its mana discount is not ported |
+| Lightning Mastery | No damage bonus; the discount is in "Skill hooks (#29)" |
 | Energy Shield, level 1 | 15% of the damage, 2 mana for a point |
 | Inferno, held on one monster | Damage per second near the panel's: `LastCollide` is 1.06b's 0 |
 | Fire, Cold, Ice, Exploding, Immolation and Freezing Arrow, Poison and Plague Javelin | Always hit; Magic Arrow can miss |

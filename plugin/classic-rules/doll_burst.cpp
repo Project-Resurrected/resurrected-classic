@@ -3,6 +3,8 @@
 // 1.06b D2Game 0x6fcd6ae8 (base class 212 only): the doll's maximum life, times 75 to 100%, divided by 8, as physical damage.
 // D2R 0x44529a, for the same class only, takes the highest life of the class in the difficulty and 60 to 100%; the eighth is in
 // difficultylevels (ports/difficulty.py).
+// Reach: 1.06b hands 4 to a filter that keeps dx*dx + dy*dy <= 3 * r * r (D2Common 0x6fdd498e), 6.9 subtiles; D2R hands 5 to one
+// that keeps <= r * r (0x3b2b98). 7 there is 1.06b's 4.
 #include "byte_patch.h"
 
 namespace {
@@ -17,6 +19,8 @@ constexpr byte_patch::Patch Patches[] = {
     {0x4454d6, "75%, large", 4, {0x4c, 0x6b, 0xc1, 0x3c}, {0x4c, 0x6b, 0xc1, 0x4b}},
     {0x445502, "75%, larger", 4, {0x44, 0x6b, 0xf2, 0x3c}, {0x44, 0x6b, 0xf2, 0x4b}},
     {0x445508, "75%", 3, {0x6b, 0xcb, 0x3c}, {0x6b, 0xcb, 0x4b}},
+    // mov dword [rsp+20h],5 -> 7
+    {0x4455e9, "reach", 8, {0xc7, 0x44, 0x24, 0x20, 0x05, 0x00, 0x00, 0x00}, {0xc7, 0x44, 0x24, 0x20, 0x07, 0x00, 0x00, 0x00}},
 };
 
 }  // namespace

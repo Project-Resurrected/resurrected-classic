@@ -2,6 +2,7 @@
 #include "ai_fetish_shaman.cpp"
 #include "ai_mephisto.cpp"
 #include "ai_oblivion_knight.cpp"
+#include "ai_pet.cpp"
 
 #include <algorithm>
 #include <cstring>
@@ -195,6 +196,21 @@ void FetishShaman() {
     g_level = 0;
 }
 
+void Pet() {
+    Check(PetReach(1) == 6 && PetReach(10) == 11 && PetReach(60) == 25, "a pet strays 6 + half the pets, at most 25");
+    //              dist reach trail mode onWay sameArea
+    Check(PetFollowMode({5, 6, 40, 1, false, true}) == WalkStay, "near an idle owner it stays");
+    Check(PetFollowMode({5, 6, 40, 2, false, true}) == WalkAside, "beside a walking one it walks along");
+    Check(PetFollowMode({5, 6, 40, 1, true, true}) == WalkAside, "or one still on the way");
+    Check(PetFollowMode({7, 6, 40, 2, false, true}) == WalkTo, "past its reach it follows");
+    Check(PetFollowMode({5, 6, 40, 1, false, false}) == WalkTo, "and into another area");
+    Check(PetFollowMode({100, 6, 40, 1, false, true}) == WalkTo, "at 100 it still walks");
+    Check(PetFollowMode({101, 6, 24, 1, false, true}) == WalkWarp, "past 100 it warps");
+    Check(PetFollowMode({24, 6, 24, 1, false, true}) == WalkOffTrail, "near the trail it leaves it");
+    Check(PetFollowMode({25, 6, 24, 1, false, true}) == WalkTo, "unless it is 25 away");
+    Check(PetFollowMode({5, 6, 24, 2, false, true}) == WalkAside, "or walking along");
+}
+
 }  // namespace
 
 int main() {
@@ -202,5 +218,6 @@ int main() {
     Mephisto();
     OblivionKnight();
     FetishShaman();
+    Pet();
     return g_failed;
 }

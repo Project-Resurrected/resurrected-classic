@@ -7,9 +7,11 @@
 AI_PART(InstallAiMephisto);
 AI_PART(InstallAiOblivionKnight);
 AI_PART(InstallAiFetishShaman);
+AI_PART(InstallAiPet);
 #undef AI_PART
 
 #define AI_PARTS \
     {"ai-mephisto", true, InstallAiMephisto}, \
     {"ai-oblivion-knight", true, InstallAiOblivionKnight}, \
-    {"ai-fetish-shaman", true, InstallAiFetishShaman},
+    {"ai-fetish-shaman", true, InstallAiFetishShaman}, \
+    {"ai-pet", true, InstallAiPet},

@@ -1,5 +1,5 @@
-# For the toolkit's release helpers, which tools/release_candidate.py runs. Nothing here uploads: there is no download
-# site, no catalog and no release page until the owner decides on publication.
+# For the toolkit's release helpers, which tools/release_candidate.py runs. Nothing here uploads. What
+# the launcher's release adds is in launcher.toml.
 
 [mod]
 name = "Resurrected Classic"

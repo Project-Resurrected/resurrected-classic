@@ -3,7 +3,7 @@
 Resurrected Classic plays Diablo II as it was at version **1.06b**, before the expansion, inside Diablo II: Resurrected
 (D2R). You get five classes, four acts and Diablo as the last boss, with D2R's graphics and comforts.
 
-These notes belong to the first release. It is not published yet.
+These notes belong to the first release.
 
 ## What you need
 

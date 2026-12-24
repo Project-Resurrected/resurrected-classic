@@ -10,8 +10,8 @@
 </p>
 
 <p align="center">
-  <img alt="Release: none yet"
-  src="https://img.shields.io/badge/release-none%20yet-B58A54?style=flat-square&amp;labelColor=252127"> <img alt="Co-op:
+  <img alt="Release: 0.1.0-alpha"
+  src="https://img.shields.io/badge/release-0.1.0--alpha-B58A54?style=flat-square&amp;labelColor=252127"> <img alt="Co-op:
   TCP/IP" src="https://img.shields.io/badge/co--op-TCP%2FIP-8E4B43?style=flat-square&amp;labelColor=252127"> <a
   href="#install"><img alt="Platform: Windows"
   src="https://img.shields.io/badge/platform-Windows-455F78?style=flat-square&amp;labelColor=252127"></a> <a
@@ -38,8 +38,8 @@
 ---
 
 > [!IMPORTANT]
-> **Release candidate.** The port is finished and was checked in the game piece by piece, but nobody has played it from
-> start to finish yet. There is no public download, and the mod is not in the launcher yet. Back up your characters.
+> **Alpha.** The port is finished and was checked in the game piece by piece, but nobody has played it from start to
+> finish yet. Back up your characters.
 
 ## What you can play
 
@@ -54,7 +54,9 @@
 
 ## Install
 
-These steps are for the release archive, `ResurrectedClassic-<version>.7z`. It cannot be downloaded yet.
+The [Project Resurrected launcher](https://github.com/Project-Resurrected/resurrected-launcher) installs and updates the
+mod, and says what to do about D2RLoader. To install it by hand, take `ResurrectedClassic-<version>.7z` from the
+[releases](https://github.com/Project-Resurrected/resurrected-classic/releases):
 
 1. Install D2RLoader **1.3.1-beta** from
    [Nexus Mods](https://www.nexusmods.com/diablo2resurrected/mods/1119?tab=files). Look under "Old files" if it is not

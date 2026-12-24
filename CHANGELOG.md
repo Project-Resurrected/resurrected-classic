@@ -3,7 +3,7 @@
 Player-facing changes, newest first. The first section lists what differs from Diablo II: Resurrected; what still
 differs from 1.06b is in the [known differences](docs/deviations.md).
 
-### Unreleased
+### 0.1.0-alpha (2026-12-24)
 
 #### Characters
 

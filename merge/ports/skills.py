@@ -245,7 +245,7 @@ DESC: dict[str, dict[str, str]] = {
     "28": {"descline3": ""}, "32": {"descline4": "74", "desccalca4": "par4*(lvl-1)"},
     "38": {"desccalca3": "ln12"}, "46": {"descline3": ""}, "53": {"desccalca3": "par2"},
     "58": {"desccalca2": "dm34", "dsc2calca2": "par5*100/4"}, "61": {"desccalca1": "dm12"},
-    "62": {"desccalca2": "edmn", "desccalcb2": "edmx", "dsc2line2": ""}, "63": {"descline1": ""}, "65": {"desccalca1": "dm12"},
+    "62": {"desccalca2": "edmn", "desccalcb2": "edmx", "dsc2line2": ""}, "63": {"str short": "skillld63", "str long": "skillld63", "descline1": ""}, "65": {"desccalca1": "dm12"},
     "67": {"desccalca3": "ln12"}, "69": blank("descline1", "descline2", "descline4"),
     "70": {"desccalca2": "lvl", "desccalca6": "0", **blank("descline3", "descline4", "descline5")}, "72": {"desccalca3": "-par5"},
     "75": {"descline3": "", "descline4": "", "desccalca5": SKILL["75"]["calc1"], **NO_MONSTER_STATS},

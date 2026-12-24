@@ -13,8 +13,8 @@ struct Patch {
     uint64_t rva;  // in the loader 1.3.1 game image, stamp 0x6ab3782c
     const char* what;
     uint32_t size;
-    uint8_t expected[16];
-    uint8_t bytes[16];
+    uint8_t expected[64];
+    uint8_t bytes[64];
 };
 
 // Context is D2RL::PluginContext, or a stand-in in the unit tests. Writes the reason into `report` on failure.

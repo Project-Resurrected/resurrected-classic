@@ -16,3 +16,6 @@ still plays like D2R's Classic mode; what is not ported yet is not a deviation a
 | Cube: Antidote Potion | Needs 1 or more Rancid Gas Potions | A stack of exactly 1 | Exact recipes: D2R uses a stack up whole |
 | Cube: shield of Spikes, sword of the Leech | Also accept a rare, set or unique shield or sword | Magic ones only | Exact recipes: a better item is not used up by mistake |
 | Throwing potions on the ground | One at a time | A stack of 1 to 9 | D2R rolls the amount in code; the table sets only the smallest |
+| Attack rating on the character screen | Shown without the class factor (80 to 120%) that the hit roll applies | Shown with it | The screen should show the number that is rolled |
+| Attack rating against demons and undead | The class factor also applies to these flat bonuses | It does not | One hook for the roll and the screen; the bonus is off by at most a fifth |
+| Two Conviction auras of different level | A monster keeps the one that pulsed last | It keeps the higher one | D2R's own rule for equal auras; only a party with two of them can see it |

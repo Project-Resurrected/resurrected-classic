@@ -15,3 +15,5 @@
   party, Atma does not heal, Akara offers no reset.
 - Loot filter by PyreFly and Lukaszpg, for Classic items: colours gems and skulls, hides nothing by default.
 - Item bases, gems, potions, vendor stock, gamble odds and Horadric Cube recipes from 1.06b. Exceptional items need level 25.
+- 1.06b combat rules: full speed bonuses, attack rating, dual wield, block, crushing blow, open wounds, Cold Mastery,
+  Conviction, Whirlwind's attack rate, the block animation, and Energy Shield and Bone Armor after resistances.

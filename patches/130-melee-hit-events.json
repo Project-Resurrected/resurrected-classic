@@ -1,0 +1,7 @@
+{
+ "about": "D2R starts crushing blow and open wounds from these item events, in the loader's own D2RCore.dll. 1.06b's rules differ, so plugin classic-rules rolls both itself (parts crushblow and openwounds) and the events are emptied. Without the plugin neither works.",
+ "ops": [
+  {"op": "set", "table": "itemstatcost", "bank": "base", "key": "item_openwounds", "set": {"itemevent1": "", "itemeventfunc1": "", "itemevent2": "", "itemeventfunc2": ""}},
+  {"op": "set", "table": "itemstatcost", "bank": "base", "key": "item_crushingblow", "set": {"itemevent1": "", "itemeventfunc1": "", "itemevent2": "", "itemeventfunc2": ""}}
+ ]
+}

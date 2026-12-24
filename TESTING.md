@@ -117,3 +117,32 @@ In game, not run yet. Use a Classic character in a locked slot:
 | Close the game, set `filter/classic-default.json` again, start it, drop a Ruby (gsr) and a Perfect Skull (skz) | Violet name, RGB 200, 120, 255 |
 | Drop a Ring, a Cap and gold | Normal labels; gold is picked up by walking over it |
 | 30 or more drops on one screen, 10 minutes | No crash, no flicker |
+
+## Combat hooks (#13)
+
+Not run in game yet. Run each row twice, the second time with the part's word in `classic-rules-off.txt`: the last column is
+what D2R does then. Unit tests: plugin/tests/combat_test.cpp.
+
+| Part | Do | 1.06b | Part off |
+| --- | --- | --- | --- |
+| (all) | classic-plugins-loaded | Every part says "on" | - |
+| speed | Sorceress, frames per cast at 20 / 60 / 120% faster cast | 11 / 8 / 6 | 11 / 10 / 8 |
+| speed | Amazon, frames from hit to hit of Jab with a slow and with a fast spear | The same with both, also with 100% speed gear | The weapon and the gear change it |
+| dualwield | Barbarian, two weapons of different speed, unit rate on each swing of Attack, Bash and Berserk | That weapon's own rate + 10 | That weapon's own rate |
+| dualwield | The same with one weapon, with a shield, with a two-hander; and an Amazon | No change | No change |
+| attackrating | New Amazon, Sorceress, Necromancer, Paladin, Barbarian without gear, character screen | 72, 57, 64, 57, 62 | 95, 75, 80, 85, 85 |
+| block | Paladin with a shield, 200 hits while running and 200 standing | The same share blocked | A third while running |
+| crushblow | 100% crushing blow, one melee hit on a Zombie at full life | Loses the hit, then half of what is left | No crushing blow at all |
+| crushblow | The same on a champion, a unique, Andariel, and with a bow | No extra loss | No extra loss |
+| crushblow | Barbarian, Leap Attack on a Zombie at full life | Loses only the hit; open wounds still work | No crushing blow at all |
+| openwounds | Level 30, 100% open wounds, one melee hit on a Zombie | Stat 74 is 20 lower for 160 frames (12 life in all) | No open wounds at all |
+| openwounds | The same on a unique, and with a bow | No wound | No wound |
+| coldmastery | Level 1, monster with 50% cold resistance (needs the skill row of #8: the stat must read 23) | Resistance 39 | 27 |
+| conviction | Level 20 (needs the skill row of #8: 57%), monster with 50% fire resistance, stat 39 | 22 | 50 less the row's number |
+| conviction | The same after Lower Resist level 20, then Lower Resist cast inside the aura, two pulses later | Both the same, a little above the value without Conviction | Lower by the full number |
+| conviction | A hostile player with 75% resistance and no "maximum resistance" gear | No change | Lower |
+| blocklock | Paladin with a shield among melee monsters, 100 blocked hits | No block animation, attacks are not cut short | The animation plays between attacks |
+| blocklock | Low level Paladin blocks strong arrows while attacking | The block animation cuts the attack short, also twice in a row | Only between attacks, at most every 16 frames |
+| whirlwind | Frames from attack to attack with a slow two-hander, a fast sword and two swords | 4 with each, one attack each time | By weapon speed, two attacks with two swords |
+| absorborder | Energy Shield, 75% fire resistance, one fire hit | Mana pays for a share of the resisted hit | About four times the mana |
+| (all) | Host and guest over TCP/IP, attack and cast with 100% speed on both | Both see the same animation speed | - |

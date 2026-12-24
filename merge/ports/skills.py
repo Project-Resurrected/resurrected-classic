@@ -297,7 +297,7 @@ def desc(column: str, otherwise):
 DESC_COLS = {
     **{c: c for c in ("SkillPage", "SkillRow", "SkillColumn", "IconCel")},
     **{c: desc_line(c) for c in LINES}, **{c: desc(c, no_synergy(c)) for c in CALCS},
-    **{c: desc(c, lambda src, d2r, c=c: d2r[c]) for c in TEXTS},
+    **{c: desc(c, lambda src, d2r, c=c: d2r[c]) for c in (*TEXTS, "str short", "str long")},
     **{f"dsc3line{i}": (lambda src, d2r: "") for i in range(1, 8)},  # "receives bonuses from"
 }
 

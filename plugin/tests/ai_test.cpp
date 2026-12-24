@@ -24,6 +24,7 @@
 #include "ai_vampire.cpp"
 #include "ai_vulture.cpp"
 #include "ai_water_watcher.cpp"
+#include "ai_zakarum_priest.cpp"
 #include "ai_zealot.cpp"
 
 #include <algorithm>
@@ -708,6 +709,30 @@ void Regurgitator() {
     m.Run(RegurgitatorThink, {3, 69}, "attack4", "in reach it strikes");
 }
 
+void ZakarumPriest() {
+    Monster m(1, true);
+    m.Aips({25, 5, 50});
+    m.Skills({179, 183, 184, 205}, S1);
+    m.Run(ZakarumPriestThink, {24}, "attack4", "a priest in reach strikes");
+    m.Run(ZakarumPriestThink, {25}, "circle4", "or circles, and never casts");
+    g_life = 32;
+    m.Run(ZakarumPriestThink, {}, "cast184/8", "below 33% life he teleports");
+    m.Run(ZakarumPriestThink, {32}, "attack4", "but not twice running; lost life adds an eighth");
+    g_life = 100;
+    m.c.contact = 0;
+    g_found.found = m.c.target;
+    m.Run(ZakarumPriestThink, {24}, "cast179/8", "he heals on one roll in four");
+    m.Run(ZakarumPriestThink, {25, 24, 4}, "cast205/8", "casts Blizzard");
+    m.Run(ZakarumPriestThink, {25, 24, 49}, "cast183/8", "then lightning");
+    g_found = {};
+    m.Run(ZakarumPriestThink, {24, 5, 50}, "idle12", "or waits");
+    m.Run(ZakarumPriestThink, {25, 29}, "circle4", "no cast: circles");
+    m.Run(ZakarumPriestThink, {25, 30}, "idle20", "or waits longer");
+    g_line = false;
+    m.Run(ZakarumPriestThink, {24, 4}, "cast205/8", "behind a wall only Blizzard");
+    g_line = true;
+}
+
 }  // namespace
 
 int main() {
@@ -738,5 +763,6 @@ int main() {
     FingerMage();
     Frog();
     Regurgitator();
+    ZakarumPriest();
     return g_failed;
 }

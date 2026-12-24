@@ -1,4 +1,4 @@
-"""Compare a built mod with the 1.06b reference, cell by cell. Exit 0 only when every difference is accounted for.
+"""Compare a built mod with the 1.06b reference, cell by cell. Exit 0 only when a ported table has no open difference.
 
     python merge/table_gate.py [--built <folder that holds the build's data/>]     (default: out/)
 

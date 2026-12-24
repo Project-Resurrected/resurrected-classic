@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -73,13 +74,16 @@ def package(version: str, commit: str, toolkit: Path) -> Path:
     mod = stage.stage(ROOT, work, release_config.load(config, required=True))
     shutil.copytree(ROOT / "companions/config/filter", mod / "d2rloader/config/filter")  # as tools/install.ps1 does
     shutil.copy2(ROOT / "docs/player-notes.md", mod / "README.md")
-    shutil.copy2(ROOT / "third_party/loot-filter/LICENSE", mod / "d2rloader/plugins/loot-filter-LICENSE.txt")
+    for license_file in ("third_party/loot-filter/LICENSE", "third_party/PluginSDK/LICENSE"):  # where NOTICE.md links to
+        (mod / license_file).parent.mkdir(parents=True)
+        shutil.copy2(ROOT / license_file, mod / license_file)
     metadata = mod / "d2rloader/metadata.json"
     values = json.loads(metadata.read_text("utf-8"))
     values["metadata"]["modVersion"] = version
     metadata.write_text(json.dumps(values, indent=2), encoding="utf-8")
     subprocess.run([PYTHON, str(toolkit / "release/package_release.py"), "--mod-dir", str(mod), "--version", version,
-                    "--config", str(config), "--out", str(dist)], cwd=ROOT, check=True)
+                    "--config", str(config), "--out", str(dist)], cwd=ROOT, check=True,
+                   env=os.environ | {"SOURCE_DATE_EPOCH": git("show", "-s", "--format=%ct", commit)})  # the "released" date
     shutil.rmtree(work)
 
     manifest = json.loads((dist / "downloader-manifest.json").read_text("utf-8"))

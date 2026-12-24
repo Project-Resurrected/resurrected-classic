@@ -247,6 +247,9 @@ class MergeTests(unittest.TestCase):
         for skill, cells in skills.DESC.items():
             if "StrSkillAlwaysHits" in cells.values():
                 self.assertEqual((skills.SKILL.get(skill, {}).get("ToHit", ""), cells["descatt"]), ("", ""), skill)
+                text = next(column for column, value in cells.items() if value == "StrSkillAlwaysHits")
+                for part in ("textb", "calca", "calcb"):  # D2R's own row may hold them for another kind of line
+                    self.assertEqual(cells[text.replace("texta", part)], "", skill)
 
 
 if __name__ == "__main__":

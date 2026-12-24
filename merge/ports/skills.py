@@ -242,7 +242,8 @@ NO_MONSTER_STATS = blank("dsc2line1", "dsc2line2")  # defense and attack rating 
 
 def always_hits(line: str = "dsc2line1") -> dict[str, str]:
     """A missile that hits without a roll (ToHit 0): say so as D2R does for Guided Arrow, and draw no attack rating."""
-    return {"descatt": "", line: "18", line.replace("line", "texta"): "StrSkillAlwaysHits"}
+    return {"descatt": "", line: "18", line.replace("line", "texta"): "StrSkillAlwaysHits",
+            **blank(*(line.replace("line", part) for part in ("textb", "calca", "calcb")))}  # calc A would colour the text
 
 
 def one_text(key: str) -> dict[str, str]:
@@ -251,7 +252,7 @@ def one_text(key: str) -> dict[str, str]:
 
 
 HOLY_FIRE = "(ln56 < 20) ? sklvl('Holy Fire'.ln56.{0}) : sklvl('Holy Fire'.par7.{0})"  # the golem's level is at most 20
-PULSE = "512"  # an aura's mana is charged once a pulse of 50 frames (D2R 0x437230, 0x43acb0, 0x436830): half of it a second
+PULSE = "512"  # an aura's mana is charged once a pulse of 50 frames (D2R 0x437460, 0x43acb0, 0x436830): half of it a second
 DESC: dict[str, dict[str, str]] = {
     "7": always_hits(), "15": always_hits(), "16": always_hits(), "21": always_hits(), "25": always_hits(),
     "31": always_hits("dsc2line2"),
@@ -265,7 +266,7 @@ DESC: dict[str, dict[str, str]] = {
     "38": {"desccalca3": "ln12"}, "43": {"desctexta1": "StrSkill39"}, "46": {"descline3": ""}, "53": {"desccalca3": "par2"},
     "58": {"desccalca2": "dm34", "dsc2calca2": "par5*100/4"}, "61": {"desccalca1": "dm12"},
     "62": {"desccalca2": "edmn", "desccalcb2": "edmx", "dsc2line2": ""},
-    "59": {"dsc2line2": "75", "dsc2texta2": "StrSkill4", "dsc2calca2": "pnma", "dsc2calcb2": "pxma"},  # it deals both
+    "59": {"dsc2line2": "75", "dsc2texta2": "StrSkill4", "dsc2textb2": "", "dsc2calca2": "pnma", "dsc2calcb2": "pxma"},  # it deals both
     "63": one_text("skillld63") | {"descline1": "74", "desctexta1": "ClassicManaCostPercent", "desccalca1": "-dm12"},
     "65": {"desccalca1": "dm12"},
     "67": {"desccalca3": "ln12"}, "69": {"desccalca3": "lvl", **blank("descline1", "descline2", "descline4")},

@@ -1,7 +1,7 @@
 [loot-filter]
 enabled = true
 auto_reload = true
-auto_show_items_on_join = true
+auto_show_items_on_join = false
 alt_pickup_override = true
 light_beams = true
 light_glows = true

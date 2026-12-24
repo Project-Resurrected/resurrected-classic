@@ -45,7 +45,7 @@ int wmain(int argc, wchar_t** argv) {
     Check(cfg.find("[loot-filter]") != std::string_view::npos, "embedded section header");
     Check(cfg.find("enabled = true") != std::string_view::npos, "embedded enabled default");
     Check(cfg.find("auto_reload = true") != std::string_view::npos, "embedded auto_reload default");
-    Check(cfg.find("auto_show_items_on_join = true") != std::string_view::npos,
+    Check(cfg.find("auto_show_items_on_join = false") != std::string_view::npos,
           "embedded auto_show_items_on_join default");
     Check(cfg.find("alt_pickup_override = true") != std::string_view::npos,
           "embedded alt_pickup_override default");

@@ -13,8 +13,8 @@ two folders. Only the plugin's README and the SDK submodule were left out, and t
 | src/filter_schema.h | The sound folder is one level further up from `base/`; a tier with no items matches nothing instead of everything |
 | src/plugin.cpp | No chat command service (plugin ABI 5): `/filter` uses the native registration. Loads only from the mod. Does not patch the loader's build number. Author line |
 | src/ground_model.h | Accepts loader 1.3.1's game image, where the function has the same bytes |
-| src/version.rc, loot-filter.toml | Company name; the default filter's file name |
-| tests/artifact_tests.cpp, tests/schema_and_tables_tests.cpp | The same author, file name and folder |
+| src/version.rc, loot-filter.toml | Company name; the default filter's file name; ground labels are not switched on when a game starts |
+| tests/artifact_tests.cpp, tests/schema_and_tables_tests.cpp | The same author, file name, folder and label setting |
 
 Every hook site was compared with loader 1.3.1's image (stamp 0x6ab3782c). A site that differs at run time is not hooked.
 Light beams and glows need loader 1.4 and private particle files, so they stay off here.

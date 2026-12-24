@@ -21,19 +21,22 @@ A slot on another drive must be reached through a junction on the drive the conf
 
 ## Loot filter
 
-Without the game (plugin/build.ps1): loot_filter_test loads the shipped default filter on made-up Classic tables. Antidote and
-Thawing Potions are hidden, a gem is coloured, a ring is untouched, version 100 rows do not count, an `elite` rule matches nothing.
-The filter's own three test programs run with it.
+Without the game (plugin/build.ps1): loot_filter_test loads two filters on made-up Classic tables. The shipped default
+colours a gem and hides nothing; companions/examples/hide-potions.json hides Antidote and Thawing Potions.
+A ring is untouched, version 100 rows do not count, an `elite` rule matches nothing. The filter's own three test programs run too.
 
 In game, not run yet. Use a Classic character in a locked slot:
 
 | Check | Expected |
 | --- | --- |
 | Loader log | `[loot-filter] Ready.` and `Ground model transform verified`; no `witness` or `mismatch` line except the light beams' |
-| `/filter status` in chat, then in the console | `ON`, `classic-default.json`, `rules=2`, `hide=1`, `text=1` |
+| `/filter status` in chat, then in the console | `ON`, `classic-default.json`, `rules=1`, `hide=0`, `text=1` |
+| Start a game without touching the label key | Ground labels are off |
+| With the default filter, drop yps and wms | Normal labels |
+| Copy companions/examples/hide-potions.json to the config/filter folder, set `selected_filter = "filter/hide-potions.json"`, `/filter reload` | `/filter status` shows `rules=1`, `hide=1` |
 | Drop an Antidote Potion (yps) and a Thawing Potion (wms) | No label, no model, a click does not pick them up |
 | Hold Ctrl | Both show and can be picked up |
-| Drop a Ruby (gsr) and a Perfect Skull (skz) | Violet name, RGB 200, 120, 255 |
-| Drop a Ring, a Cap and gold | Normal labels; gold is picked up by walking over it |
 | `/filter off`, then `/filter on` | The potions show, then hide again |
+| Back on `filter/classic-default.json`, drop a Ruby (gsr) and a Perfect Skull (skz) | Violet name, RGB 200, 120, 255 |
+| Drop a Ring, a Cap and gold | Normal labels; gold is picked up by walking over it |
 | 30 or more drops on one screen, 10 minutes | No crash, no flicker |

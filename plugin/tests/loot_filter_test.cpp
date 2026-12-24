@@ -1,4 +1,4 @@
-// The shipped default filter on small made-up tables: one rule hides, one colours, and only the Classic bank counts.
+// The shipped default filter (colours, hides nothing) and the hiding example on small made-up tables: only the Classic bank counts.
 #include "filter_schema.h"
 
 #include <cstdio>
@@ -56,9 +56,14 @@ int main() {
         std::printf("FAILED: the default filter does not load: %s\n", error.c_str());
         return 1;
     }
+    Check(rules->hiddenRules == 0, "the default filter hides nothing");
+    const auto hide = load(CLASSIC_HIDE_EXAMPLE);
+    Check(hide != nullptr, "the hiding example loads");
     for (const char* potion : {"yps", "wms"}) {
-        Check(Decide(rules.get(), potion).matched && !Decide(rules.get(), potion).show, "the default filter hides the potion");
+        Check(!Decide(rules.get(), potion).matched, "the default filter leaves the potion alone");
+        Check(hide && Decide(hide.get(), potion).matched && !Decide(hide.get(), potion).show, "the example hides the potion");
     }
+    Check(hide && !Decide(hide.get(), "gsr").matched, "the example hides nothing else");
     const auto gem = Decide(rules.get(), "gsr");
     Check(gem.show && gem.hasTextColor && gem.textColor[2] == 1.0F, "the default filter colours the gem");
     Check(!Decide(rules.get(), "rin").matched, "other items keep the game's label");

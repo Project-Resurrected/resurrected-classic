@@ -3,8 +3,11 @@
 `loot-filter.dll` hides, colours and renames items on the ground. It changes only what you see: drops are the same for everyone.
 It is the shared Project-Resurrected filter by PyreFly and Lukaszpg, used by permission ([NOTICE.md](../NOTICE.md)).
 
-**The default filter** hides Antidote and Thawing Potions and writes the names of gems and skulls in violet.
-Hold **Ctrl** to see and pick up hidden items. Gold is always picked up.
+**The default filter** hides nothing. It writes the names of gems and skulls in violet.
+Ground labels stay off until you show them, as in 1.06b; `auto_show_items_on_join` in `loot-filter.toml` changes that.
+
+If your own filter hides items, hold **Ctrl** to see and pick them up. Gold is always picked up.
+[hide-potions.json](../companions/examples/hide-potions.json) is a small example that hides two potions; it is not installed.
 
 **Your own filter:** put a `.json` file in `mods/ResurrectedClassic/d2rloader/config/filter/` and name it in
 `selected_filter` in `d2rloader/config/loot-filter.toml`. An edited filter reloads by itself, or with Ctrl+Shift+F9.

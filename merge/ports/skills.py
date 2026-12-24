@@ -1,0 +1,362 @@
+"""Skills, missiles and skill descriptions: 1.06b's damage, mana, mastery and aura values, no synergies, no casting delays.
+
+1.06b keeps in code what D2R writes as formulas in skills.txt, so the numbers come from the 1.06b table (`Param1` is the
+1.06b cell) and SKILL holds the formulas that differ, each from the 1.06b function named beside it. A level adds the same
+amount at every level (D2Common 0x6fdce140, 0x6fdce2c0): D2R's five level brackets all get the one 1.06b cell.
+"""
+import re
+
+from rules import ACT5, CODING, Row, Rule, port
+
+GOLEM_LIFE = "skill('Golem Mastery'.lvl)*skill('Golem Mastery'.par1)"  # 1.06b's % per level (D2Game 0x6fd41aa0)
+SYNERGY = re.compile(r"skill\('[^']+'\.blvl\)")
+ALWAYS_ONE = {"20", "49", "53"}  # their missiles do at least 1 lightning damage at every level (D2Game 0x6fcce505)
+ELEMENT = {"": "", "0": "", "1": "fire", "2": "ltng", "3": "mag", "4": "cold", "5": "pois"}
+
+
+def number(value: str) -> int:
+    return int(value or 0)
+
+
+def blank(*columns: str) -> dict[str, str]:
+    return dict.fromkeys(columns, "")
+
+
+def mastery(base: int, **more: str) -> dict[str, str]:
+    """D2Common 0x6fdceee0: attack rating +8% a level and damage +5% from the same base; 2% critical hit a level."""
+    return {"passivecalc1": f"{base}+(lvl-1)*8", "passivecalc2": f"{base}+(lvl-1)*5", "passivecalc3": "lvl*2"} | more
+
+
+def golem(damage: str = "") -> dict[str, str]:
+    """D2Game 0x6fd41aa0: damage grows with the golem's own level, no attack rating or defense bonus."""
+    return {"calc1": GOLEM_LIFE, "passivestat3": "damagepercent", "passivecalc3": damage or "0",
+            **blank("passivestat2", "passivecalc2", "passivestat4", "passivecalc4")}
+
+
+NO_MAX_RESIST = blank("aurastat2", "aurastatcalc2", "passivestat1", "passivecalc1")
+NO_ATTACK_BONUS = blank("passivestat1", "passivecalc1", "passivestat2", "passivecalc2")
+
+# 1.06b skill id: D2R column -> value, where the cell is not simply 1.06b's
+SKILL: dict[str, dict[str, str]] = {
+    # Amazon
+    "8": {"aurastatcalc1": "-dm12"},
+    "12": {"calc1": "ln12", "calc5": ""},
+    "17": {"aurastatcalc1": "ln12", **blank("aurastat2", "aurastatcalc2")},  # 0x6fd38cb0: speed only
+    "19": {"calc2": "par3", "calc3": "par4", **blank(  # misses like any hit and does not slow
+        "alwayshit", "auralencalc", "auratargetstate", "aurastat1", "aurastatcalc1", "aurastat2", "aurastatcalc2", "aurastat3",
+        "aurastatcalc3")},
+    "24": {"calc1": "par1"},  # 0x6fd391e0
+    "26": {"calc1": "ln34", "calc3": "1"},  # D2R's calc1 is the most arrows, calc3 the fewest
+    "28": {"calc1": "", "calc3": "100", **blank(  # 0x6fd398f0: the caster's full life, no resistances
+        "aurastat1", "aurastatcalc1", "aurastat2", "aurastatcalc2", "aurastat3", "aurastatcalc3", "aurastat4", "aurastatcalc4")},
+    "32": {  # 0x6fd399e0
+        "calc1": "par1*(lvl-1)", "aurastat1": "damagepercent", "aurastatcalc1": "par2*(lvl-1)",
+        "aurastat2": "item_tohit_percent", "aurastatcalc2": "par4*(lvl-1)",
+        "passivestat1": "skill_armor_percent", "passivecalc1": "par3*(lvl-1)", **blank(
+            "aurastat3", "aurastatcalc3", "aurastat4", "aurastatcalc4", "aurastat5", "aurastatcalc5", "aurastat6", "aurastatcalc6",
+            "passivestat2", "passivecalc2", "sumskill1", "sumsk1calc", "sumskill2", "sumsk2calc", "sumskill3", "sumsk3calc",
+            "sumskill4", "sumsk4calc", "tohitcalc")},
+    # Sorceress
+    "38": {"calc1": "ln12"},
+    "45": {"ELen": "75", "ELevLen1": "5", "ELevLen2": "5", "ELevLen3": "5"},  # Param1 and Param2, 0x6fccfb20
+    "46": blank("passivestat1", "passivecalc1"),
+    "47": {"Param1": "3"},  # the missile's Param1, 0x6fcceee0
+    "49": {"seqtrans": "SQ"}, "53": {"seqtrans": "SQ", "calc1": "par2"},  # 0x6fd483e0
+    "52": {"Param3": "33"},  # a third for missiles, 0x6fdcf2e0
+    "57": {"Param7": "15"},  # radius, 0x6fd479e0
+    "58": {"calc1": "dm34", "calc2": "par5*4"},  # 0x6fd48820: mana per damage in quarters, D2R's in sixteenths
+    "61": {"passivecalc1": "dm12"},
+    # 0x6fd47dd0: no limit on heads; 99 is out of reach. Fire Mastery is the caster's only (0x6fd48950).
+    "62": {"Param3": "99", **blank("passivestat1", "passivecalc1", "passivestat2", "passivecalc2", "sumskill2", "sumsk2calc",
+                                   "sumskill3", "sumsk3calc")},
+    "63": {"passivestat1": "", "passivecalc1": "dm12"},  # 0x6fd44180: less mana for the Lightning tab, no damage
+    "65": {"passivecalc1": "dm12"},
+    # Necromancer
+    "67": {"calc1": "ln12"},
+    "70": {"petmax": "lvl", **blank("calc1", "aurastat1", "aurastatcalc1", "aurastat2", "aurastatcalc2", "aurastat3",
+                                    "aurastatcalc3")},  # 0x6fd42340, limit 0x6fceaa60
+    "72": {"aurastatcalc1": "-par5"},
+    "74": {"Param5": "50"},  # 0x6fd41730: half physical, half fire
+    "75": golem("par2*(lvl-1)") | {"calc1": f"(100+(par1*(lvl-1)))*(100+{GOLEM_LIFE})/100-100", "Param8": "",
+                                   **blank("aurastat1", "aurastatcalc1")},
+    "76": {"calc2": "ln56", "calc3": "ln56"},  # 0x6fd43c20: players and mercenaries too
+    "80": {"petmax": "lvl", **blank("calc1", "aurastat1", "aurastatcalc1", "passivestat1", "passivecalc1")},
+    "85": golem("par4*(lvl-1)"),
+    "87": blank("aurastat4", "aurastatcalc4"),
+    "90": {"calc1": GOLEM_LIFE, "Param8": "", "aurastat1": "thorns_percent",
+           "aurastatcalc1": "(lvl < 2) ? 0 : (par1+(lvl-2)*par2)", **blank(  # the state's level is the skill's minus 1
+               "aurastat2", "aurastatcalc2", "passivestat2", "passivecalc2", "passivestat3", "passivecalc3", "passivestat4",
+               "passivecalc4")},
+    "91": {"aurastat5": "magicresist", "aurastatcalc5": "-dm56"},  # 0x6fd43250
+    "94": golem("ln34") | {"aurastatcalc2": "100", "sumsk1calc": "min(ln56,20)", **blank(
+        "aurastat3", "aurastatcalc3", "aurastat4", "aurastatcalc4", "srvmissilea", "calc2", "calc3", "calc4")},
+    "95": {"calc1": "par1", "aurastatcalc1": "100+lvl*skill('Skeleton Mastery'.par2)", "passivestat2": "maxhp",
+           "passivecalc2": "lvl*skill('Skeleton Mastery'.par1)*256"},  # 0x6fd42000: Revive's own level
+    # Paladin
+    "96": {"calc2": "par3"},
+    "99": {"aurastatcalc1": "ln34*256"},
+    "100": NO_MAX_RESIST, "105": NO_MAX_RESIST, "110": NO_MAX_RESIST,
+    "102": NO_ATTACK_BONUS, "114": NO_ATTACK_BONUS, "118": NO_ATTACK_BONUS,
+    "103": blank("aurastat1", "aurastatcalc1"),
+    "106": {"calc1": "ln56", "calc2": ""},
+    "108": blank("passivestat1", "passivecalc1"),
+    "109": blank("aurastat2", "aurastatcalc2"), "120": blank("aurastat2", "aurastatcalc2"),
+    "112": {"EType": "", "Param1": "8"},  # 0x6fccfb40: physical, all of Concentration (D2R counts eighths)
+    "119": NO_ATTACK_BONUS | blank("passivestat3", "passivecalc3", "Param7"),
+    "121": {"Param3": "1", "Param4": "2", "Param5": "6", "Param6": "2"},  # Holy Bolt's healing, 0x6fccf3b0
+    "122": blank("aurastat3", "aurastatcalc3", "passivestat1", "passivecalc1"),
+    "123": {"aurastatcalc2": "-dm34", "aurastatcalc3": "-dm34", "aurastatcalc4": "-dm34"},
+    # Barbarian
+    "126": {"tohitcalc": ""},
+    "127": mastery(28, passiveitype="swor"), "128": mastery(28), "129": mastery(28), "134": mastery(30), "136": mastery(30),
+    "135": mastery(30) | blank("passivestat3", "passivecalc3", "passivestat4", "passivecalc4", "passivestat5", "passivecalc5",
+                               "passivestat6", "passivecalc6"),  # 0x6fd44e20: no critical hit on a missile
+    "130": {"Param1": "12", "Param2": "2"},  # D2R takes Param1 off again; 2 a level is 1.06b's Param1 (0x6fd3a190)
+    "133": {"calc1": "", "Param1": "50", "Param5": "50"},
+    "139": {"calc1": "", "tohitcalc": "", "ELen": "30", "ELevLen1": "5", "ELevLen2": "5", "ELevLen3": "5"},  # Param1 and 2
+    "140": {"calc1": ""},
+    "144": {"aurastatcalc1": "ln12", **blank("calc1", "calc4")},
+    "147": {"auralencalc": "ln12", "aurastatcalc2": "dm34", **blank("calc1", "calc4")},
+    "149": {"aurastatcalc1": "dm34", "aurastatcalc2": "dm34", "aurastatcalc3": "dm34"},
+    "150": {"calc1": "par3", **blank("aurastat1", "aurastatcalc1", "aurastat2", "aurastatcalc2", "aurastat3", "aurastatcalc3",
+                                     "aurastat4", "aurastatcalc4")},
+    "152": {"Param1": "56", "Param2": "10", "ToHit": "56", "LevToHit": "16"},  # 0x6fd3c050: twice a mastery of base 28
+    "155": {"Param3": "1"},
+}
+SKILL["194"] = {"ELen": "150"}  # Diablo's cold: 1.06b's Param2
+# D2R's leaps read their arc from these cells; 1.06b's distances for them are the same or in code
+SKILL["132"], SKILL["143"] = {"Param5": "8"}, {"Param1": "", "Param2": "", "Param5": "12", "Param6": ""}
+
+FORMULAS = ["calc1", "calc2", "calc3", "calc4", "calc5", "auralencalc", "aurarangecalc", "petmax", "tohitcalc",
+            *(f"aurastatcalc{i}" for i in range(1, 7)), *(f"passivecalc{i}" for i in range(1, 7)),
+            *(f"sumsk{i}calc" for i in range(1, 5))]
+WIRING = ["seqtrans", "alwayshit", "auratargetstate", "passiveitype", "srvmissilea", "Param7", "Param8",
+          *(f"aurastat{i}" for i in range(1, 7)), *(f"passivestat{i}" for i in range(1, 7)), *(f"sumskill{i}" for i in range(1, 5))]
+
+
+def skill(column: str, otherwise):
+    return lambda src, d2r: SKILL.get(src["id"], {}).get(column, otherwise(src, d2r))
+
+
+def no_synergy(column: str):
+    return lambda src, d2r: SYNERGY.sub("0", d2r[column.lower()])
+
+
+def param(column: str):
+    """Attack, throw and the monster and item skills (156 on) keep D2R's: there the cells hold other things."""
+    return lambda src, d2r: src[column] if 5 < int(src["id"]) < 156 else d2r[column]
+
+
+def weapon_damage(src: Row, d2r: Row) -> str:
+    """1.06b counts halves of the weapon's damage and D2R 1/128ths. 1.06b's melee never reads the cell (D2Game 0x6fd1dfa0)."""
+    return str(64 * int(src["srcdam"])) if src["srcdam"] in ("1", "2") and number(d2r["srcdam"]) else d2r["srcdam"]
+
+
+def lightning(column: str, value: str):
+    return lambda src, d2r: value if src["id"] in ALWAYS_ONE else src[column]
+
+
+def skill_element(src: Row, d2r: Row) -> str:
+    return "mag" if src["skill"] == "Telekinesis" else d2r["etype"]
+
+
+def spread(column: str, take, count: int = 5) -> dict:
+    return {f"{column}{i}": take for i in range(1, count + 1)}
+
+
+SKILL_COLS = {
+    **{c: skill(c, no_synergy(c)) for c in FORMULAS},
+    **{c: skill(c, lambda src, d2r, c=c.lower(): d2r[c]) for c in WIRING},
+    **{c: skill(c, param(c.lower())) for c in (f"Param{i}" for i in range(1, 7))},
+    **{c: skill(c, lambda src, d2r, c=c.lower(): src[c]) for c in ("ToHit", "LevToHit", "ELen")},
+    **{c: c for c in ("manashift", "mana", "lvlmana", "interrupt", "InTown", "AttackNoMana", "UseAttackRate", "HitShift", "MinDam",
+                      "MaxDam", "EMax")},
+    **dict.fromkeys(("DmgSymPerCalc", "EDmgSymPerCalc", "ELenSymPerCalc", "localdelay", "globaldelay"), lambda src, d2r: ""),
+    "EMin": lightning("emin", "1"), **spread("EMinLev", lightning("elev", "0")), **spread("EMaxLev", "ELev"),
+    **spread("MinLevDam", "LevDam"), **spread("MaxLevDam", "LevDam"),
+    **{c: skill(c, lambda src, d2r: src["elevlen"]) for c in ("ELevLen1", "ELevLen2", "ELevLen3")},
+    "SrcDam": weapon_damage, "EType": skill("EType", skill_element),
+}
+
+# ---- missiles
+
+NOT_CONVERTED = {"12", "27", "40", "205"}  # Fire, Magic and Cold Arrow, Lightning Bolt: physical damage stays physical
+OWN_DAMAGE = {"215", "231", "232"}  # the bolts of Charged Strike, Lightning Fury and Lightning Strike
+
+
+def missile(take, always_one: str | None = None):
+    """A missile that names a skill does the skill's damage in both games, so its own cells do not matter."""
+    def cell(column):
+        def value(src: Row, d2r: Row) -> str:
+            if number(src["skill"]):
+                return d2r[column.lower()]
+            return always_one if always_one is not None and src["id"] in OWN_DAMAGE - {"215"} else take(src)
+        return value
+    return cell
+
+
+def reach(src: Row, d2r: Row) -> str:
+    return f"{src['range']} +  (lvl *  {src['levrange']})" if number(src["levrange"]) else src["range"]
+
+
+def keep_unless(ids, column: str, value: str = ""):
+    return lambda src, d2r: value if src["id"] in ids else d2r[column]
+
+
+def missile_element(src: Row, d2r: Row) -> str:
+    return d2r["etype"] if number(src["skill"]) or d2r["etype"] == "frze" else ELEMENT[src["etype"]]
+
+
+def own(column: str, **always_one):
+    return missile(lambda src: src[column], **always_one)
+
+
+MISSILE_COLS = {
+    **{c: c for c in ("Vel", "MaxVel", "ToHit", "Pierce", "GetHit", "KnockBack", "ReturnFire", "AlwaysExplode", "LastCollide",
+                      "CollideKill", "CollideType", "Size")},
+    "Range": reach, "VelLev": lambda src, d2r: "",
+    "HitShift": own("hitshift")("HitShift"),
+    "SrcDamage": missile(lambda src: {"2": "128", "1": "64"}.get(src["srcdamage"], src["srcdamage"]))("SrcDamage"),
+    "MinDamage": own("mindamage")("MinDamage"), "MaxDamage": own("maxdamage")("MaxDamage"),
+    **{c: own("levdamage")(c) for c in (*spread("MinLevDam", 0), *spread("MaxLevDam", 0))},
+    "EType": missile_element,
+    "EMin": own("emin", always_one="1")("EMin"), "EMax": own("emax")("EMax"), "ELen": own("elen")("ELen"),
+    **{c: own("elevel", always_one="0")(c) for c in spread("MinELev", 0)}, **{c: own("elevel")(c) for c in spread("MaxELev", 0)},
+    **{c: own("elevellen")(c) for c in spread("ELevLen", 0, 3)},
+    "Skill": keep_unless(OWN_DAMAGE, "skill"),
+    "DmgSymPerCalc": lambda src, d2r: "", "EDmgSymPerCalc": lambda src, d2r: "",
+    "pSrvDmgFunc": keep_unless(NOT_CONVERTED, "psrvdmgfunc"), "DmgCalc1": keep_unless(NOT_CONVERTED, "dmgcalc1"),
+    "dParam1": keep_unless(NOT_CONVERTED, "dparam1"),
+    "dParam2": keep_unless(NOT_CONVERTED | {"92"}, "dparam2"),  # 0x6fccfb40: half as much again to undead, not to demons
+    "sHitPar2": keep_unless({"55", "234"}, "shitpar2", "1"), "Holy": keep_unless({"234"}, "holy", "1"),  # undead only, 0x6fccf3b0
+}
+
+# ---- descriptions: the same numbers as above
+
+NO_COMMENT = blank("descline3", "descline4", "dsc2line1")
+NO_MONSTER_STATS = blank("dsc2line1", "dsc2line2")  # defense and attack rating D2R wrote into the text
+DESC: dict[str, dict[str, str]] = {
+    "8": {"desccalca2": "-dm12"}, "12": {"desccalca2": "ln12", "dsc2line1": ""},
+    "11": {"descline5": "74", "desctexta5": "WeapDamsk", "desccalca5": "50"},
+    "17": {"descline2": "", "desccalca3": "ln12"},
+    "19": {"desccalca1": "par3", "desctexta2": "StrSkill22", "desccalca2": "toht", "dsc2line2": "", "dsc2line3": ""},
+    "20": {"dsc2line2": ""}, "24": {"desccalca3": "par1"}, "26": {"desccalca2": "ln34"},
+    "27": {"dsc2line1": "74", "dsc2texta1": "WeapDamsk", "dsc2textb1": "", "dsc2calca1": "50", "dsc2calcb1": ""},
+    "28": {"descline3": ""}, "32": {"descline4": "74", "desccalca4": "par4*(lvl-1)"},
+    "38": {"desccalca3": "ln12"}, "46": {"descline3": ""}, "53": {"desccalca3": "par2"},
+    "58": {"desccalca2": "dm34", "dsc2calca2": "par5*100/4"}, "61": {"desccalca1": "dm12"},
+    "62": {"desccalca2": "edmn", "desccalcb2": "edmx", "dsc2line2": ""}, "63": {"descline1": ""}, "65": {"desccalca1": "dm12"},
+    "67": {"desccalca3": "ln12"}, "69": blank("descline1", "descline2", "descline4"),
+    "70": {"desccalca2": "lvl", "desccalca6": "0", **blank("descline3", "descline4", "descline5")}, "72": {"desccalca3": "-par5"},
+    "75": {"descline3": "", "descline4": "", "desccalca5": SKILL["75"]["calc1"], **NO_MONSTER_STATS},
+    "79": {"descline2": ""}, "80": {"desccalca2": "lvl", "descline3": "", "descline4": ""},
+    "85": {"desccalca4": GOLEM_LIFE, **NO_MONSTER_STATS}, "87": {"dsc2line3": ""},
+    "90": {"desccalca2": SKILL["90"]["aurastatcalc1"], "dsc2calca5": GOLEM_LIFE, **blank("descline1", "dsc2line2", "dsc2line4")},
+    "94": {"descline3": "", "dsc2calca3": GOLEM_LIFE, **NO_MONSTER_STATS},
+    "95": {"dsc2calca3": SKILL["95"]["aurastatcalc1"], "dsc2calca4": "par1"},
+    "96": {"dsc2calca1": "par3"}, "99": {"desccalca3": "ln34"},
+    "100": blank("descline2", "descline3"), "105": blank("descline2", "descline3"), "110": blank("descline2", "descline3"),
+    "102": blank("descline3", "dsc2line1"), "118": blank("descline3", "dsc2line1"), "119": blank("descline3", "dsc2line1"),
+    "103": {"descline2": ""}, "106": {"descline1": "", "desccalca3": "ln56"}, "108": {"descline2": ""},
+    "109": {"dsc2line1": ""}, "120": {"dsc2line1": ""}, "112": {"desccalca2": "pnma", "desccalcb2": "pxma"},
+    "114": NO_COMMENT, "122": blank("descline3", "descline4"), "123": {"desccalca2": "-dm34"},
+    "135": blank("descline1", "descline2", "descline3", "descline4"), "139": {"dsc2line2": ""}, "140": {"descline1": ""},
+    "143": {"descline3": ""}, "144": {"desccalca1": "ln12", "descline2": "", "dsc2line2": ""},
+    "147": {"desccalca2": "15*(par4-par3)/100+par3", "desccalcb2": "dm34", "dsc2calca2": "ln12", "descline3": "", "dsc2line3": ""},
+    "149": {"desccalca2": "dm34", "desccalca3": "dm34", "desccalca4": "dm34"}, "150": {"descline1": "", "dsc2line3": ""},
+}
+
+
+def desc_line(line: str):
+    """Drop the casting delay, D2R's physical-to-element conversion, and an attack rating bonus 1.06b does not give."""
+    text, calc = line.replace("line", "texta"), line.replace("line", "calca")
+
+    def value(src: Row, d2r: Row) -> str:
+        gone = d2r[text].startswith(("StrSkillCastingDelay", "Convphy2")) or (
+            d2r[calc] == "toht" and not number(expected_skill(src, d2r, "ToHit")) and not number(expected_skill(src, d2r, "LevToHit")))
+        return DESC.get(src["id"], {}).get(line, "" if gone else d2r[line])
+    return value
+
+
+def expected_skill(src: Row, d2r: Row, column: str) -> str:
+    return SKILL_COLS[column](src, d2r)
+
+
+LINES = [f"descline{i}" for i in range(1, 7)] + [f"dsc2line{i}" for i in range(1, 6)]
+CALCS = [line.replace("line", part) for line in LINES for part in ("calca", "calcb")] + ["ddam calc1", "ddam calc2"]
+TEXTS = [line.replace("line", part) for line in LINES for part in ("texta", "textb")]
+
+
+def desc(column: str, otherwise):
+    return lambda src, d2r: DESC.get(src["id"], {}).get(column, otherwise(src, d2r))
+
+
+DESC_COLS = {
+    **{c: c for c in ("SkillPage", "SkillRow", "SkillColumn", "IconCel")},
+    **{c: desc_line(c) for c in LINES}, **{c: desc(c, no_synergy(c)) for c in CALCS},
+    **{c: desc(c, lambda src, d2r, c=c: d2r[c]) for c in TEXTS},
+    **{f"dsc3line{i}": (lambda src, d2r: "") for i in range(1, 8)},  # "receives bonuses from"
+}
+
+ENGINE = "wires the row to D2R's own functions; 1.06b does this in code"
+LOOKS = "picture, sound or animation"
+MOVED = "D2R has the value in another column, which `cols` takes"
+SAME = "1.06b's rule under another name; compared, the same for every class skill"
+STATE = "D2R's own flag; the rule is 1.06b's"
+NOT_READ = "D2R's functions do not use it here"
+DEVELOPMENT = "development flag"
+SUNDER = "sunder charms, which Classic does not have"
+
+SKILL_KEPT = {
+    "id": MOVED, "levdam": MOVED, "elev": MOVED, "elevlen": MOVED, "skill": "D2R's name for Sword Mastery is Blade Mastery",
+    "charclass": CODING, "anim": CODING, "monanim": CODING, "range": CODING, "open": DEVELOPMENT, "beta": DEVELOPMENT,
+    "ingame": "D2R leaves out the monster skills without it", "classreq": SAME, "itemclass?": SAME, "leftskl": SAME,
+    "searchmonsternear": SAME, "selectdead": SAME, "skillpage": "in skilldesc", "skillrow": "in skilldesc",
+    "skillcolumn": "in skilldesc", "iconcel": "in skilldesc", "shiver": LOOKS, "periodic": STATE, "passive": STATE,
+    "lineofsight": "Leap and Leap Attack need D2R's check to land", "searchenemyxy": "Fend finds its targets through it",
+    "targetableonly": "Fist of the Heavens: not settled whether D2R's function survives a cast without a target",
+}
+SKILL_NEW = {
+    **dict.fromkeys(("skilldesc", "srv*", "clt*", "prg*", "summon", "summode", "pettype", "aitype", "finishing", "immediate", "repeat",
+                     "warp", "hitclass", "hitflags", "resultflags", "kick", "auraevent*", "aurafilter", "aurastate", "aura", "passivestate",
+                     "perdelay", "scroll", "usemanaondo", "startmana", "selectproc", "seqinput", "stsuccessonly", "decquant", "noammo",
+                     "weapsel", "tgtplacecheck"), ENGINE),
+    **dict.fromkeys(("*overlay", "*overlay?", "*sound", "*sound ?", "stsoundclass", "stsounddelay", "weaponsnd"), LOOKS),
+    **dict.fromkeys(("itypea?", "itypeb?", "etypea?", "leftskill", "rightskill", "searchenemynear", "targetcorpse", "targetitem"), SAME),
+    **dict.fromkeys(("item*", "cost mult", "cost add"), "skills on items and charges, which 1.06b has none of"),
+    **dict.fromkeys(("keepcursorstateonkill", "continuecastunselected", "clearselectedonhold"), "how D2R reads the mouse"),
+    **{f"passivestat{i}": SUNDER for i in range(7, 15)}, **{f"passivecalc{i}": SUNDER for i in range(7, 15)},
+    "maxlvl": "1.06b has no cell for it", "minmana": "1 in both, 0 for Magic Arrow and Inferno (D2Game 0x6fd44180)",
+    "enhanceable": "which skills + to skills raises: not compared", "restrict": "shape shifting", "param9": NOT_READ, "param1[01]": NOT_READ,
+}
+MISSILE_KEPT = {
+    "id": MOVED, "levdamage": MOVED, "elevel": MOVED, "elevellen": MOVED, "levrange": MOVED, "missile": CODING, "open": DEVELOPMENT,
+    "beta": DEVELOPMENT, "flicker": LOOKS, "light": LOOKS, "initsteps": LOOKS, "specialsetup": "how 1.06b throws potions; D2R has its own",
+    "neverdup": "which missiles a Multishot boss doubles; D2R's NoMultiShot decides, its list is not the same", "qty": "1.06b's ammunition counter",
+    "collision": "D2R's missiles take no room on the map", "candestroy": "nothing shoots missiles down",
+    "param1": "a flicker radius, or a blast radius D2R keeps in sHitPar1 or the skill", "param2": NOT_READ,
+}
+MISSILE_NEW = {
+    **dict.fromkeys(("pclt*", "psrv*", "clt*", "chitpar?", "submissile?", "hitsubmissile?", "explosionmissile", "missileskill",
+                     "resultflags", "hitflags", "srvcalc1", "param[345]", "shitpar[13]", "shitcalc1", "damagerate", "applymastery",
+                     "nomultishot", "nouniquemod", "clientcol", "town", "srctown", "canslow"), ENGINE),
+    **dict.fromkeys(("anim*", "zoffset", "*sound", "progoverlay"), LOOKS),
+}
+DESC_NEW = {
+    "dsc3*": "their lines are off", "desc*": "which damage box the panel draws", "listrow": LOOKS, "hireableiconcel": LOOKS,
+    "str *": "names and texts", "skilldesc": "the row's name",
+}
+
+MONSTER_SKILLS = """Fire Hit,UnHolyBolt,SkeletonRaise,MaggotEgg,ShamanFire,Magott*,AndrialSpray,Jump,Swarm Move,Nest,Quick Strike,
+Vampire*,GargoyleTrap,SpiderLay,Submerge,Fetish*,ZakarumHeal,Emerge,Resurrect,Bestow,MissileSkill1,Mon*,Prime*,Diab*,
+FingerMageSpider,PoisonBallTrap,AndyPoisonBolt,HireableMissile,DesertTurret,ArcaneTower,Mosquito,CursedBallTrap*,HellMeteor,
+RegurgitatorEat,QueenDeath""".replace("\n", "").split(",")
+
+KEPT_DESC = {"Sword Mastery": "D2R calls it Blade Mastery; the text shows the computed values", **dict.fromkeys(MONSTER_SKILLS, "a monster's")}
+
+port({
+    "skills": Rule(key=("id", "*id"), cols=SKILL_COLS, kept=SKILL_KEPT, new=SKILL_NEW, new_rows={"[2-9]??": ACT5}),
+    "missiles": Rule(key=("id", "*id"), cols=MISSILE_COLS, kept=MISSILE_KEPT, new=MISSILE_NEW, new_rows={"[3-9]??": ACT5}),
+    "skilldesc": Rule(key=("skill", "skilldesc"), source="skills", cols=DESC_COLS, new=DESC_NEW,
+                      kept={"*": "in the skills rule"}, kept_rows=KEPT_DESC, new_rows={"*": ACT5}),
+})

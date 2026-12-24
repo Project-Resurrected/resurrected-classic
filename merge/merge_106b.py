@@ -10,7 +10,7 @@ from __future__ import annotations
 import shutil
 
 from reference import BANKS, ROOT, Reference, d2r_table
-from rules import RULES, Row, Rule, load
+from rules import RULES, Row, Rule, decided, load
 
 OUT = ROOT / "generated"
 
@@ -26,7 +26,7 @@ def classic_rows(rule: Rule, target) -> dict[str, list[str]]:
         cells = as_dict(target, row)
         if cells.get("version", "0") in ("", "0") and cells[rule.key[1].lower()]:
             key = cells[rule.key[1].lower()].lower()
-            if key in classic:
+            if key in classic and not decided(key, rule.new_rows):  # nothing is ported to a row only D2R has
                 raise ValueError(f"{target.name}: two Classic rows for {key!r}")
             classic[key] = row
     return classic
@@ -51,7 +51,7 @@ def convert(rule: Rule, source, target):
     """D2R's table with the rule applied. A 1.06b row D2R lacks must be named in rule.kept_rows."""
     for cells, row in pairs(rule, source, target):
         if row is None:
-            if cells[rule.key[0].lower()] not in rule.kept_rows:
+            if not decided(cells[rule.key[0].lower()], rule.kept_rows):
                 raise KeyError(f"{target.name}: D2R has no Classic row for {cells[rule.key[0].lower()]!r}")
             continue
         target.update(row, expected(rule, cells, as_dict(target, row)))
@@ -64,7 +64,7 @@ def main() -> None:
     if OUT.exists():
         shutil.rmtree(OUT)
     for name, rule in RULES.items():
-        source = reference.table(name)
+        source = reference.table(rule.source or name)
         for bank, folder in BANKS.items():
             path = OUT / folder / f"{name}.txt"
             path.parent.mkdir(parents=True, exist_ok=True)

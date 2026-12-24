@@ -7,28 +7,25 @@ It fails on
   * a 1.06b column that differs from D2R, or that 1.06b reads and D2R lacks, and is in neither `cols` nor `kept`;
   * a column only D2R has that holds a value in a Classic row and is in neither `cols` nor `new`;
   * a Classic row on one side only that is in neither `kept_rows` nor `new_rows`;
-  * a cell of either bank that differs from D2R's and that no rule or `PATCHED` entry claims.
+  * a cell of either bank that differs from D2R's and that no rule or `PATCHED` entry claims;
+  * a skill or missile whose damage or mana cost at level 1, 10 or 20 is not 1.06b's (skill_damage.py).
 """
 from __future__ import annotations
 
 import argparse
 import sys
-from fnmatch import fnmatchcase
 from pathlib import Path
 
 from merge_106b import as_dict, classic_rows, expected, pairs
 from reference import BANKS, ROOT, Reference, d2r_table
-from rules import PATCHED, RULES, load
+import skill_damage
+from rules import PATCHED, RULES, decided, load
 
 from modkit.tsv import Table
 
 
 def norm(value: str) -> str:
     return "" if value.strip() in ("", "0", "xxx") else value.strip()
-
-
-def decided(name: str, patterns: dict[str, str]) -> bool:
-    return any(fnmatchcase(name, pattern) for pattern in patterns)
 
 
 def gate(name: str, rule, source, d2r, built, reads=lambda column: True) -> list[str]:
@@ -50,7 +47,7 @@ def gate(name: str, rule, source, d2r, built, reads=lambda column: True) -> list
         for src, row in pairs(rule, source, built):
             key = src[rule.key[0].lower()]
             if row is None:
-                if key not in rule.kept_rows:
+                if not decided(key, rule.kept_rows):
                     problems.append(f"{name}.{key}: no Classic row in D2R")
                 continue
             matched.add(id(row))
@@ -93,8 +90,10 @@ def main(argv: list[str] | None = None) -> int:
                 problems.append(f"{bank}/{name}: not in the build (run merge_106b.py, then modkit build)")
                 continue
             rule = RULES.get(name)
-            source, table = reference.table(name) if rule else None, Table.parse(name, path.read_text("latin-1"))
+            source = reference.table(rule.source or name) if rule else None
+            table = Table.parse(name, path.read_text("latin-1"))
             problems += [f"{bank}/{p}" for p in gate(name, rule, source, d2r_table(name, bank), table, reference.reads)]
+    problems += skill_damage.check(reference, built)
     for problem in problems[:60]:
         print(problem)
     print(f"{'FAIL' if problems else 'PASS'}: {count} table(s), {len(problems)} open difference(s)")

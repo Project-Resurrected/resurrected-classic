@@ -7,7 +7,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import merge_106b
 import reference
+import skill_damage
 import table_gate
+from ports import skills
 from reference import Table
 from rules import Rule, one_hand, two_hand
 
@@ -64,6 +66,29 @@ class MergeTests(unittest.TestCase):
     def test_a_reference_row_wider_than_its_header_is_refused(self):
         with self.assertRaisesRegex(reference.BaselineError, "more cells"):
             reference.clean(Table.parse("t", "name\tcode\nAxe\taxe\tx\n"))
+
+    def test_a_repeated_row_only_d2r_has_is_no_obstacle(self):
+        twice = d2r()
+        twice.rows += [["New", "new", "0", "1", "1", "1", ""], ["New", "new", "0", "1", "1", "1", ""]]
+        rule = Rule(RULE.key, RULE.cols, RULE.kept, RULE.new, new_rows={"n*": "D2R's"}, kept_rows={"bo*": "1.06b's"})
+        src = source()
+        src.rows.append(["Bow", "bow", "5", "1", "9"])
+        self.assertEqual(table_gate.gate("t", rule, src, twice, merge_106b.convert(rule, src, twice)), [])
+
+    def test_skill_overrides_name_ported_columns(self):
+        for table, cols in ((skills.SKILL, skills.SKILL_COLS), (skills.DESC, skills.DESC_COLS)):
+            self.assertEqual({c for row in table.values() for c in row} - set(cols), set())
+
+    def test_skill_formulas_lose_other_skills_only(self):
+        cell = "ln12+skill('Stun'.blvl)*par8+skill('Golem Mastery'.lvl)"
+        self.assertEqual(skills.no_synergy("calc1")({}, {"calc1": cell}), "ln12+0*par8+skill('Golem Mastery'.lvl)")
+
+    def test_level_growth_in_both_games(self):
+        self.assertEqual(skill_damage.bracketed(5, [1, 10, 100, 1000, 10000], 23, skill_damage.BRACKETS), 5 + 7 + 80 + 600 + 1000)
+        old = {"id": "7", "hitshift": "8", "mindam": "1", "maxdam": "2", "levdam": "3", "emin": "4", "emax": "5", "elev": "6",
+               "elen": "25", "elevlen": "2"}
+        self.assertEqual(skill_damage.damage_106b(old, 2), [4 * 256, 5 * 256, 10 * 256, 11 * 256, 27])
+        self.assertEqual(skill_damage.damage_106b(old, 2, first_point=True)[2], 256)
 
     def test_damage_pairs(self):
         src = {"2handed": "1", "mindam": "2", "2handmindam": "8"}

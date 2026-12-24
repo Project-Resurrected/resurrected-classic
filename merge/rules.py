@@ -10,6 +10,7 @@ none of them. Rows are dicts with lower-case column names.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from fnmatch import fnmatchcase
 from importlib import import_module
 from pathlib import Path
 from typing import Callable, Union
@@ -23,8 +24,13 @@ class Rule:
     cols: dict[str, Union[str, Callable[[Row, Row], object]]]
     kept: dict[str, str] = field(default_factory=dict)
     new: dict[str, str] = field(default_factory=dict)
-    kept_rows: dict[str, str] = field(default_factory=dict)  # 1.06b rows D2R has no row for
-    new_rows: dict[str, str] = field(default_factory=dict)  # Classic rows 1.06b does not have
+    kept_rows: dict[str, str] = field(default_factory=dict)  # 1.06b rows D2R has no row for (patterns)
+    new_rows: dict[str, str] = field(default_factory=dict)  # Classic rows 1.06b does not have (patterns)
+    source: str = ""  # the 1.06b table, when it has another name than D2R's
+
+
+def decided(name: str, patterns: dict[str, str]) -> bool:
+    return any(fnmatchcase(name, pattern) for pattern in patterns)
 
 
 def absent(src: Row, d2r: Row) -> str:

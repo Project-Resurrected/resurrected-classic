@@ -6,6 +6,7 @@
 #include "ai_fallen_shaman.cpp"
 #include "ai_fetish.cpp"
 #include "ai_fetish_shaman.cpp"
+#include "ai_maggot_young.cpp"
 #include "ai_mephisto.cpp"
 #include "ai_oblivion_knight.cpp"
 #include "ai_panther_woman.cpp"
@@ -461,6 +462,14 @@ void Blunderbore() {
     m.Run(BlunderboreThink, {60}, "idle12", "or waits");
 }
 
+void MaggotYoung() {
+    Monster m(1, true);
+    m.Aips({75, 15, 60, 15});
+    m.Run(MaggotYoungThink, {74}, "attack4", "a young maggot bites");
+    m.Run(MaggotYoungThink, {74}, "attack4", "and bites again");
+    m.Run(MaggotYoungThink, {75}, "idle15", "or waits");
+}
+
 }  // namespace
 
 int main() {
@@ -479,5 +488,6 @@ int main() {
     Brute();
     ThornHulk();
     Blunderbore();
+    MaggotYoung();
     return g_failed;
 }

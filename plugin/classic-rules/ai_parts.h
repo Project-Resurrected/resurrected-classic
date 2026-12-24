@@ -18,6 +18,7 @@ AI_PART(InstallAiFetish);
 AI_PART(InstallAiBrute);
 AI_PART(InstallAiThornHulk);
 AI_PART(InstallAiBlunderbore);
+AI_PART(InstallAiMaggotYoung);
 #undef AI_PART
 
 #define AI_PARTS \
@@ -34,4 +35,5 @@ AI_PART(InstallAiBlunderbore);
     {"ai-fetish", true, InstallAiFetish}, \
     {"ai-brute", true, InstallAiBrute}, \
     {"ai-thorn-hulk", true, InstallAiThornHulk}, \
-    {"ai-blunderbore", true, InstallAiBlunderbore},
+    {"ai-blunderbore", true, InstallAiBlunderbore}, \
+    {"ai-maggot-young", true, InstallAiMaggotYoung},

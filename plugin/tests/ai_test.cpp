@@ -10,6 +10,7 @@
 #include "ai_panther_woman.cpp"
 #include "ai_pet.cpp"
 #include "ai_sand_raider.cpp"
+#include "ai_thorn_hulk.cpp"
 #include "ai_vampire.cpp"
 
 #include <algorithm>
@@ -431,6 +432,22 @@ void Brute() {
     g_life = 100;
 }
 
+void ThornHulk() {
+    Monster m(1, true);
+    m.Aips({80, 15, 10, 30});
+    m.Skills({215}, 5);
+    m.Run(ThornHulkThink, {79, 29}, "idle1", "a hulk starts its flurry");
+    for (int i = 0; i < 5; ++i) {
+        m.Run(ThornHulkThink, {}, "cast215/5", "strikes five times");
+    }
+    m.Run(ThornHulkThink, {79, 29}, "idle1", "and may start again at once");
+    m.c.contact = 0;
+    m.Run(ThornHulkThink, {}, "run7", "a lost target ends it");
+    m.c.contact = 1;
+    m.Run(ThornHulkThink, {79, 30, 14}, "attack5", "single blows");
+    m.Run(ThornHulkThink, {80, 10}, "idle15", "or it waits");
+}
+
 }  // namespace
 
 int main() {
@@ -447,5 +464,6 @@ int main() {
     Vampire();
     Fetish();
     Brute();
+    ThornHulk();
     return g_failed;
 }

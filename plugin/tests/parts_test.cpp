@@ -1,10 +1,14 @@
 // All parts together: loads the three built plugins on a stand-in for the loader that records what each part reads and writes.
 // No part may write where another one reads, writes or hooks, every word is used once, and every part is on by default.
+// The loot filter is not loaded, because it calls the game while it starts: its sites come from its own headers.
 //
 // The game image is blank and every byte check passes. `parts_test <game image>` runs the same on a real one, laid out as in
 // memory (RVA = file offset), and compares the bytes.
 #include <D2RLPlugin/api.h>
+#include "audio_and_pickup.h"
 #include "build_guard.h"
+#include "label_pipeline.h"
+#include "minimap_pipeline.h"
 
 #include <windows.h>
 
@@ -91,6 +95,31 @@ auto Register(const PluginContext*, const D2RL::ConsoleCommandRegistration* comm
 void Console(const PluginContext*, const char* line, D2RL::ConsoleMessageKind) noexcept { g_status.push_back(line); }
 auto Service(const PluginContext*, D2RL::ServiceId, uint32_t, const void**) noexcept -> D2RL::ServiceQueryResult {
     return D2RL::ServiceQueryResult::Unavailable;
+}
+
+// The loot filter's hooks and the calls it wants untouched before it starts.
+void LootFilterSites() {
+    using namespace LootFilter;
+    const auto site = [](uint64_t rva, const auto& bytes, bool hook) {
+        const auto size = static_cast<uint32_t>(bytes.size());
+        Check(Expect(nullptr, rva, bytes.data(), size), "a loot filter site is the expected code");
+        g_ranges.back().write = hook;
+    };
+    site(Labels::Rva::LabelFormatter, Labels::Witnesses::LabelFormatterEntry, true);
+    site(Labels::Rva::InnerNameWriter, Labels::Witnesses::InnerNameWriterEntry, true);
+    site(Labels::Rva::SharedLabelPaint, Labels::Witnesses::SharedLabelPaintEntry, true);
+    site(Labels::Rva::CorrectedGlyphB, Labels::Witnesses::CorrectedGlyphBEntry, true);
+    site(Minimap::Rva::AutomapRenderUnit, Minimap::Witnesses::AutomapRenderUnitEntry, true);
+    site(AudioAndPickup::Rva::NativeDropPlayer, AudioAndPickup::Witnesses::NativeDropPlayerEntry, true);
+    site(AudioAndPickup::Rva::NativeActionDispatch, AudioAndPickup::Witnesses::NativeActionDispatchEntry, true);
+    site(Labels::Rva::LabelFormatterCall1, Labels::Witnesses::LabelFormatterCall1Bytes, false);
+    site(Labels::Rva::LabelFormatterCall2, Labels::Witnesses::LabelFormatterCall2Bytes, false);
+    site(Labels::Rva::InnerNameWriterCaller, Labels::Witnesses::InnerNameCallBytes, false);
+    site(Labels::Rva::CorrectedGlyphBCaller, Labels::Witnesses::CorrectedGlyphBCallBytes, false);
+    g_ranges.push_back({0x76ba70, 0x4d9, true, ""});  // ground_model.h: found by its bytes, all of which must be the game's
+    for (Range& r : g_ranges) {
+        r.part = "loot-filter";
+    }
 }
 
 auto Stamp() -> DWORD& {
@@ -198,6 +227,9 @@ int main(int argc, char** argv) {
         g_ranges.clear();
     }
 
+    LootFilterSites();
+    all.insert(all.end(), g_ranges.begin(), g_ranges.end());
+
     for (size_t i = 0; i < all.size(); ++i) {
         Check(!all[i].part.empty(), "every range has a part");
         for (size_t j = i + 1; j < all.size(); ++j) {
@@ -211,6 +243,6 @@ int main(int argc, char** argv) {
         }
     }
     const auto writes = std::count_if(all.begin(), all.end(), [](const Range& r) { return r.write; });
-    std::printf("%zu parts, %td patches and hooks%s\n", g_words.size(), writes, g_realImage ? ", real image" : "");
+    std::printf("%zu parts and the loot filter, %td patches and hooks%s\n", g_words.size(), writes, g_realImage ? ", real image" : "");
     return g_failed;
 }

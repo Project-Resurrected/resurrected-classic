@@ -11,3 +11,4 @@ still plays like D2R's Classic mode; what is not ported yet is not a deviation a
 | A minion kills while its owner is dead | The dead owner gets a share on top of the living members' | D2R's split: nothing for the owner beside two or more living members in the area, all of it beside one | Paying a dead player looks like an oversight |
 | Mercenary hire level | The level is a sum of random traits, so the middle of the range is likelier | Same range, every level equally likely | The hire list has one draw per hireling |
 | Town portal after hostility | No wait found | Portals stay shut for 5 seconds after a hostility change | D2R's player-kill protection |
+| Loot filter | None | A filter colours the names of gems and skulls and hides nothing unless the player adds a rule; `/filter off` turns it off | Owner decision (ADR 0003): a convenience, drops do not change |

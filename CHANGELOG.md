@@ -13,3 +13,4 @@
 - Negative resists have no floor, and below level 25 monsters 10 levels above give 5% experience instead of 2%.
 - World rules from 1.06b: mercenaries level only with you, the cow level closes for good, town portals work outside a
   party, Atma does not heal, Akara offers no reset.
+- Loot filter by PyreFly and Lukaszpg, for Classic items: colours gems and skulls, hides nothing by default.

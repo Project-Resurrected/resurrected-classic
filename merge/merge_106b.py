@@ -3,7 +3,8 @@
     python merge/merge_106b.py
 
 Only version 0 rows change: they are the ones a Classic character uses, from base/. The other bank gets the same values
-because the loot filter reads item tables there and modkit validates it. Run the gate (table_gate.py) after a build.
+because modkit validates it. The loot filter reads its tables from the installed mod, so the ones no rule ports yet are
+added to base/ as D2R has them. Run the gate (table_gate.py) after a build.
 """
 from __future__ import annotations
 
@@ -13,6 +14,7 @@ from reference import BANKS, ROOT, Reference, d2r_table
 from rules import RULES, Row, Rule, load
 
 OUT = ROOT / "generated"
+FILTER_TABLES = ("weapons", "armor", "misc", "itemtypes", "itemstatcost", "skills")  # what the loot filter reads
 
 
 def as_dict(table, row: list[str]) -> Row:
@@ -69,7 +71,10 @@ def main() -> None:
             path = OUT / folder / f"{name}.txt"
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(convert(rule, source, d2r_table(name, bank)).text().encode("latin-1"))
-    print(f"wrote {len(RULES)} table(s) to {OUT}")
+    unported = [name for name in FILTER_TABLES if name not in RULES]
+    for name in unported:
+        (OUT / BANKS["base"] / f"{name}.txt").write_bytes(d2r_table(name).text().encode("latin-1"))
+    print(f"wrote {len(RULES)} table(s), and {len(unported)} unchanged for the loot filter, to {OUT}")
 
 
 if __name__ == "__main__":

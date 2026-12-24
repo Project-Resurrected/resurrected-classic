@@ -29,4 +29,7 @@ try {
         python -m modkit --game $Game install $root
     }
     if ($LASTEXITCODE -ne 0) { throw 'Mod install failed' }
+    # The default loot filter: the toolkit's install copies only data and plugins.
+    $config = Join-Path $Game 'mods/ResurrectedClassic/d2rloader/config'
+    Copy-Item (Join-Path $root 'companions/config/filter') $config -Recurse -Force
 } finally { Pop-Location }

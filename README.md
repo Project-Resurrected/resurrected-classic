@@ -16,10 +16,11 @@ and the architecture of [pd2-resurrected](https://github.com/Project-Resurrected
 | plugin/classic-rules/ | Shared rules plugin |
 | plugin/classic-maps/ | Shared map/event plugin |
 | plugin/classic-ui/ | Client-only presentation plugin |
+| third_party/loot-filter/ | The shared loot filter, a client-only plugin of its own ([docs](docs/loot-filter.md), [credits](NOTICE.md)) |
 | plugin/common/ | Project lifecycle and future project-only engine facts |
 | tools/ | Toolkit entry point, Windows build/install helpers and portable tests |
 | tests/game/ | Opt-in toolkit game checks |
-| companions/ | Future companion choices |
+| companions/ | Default loot filter; future companion choices |
 | docs/adr/, GLOSSARY.md, docs/deviations.md | Decisions, vocabulary and known gaps |
 
 See [architecture](docs/adr/0001-project-architecture.md), [roadmap](docs/roadmap.md) and [validation](TESTING.md).
@@ -58,7 +59,7 @@ These portable tests use temporary synthetic files with the real pinned modkit B
 install D2R. Native compilation and in-game behavior need separate Windows qualification (TESTING.md).
 
 To install, close the target game first and use tools/install.ps1 -Game <test-game-folder>.
-It builds the data and delegates configured test slots to slot_install.py; the three DLLs go into the mod's own folder.
+It builds the data and delegates configured test slots to slot_install.py; the four DLLs go into the mod's own folder.
 Slot locks are managed by the toolkit. Use a dedicated copy; slot numbers are machine settings and are not kept here.
 The mod has its own extended-save folder and requires D2RLoader. Do not reuse real characters.
 

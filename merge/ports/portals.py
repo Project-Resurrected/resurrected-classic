@@ -1,4 +1,4 @@
-"""Town portals: the cells patches/160-town-portals.json clears. The levels table itself is not ported here."""
+"""Town portals: the cells patches/160-town-portals.json clears. The rest of the table is in monsters.py."""
 from rules import port
 
 LEVELS = (

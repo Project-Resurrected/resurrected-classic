@@ -2,20 +2,20 @@
 <title id="title">Resurrected Classic</title><desc id="desc">An ivory and antique gold wordmark, Diablo II 1.06b, five classes, four acts, before the expansion, beside a round-arched window with five points above four steps.</desc>
 <!-- Own artwork. Lettering drawn as outlines from EB Garamond and Inter, both under the SIL Open Font License. -->
 <defs>
- <linearGradient id="base" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#151319"/><stop offset=".52" stop-color="#100e12"/><stop offset="1" stop-color="#1b1014"/></linearGradient>
- <radialGradient id="glow" cx=".79" cy=".49" r=".52"><stop stop-color="#873e32" stop-opacity=".28"/><stop offset=".5" stop-color="#49221e" stop-opacity=".13"/><stop offset="1" stop-color="#120e12" stop-opacity="0"/></radialGradient>
+ <linearGradient id="base" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#111715"/><stop offset=".52" stop-color="#0c110f"/><stop offset="1" stop-color="#0d1a14"/></linearGradient>
+ <radialGradient id="glow" cx=".79" cy=".49" r=".52"><stop stop-color="#2f8a5f" stop-opacity=".28"/><stop offset=".5" stop-color="#1a4a36" stop-opacity=".13"/><stop offset="1" stop-color="#0c120f" stop-opacity="0"/></radialGradient>
  <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#e4cba0"/><stop offset=".46" stop-color="#c9a878"/><stop offset="1" stop-color="#79563a"/></linearGradient>
  <linearGradient id="ivory" gradientUnits="userSpaceOnUse" x1="0" y1="100" x2="0" y2="166"><stop stop-color="#d7bd95"/><stop offset="1" stop-color="#fbf1de"/></linearGradient>
  <linearGradient id="ivory2" href="#ivory" gradientTransform="translate(0 78)"/>
- <radialGradient id="window" cx=".5" cy=".5" r=".6"><stop stop-color="#b7503c" stop-opacity=".34"/><stop offset=".65" stop-color="#3f1b1f" stop-opacity=".3"/><stop offset="1" stop-color="#100d11" stop-opacity=".7"/></radialGradient>
+ <radialGradient id="window" cx=".5" cy=".5" r=".6"><stop stop-color="#3fb07c" stop-opacity=".34"/><stop offset=".65" stop-color="#153d2d" stop-opacity=".3"/><stop offset="1" stop-color="#0b100e" stop-opacity=".7"/></radialGradient>
  <clipPath id="panel"><rect width="1280" height="330" rx="16"/></clipPath>
 </defs>
 <g clip-path="url(#panel)"><rect width="1280" height="330" fill="url(#base)"/><rect width="1280" height="330" fill="url(#glow)"/>
-<rect x="1" y="1" width="1278" height="328" rx="15" fill="none" stroke="#6c5544" stroke-opacity=".68"/>
+<rect x="1" y="1" width="1278" height="328" rx="15" fill="none" stroke="#4a6656" stroke-opacity=".68"/>
 <path d="M33 58V33H58M1222 33H1247V58M33 272V297H58M1222 297H1247V272" fill="none" stroke="#ab8254" stroke-width="1.4" opacity=".8"/>
 <path d="M65 34H836M65 296H836" stroke="#8f6b4c" opacity=".12"/>
 <g fill="none" stroke="#a47959" opacity=".1"><circle cx="1025" cy="160" r="152"/><circle cx="1025" cy="160" r="143" stroke-dasharray="1 5"/><circle cx="1025" cy="160" r="132"/><path d="M1025 160L1025 -10M1025 160L1186.7 107.5M1025 160L1124.9 297.5M1025 160L925.1 297.5M1025 160L863.3 107.5"/></g>
-<g fill="none" stroke="#6b4a3c" opacity=".5"><path d="M917 250V154A108 108 0 0 1 1133 154V250" stroke-width="1.4"/><path d="M927 250V154A98 98 0 0 1 1123 154V250" stroke-width=".8"/></g>
+<g fill="none" stroke="#3f6b55" opacity=".5"><path d="M917 250V154A108 108 0 0 1 1133 154V250" stroke-width="1.4"/><path d="M927 250V154A98 98 0 0 1 1123 154V250" stroke-width=".8"/></g>
 <path d="M939 250V154A86 86 0 0 1 1111 154V250Z" fill="url(#window)" stroke="url(#metal)" stroke-width="1.6"/>
 <path d="M948 250V154A77 77 0 0 1 1102 154V250" fill="none" stroke="#9d7451" stroke-width=".7" opacity=".72"/>
 <g fill="none" stroke="#d6ad7c" opacity=".42"><circle cx="1025" cy="160" r="70"/><circle cx="1025" cy="160" r="62" stroke-dasharray="1 5"/><path d="M1025 98L1061.4 210.2L966 140.8L1084 140.8L988.6 210.2Z"/><circle cx="1025" cy="160" r="19"/></g>

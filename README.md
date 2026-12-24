@@ -24,7 +24,8 @@
 </p>
 
 <p align="center">
-  <strong><a href="https://discord.com/invite/KWGqVxmpDR">Join Discord</a></strong>
+  <strong><a href="https://github.com/Project-Resurrected/resurrected-launcher">Get the launcher</a></strong>
+  &nbsp;·&nbsp; <a href="https://discord.com/invite/KWGqVxmpDR">Join Discord</a>
 </p>
 
 <p align="center">
@@ -38,7 +39,7 @@
 
 > [!IMPORTANT]
 > **Release candidate.** The port is finished and was checked in the game piece by piece, but nobody has played it from
-> start to finish yet. There is no public download, and the mod is not in the launcher. Back up your characters.
+> start to finish yet. There is no public download, and the mod is not in the launcher yet. Back up your characters.
 
 ## What you can play
 
@@ -93,17 +94,6 @@ These steps are for the release archive, `ResurrectedClassic-<version>.7z`. It c
 
 The [player notes](docs/player-notes.md) explain them. The [known differences](docs/deviations.md) list where the mod
 departs from 1.06b on purpose, such as a cube that never destroys an extra item.
-
-## Roadmap
-
-| Step | Status |
-| --- | --- |
-| Rules, items, monsters and skills of 1.06b | Done |
-| Release candidate: a playthrough from start to finish | Now |
-| First release | No date yet |
-| Classic League | Not started |
-
-[Technical roadmap](https://github.com/Project-Resurrected/resurrected-classic/blob/main/docs/roadmap.md)
 
 ## Help improve it
 

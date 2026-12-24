@@ -1,8 +1,14 @@
-// monresist: no monster is immune. A resist above 75 counts as 75, as a player's does.
+// monresist: no monster is immune, and no resist stops falling at -100.
 //
-// 1.06b D2Game 0x6fd1be60 has one cap for every target: 75 plus the "maximum" stat, 95 at most; physical, which has no
-// maximum, stops at 95 (part drcap). Nothing in it asks for 100, and its curses and Conviction (0x6fd444b0) land in full.
-// D2R's resist step 0x4523e0 caps players only, and three more places treat a monster at 100 as immune.
+// 1.06b D2Game 0x6fd1be60 has one cap for every target: 75 plus the "maximum" stat, 95 at most; physical has no maximum
+// and stops at 95. It has no lower limit, and neither has the stat sum (D2Common 0x6fdd0910). Nothing asks for 100: Lower
+// Resist (0x6fd43250) takes its full amount off any monster.
+// D2R's resist step 0x4523e0 caps players only, and three more places treat a monster at 100 as immune. With the cap on,
+// physical takes the value part drcap writes at 0x4524d0 (95); with drcap off a monster's physical resist stops at 50.
+//
+// The lowest total the 1.06b tables reach is -150: Berserk's -50 physical under Amplify Damage's -100. Elements reach -120:
+// a base of -50 (Andariel's fire, a player in Hell) under Lower Resist's 70. D2R multiplies up to 0x100000 damage by
+// 100 - resist in 32 bits, safe down to -1947, and divides larger damage by 100 first.
 #include "byte_patch.h"
 
 namespace {
@@ -10,6 +16,9 @@ namespace {
 constexpr byte_patch::Patch Patches[] = {
     // cmp [rsi+24h],ebp / jne past the cap (the target is not a player) -> nop nop
     {0x45249c, "monster cap", 5, {0x39, 0x6e, 0x24, 0x75, 0x57}, {0x39, 0x6e, 0x24, 0x90, 0x90}},
+    // a resist of 0 or less, player or monster: mov ecx,-100 / cmp ebx,ecx / cmovg ecx,ebx -> mov ecx,ebx / nops
+    {0x4524c4, "floor", 10, {0xb9, 0x9c, 0xff, 0xff, 0xff, 0x3b, 0xd9, 0x0f, 0x4f, 0xcb},
+     {0x8b, 0xcb, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90}},
     // resist pierce 0x44f8b0: a monster at 100 is skipped, jl -> jmp
     {0x44f8ee, "pierce", 5, {0x83, 0xfe, 0x64, 0x7c, 0x0a}, {0x83, 0xfe, 0x64, 0xeb, 0x0a}},
     // the same step: pierce from a state counts a fifth against a base of 100, je -> jmp
@@ -24,6 +33,6 @@ constexpr byte_patch::Patch Patches[] = {
 
 void InstallMonsterResist(const D2RL::PluginContext* context, char* report, size_t size) noexcept {
     if (byte_patch::Apply(*context, Patches, report, size)) {
-        std::snprintf(report, size, "on: monster resists cap at 75%%, no immunity");
+        std::snprintf(report, size, "on: no immune monsters, no floor under negative resists");
     }
 }

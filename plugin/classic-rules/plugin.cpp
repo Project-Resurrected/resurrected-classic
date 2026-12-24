@@ -7,6 +7,7 @@ void InstallMonsterElement(const D2RL::PluginContext* context, char* report, siz
 void InstallMonsterPlayers(const D2RL::PluginContext* context, char* report, size_t size) noexcept;  // monster_players.cpp
 void InstallNoPlayersCommand(const D2RL::PluginContext* context, char* report, size_t size) noexcept;  // no_players_command.cpp
 void InstallPartyExp(const D2RL::PluginContext* context, char* report, size_t size) noexcept;  // party_exp.cpp
+void InstallLowLevelExp(const D2RL::PluginContext* context, char* report, size_t size) noexcept;  // low_level_exp.cpp
 void InstallCorpseExp(const D2RL::PluginContext* context, char* report, size_t size) noexcept;  // corpse_exp.cpp
 
 #define CLASSIC_PLUGIN_FLAGS D2RL::PluginFlags::Shared | D2RL::PluginFlags::ModScopedOnly | D2RL::PluginFlags::NativeHooks
@@ -18,6 +19,7 @@ parts::Part g_parts[] = {
     {"monplayers", true, InstallMonsterPlayers},
     {"noplayers", true, InstallNoPlayersCommand},
     {"partyexp", true, InstallPartyExp},
+    {"lowexp", true, InstallLowLevelExp},
     {"corpseexp", true, InstallCorpseExp},
 };
 }

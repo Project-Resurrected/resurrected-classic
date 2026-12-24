@@ -7,5 +7,6 @@
 - Weapon damage and reach from 1.06b. Base items have no level requirement.
 - Monsters are never immune, gain full life for each extra player, and party experience is split by level across the area.
   Experience lost at death stays lost, and `/players` does nothing.
+- Negative resists have no floor, and below level 25 monsters 10 levels above give 5% experience instead of 2%.
 - New characters are Classic characters of the five classes only, in both graphics modes.
 - Physical resistance caps at 95 percent, as in 1.06b.

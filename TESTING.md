@@ -21,14 +21,16 @@ A slot on another drive must be reached through a junction on the drive the conf
 
 ## Monster and party rules (#12)
 
-classic-rules parts `monresist`, `monelem`, `monplayers`, `noplayers`, `partyexp`, `corpseexp`. Not run in game yet. Each
+classic-rules parts `monresist`, `monelem`, `monplayers`, `noplayers`, `partyexp`, `lowexp`, `corpseexp`. Not run in game yet. Each
 one is off when its word is in classic-rules-off.txt. A tester alone leaves `noplayers` out and types `/players 8`; that
 raises the count, not the party. Levels, life and experience are the 1.06b cells only once the monster tables are ported.
 
 | Check | Expected | With the part off |
 | --- | --- | --- |
-| Console: `classic-rules` | Seven parts say "on" | - |
+| Console: `classic-rules` | Eight parts say "on" | - |
 | Fire on a Hell Burning Dead (fire resist 100) | A quarter of the damage; no "Immune to Fire" under the name | No damage, and the text |
+| Weapon hit on a Hell Dark Shape (wraith, physical resist 80); the same with Stone Skin | 20% of the damage; 5%, never none | 20%; none at 100 or more |
+| Fire on Andariel (fire resist -50) under a Lower Resist of more than 50 | 150% plus the curse's percent, so over 200% | 200% |
 | Lower Resist on it | The full reduction counts from 100 | A fifth counts |
 | Skeleton level in Normal, Nightmare, Hell | 2, 27, 52 (table port, no hook) | - |
 | Hit by a monster with an elemental attack, after the table port | Elemental damage taken | None |
@@ -38,4 +40,5 @@ raises the count, not the party. Levels, life and experience are the 1.06b cells
 | `/players 8` | No message; the next monsters have life for the real player count | Message, more life |
 | Two level 40 characters in a party, two screens apart in one area, kill a level 35 to 40 monster | Killer 55%, the other 50% of its experience | Killer 100%, the other nothing |
 | The same in two areas | The killer gets 100% | - |
+| A level 10 character alone kills a monster of level 20 or more | 5% of its experience | 2% |
 | Die in Nightmare, pick up the corpse | Experience does not change | 75% of the loss returns |

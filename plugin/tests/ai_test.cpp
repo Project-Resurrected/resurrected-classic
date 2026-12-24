@@ -4,6 +4,8 @@
 #include "ai_blunderbore.cpp"
 #include "ai_brute.cpp"
 #include "ai_claw_viper.cpp"
+#include "ai_corrupt_archer.cpp"
+#include "ai_diablo.cpp"
 #include "ai_evil_hole.cpp"
 #include "ai_fallen.cpp"
 #include "ai_fallen_shaman.cpp"
@@ -561,7 +563,8 @@ void GreaterMummy() {
 }
 
 void Zealot() {
-    Check(ZealotFlees[0].bytes[0] == 0x90 && ZealotFlees[1].bytes[1] == 0x90 && ZealotFlees[1].size == 2, "both gates go");
+    Check(ZealotPatches[0].bytes[0] == 0x90 && ZealotPatches[1].bytes[1] == 0x90 && ZealotPatches[1].size == 2, "both gates go");
+    Check(ZealotPatches[2].size == 4 && ZealotPatches[2].bytes[3] == 0x90, "and a pause leaves the next strike to chance");
 }
 
 void MaggotQueen() {
@@ -834,6 +837,17 @@ void Gloam() {
     m.Run(GloamThink, {}, "d2r0", "flying ones are D2R's again");
 }
 
+void CorruptArcher() {
+    Check(ArcherSteps[0].bytes[2] == 9 && ArcherSteps[1].bytes[2] == 9, "both steps are 9");
+    Check(ArcherSteps[0].expected[4] == 0xba && ArcherSteps[1].expected[4] == 0xa8, "in place of aip8 and aip5");
+}
+
+void Diablo() {
+    const auto& p = DiabloWaits[0];
+    Check(p.bytes[0] == 0xbe && p.bytes[1] == 10, "Diablo waits 10");
+    Check(p.bytes[5] == 0xeb && p.rva + 7 + p.bytes[6] == 0x5c9453, "and the jump lands on the idle call");
+}
+
 }  // namespace
 
 int main() {
@@ -871,5 +885,7 @@ int main() {
     EvilHole();
     Fallen();
     Gloam();
+    CorruptArcher();
+    Diablo();
     return g_failed;
 }

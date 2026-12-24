@@ -434,3 +434,22 @@ touches any of them, and none of the code read asks for the expansion.
 
 D2R offers Akara's reset to a Classic character too. Part `respec` of classic-ui takes the entry out of every NPC's menu (see
 World rules). The other way in, the Token of Absolution, is an item and a recipe of version 100, which the checks below keep out.
+
+## No expansion access (#43)
+
+Game + 0x106 is 1 in a Classic game. What is open to it, read in build 0x6ab3782c and the built tables:
+
+| Way in | Closed by |
+| --- | --- |
+| Assassin, Druid, Warlock; an expansion character; converting one | Part `classicmode`: the create screen only holds "Classic", the convert dialogs do not open |
+| Runes, jewels, charms, essences, keys, class and elite items from drops | Items of version 100: their share leaves the odds (flag set at 0x3a7e0a, read at 0x4408bb) and a drop refuses them again (0x440edc) |
+| The same from vendors and gambling | 0x53cb7a and 0x541a1b refuse version 100 |
+| Expansion recipes in the cube, runeword and upgrade recipes, the token, the Uber portals | 0x529090 skips recipes of version 100. The 51 left are 1.06b's |
+| Affixes, uniques | Rows of version 100 are not rolled; the ported pool is 1.06b's |
+| Act V | No level of Acts I to IV leads there. The portal after Diablo only works outside Classic (0x5e57e0), and D2R has a waypoint panel without Act V for Classic |
+| Terror Zones, Heralds, Sunder charms | See World rules |
+
+Not closed: a save file of an expansion character that the player copies into the mod's save folder still shows on the character
+screen and plays as an expansion character. Whether it can join a Classic game over TCP/IP has not been read.
+
+By hand: kill Diablo in Normal, Nightmare and Hell. The end screen shows and the next difficulty opens; no portal leads to Act V.

@@ -204,9 +204,13 @@ reference files.
 | Prismatic amulet | Fire, lightning, cold and poison resistance roll separately, 15 to 24 each (1.06b never rolls the listed 25); one "All Resistances" line only when the four are equal. Required level 20 |
 | An item with a fixed value to all resistances | Still one "All Resistances" line |
 | Stoutnail | `basedamage on` in the plugin status. Its enhanced damage works from 6-7, a normal Spiked Club's from 5-6; the tooltip damage follows |
-| Weapons with enhanced damage: magic, unique, set, superior, from the cube | Each one point above its base type before the percentage, a two-handed weapon and a bow too |
+| Weapons with enhanced damage: magic, unique, set, superior, from the cube | Each one point above its base type before the percentage, a two-handed weapon and a bow too; the percentage raises the one-hand damage only |
 | Superior throwing weapon with enhanced damage | The percentage and the point raise its melee damage; its throw damage is the base type's |
-| Great Sword, two-handed, with 100% enhanced damage | 52 to 86. 1.06b does 39 to 62 (docs/deviations.md, the owner decides) |
+| Great Sword with 100% enhanced damage | 39 to 62 in two hands, 26 to 38 in a Barbarian's one hand. Tooltip, character screen (no strength bonus) and hits agree |
+| Great Maul, Hunter's Bow with 100% enhanced damage | 72 to 112 and 6 to 16: the full bonus |
+| Damage numbers of those weapons in the tooltip | Blue with enhanced damage, both lines of a Barbarian's Great Sword too; white on a plain Great Maul |
+| War Bonnet on and off with a weapon in hand | One point more minimum and maximum damage, no 40% |
+| Vidala's complete set | Its 100% enhanced damage changes no damage |
 | Gull, a weapon of Craftsmanship | Plain + to damage gives no extra point: Gull works from the dagger's 1-4 |
 | Hand Axe with 10-15% enhanced damage | Shows the percentage, not "+1 to maximum damage" |
 | Save, leave and load twice with those weapons | The damage stays the same, not a point more or less |

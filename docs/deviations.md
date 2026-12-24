@@ -31,7 +31,8 @@ Player-visible differences from 1.06b that this mod keeps on purpose.
 | Magic and exploding arrow items | No level | Shown as level 1 | D2R needs a level |
 | The Eye of Etlich, cold length | 50 to 299 frames | 50 to 255 frames | D2R saves this in 8 bits |
 | Enhanced damage on an item | Minimum and maximum damage roll their percentage separately | One roll for both | D2R has one roll. The range is the same, and so is the extra point on the weapon's own damage |
-| Enhanced damage on a two-handed weapon | Multiplies the one-hand damage, then adds the plain difference to the two-hand damage: a Great Sword with 100% does 39 to 62 | Multiplies the two-hand damage: 52 to 86 | Waiting for the owner's decision: 1.06b's rule looks like a bug to players |
+| Vidala's complete set, 100% enhanced damage | The percentage does nothing; one piece adds a single point of damage | Nothing at all | Which piece carries the point depends on the order they are put on |
+| The point of damage from enhanced damage on armor (War Bonnet, Venomsward, Frostburn, Tancred's Skull) | Raises melee damage only | Raises bow and crossbow damage too | D2R gives an archer all plain damage that armor adds |
 | Names of rare items | Own list of item types for each word | D2R's list, slightly different for about one word in four | Only the name changes |
 | Gamble window | Keeps its items until you leave town | New items each time it is opened | D2R ties the items to the open trade; keeping them needs a larger hook |
 | Price of a magic, rare or superior item | 1.06b's formula for each property and skill, times defense / least defense on armor, plus 100 gold when you buy; ten names of rare belts add the belt's base price | D2R's formula; no name adds to it. A skill of the last tier at +3 adds about 322,000, in 1.06b about 131,000 | Another formula for each property and skill; what a vendor pays is capped at 25,000 |

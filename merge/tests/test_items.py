@@ -177,11 +177,19 @@ class PatchTests(unittest.TestCase):
             self.assertEqual([(row[f"func{n}"], row[f"stat{n}"]) for n in range(1, 6)],
                              [("1", "fireresist"), ("1", "lightresist"), ("1", "coldresist"), ("1", "poisonresist"), ("", "")])
 
-    def test_enhanced_damage_leaves_throw_damage_alone(self):
+    def test_enhanced_damage_multiplies_the_one_hand_pair_only(self):
         for bank in merge_106b.BANKS:
             for end in ("min", "max"):
-                row = patched("021-throw-damage.json", "itemstatcost", f"item_{end}damage_percent", bank)
-                self.assertEqual([row[f"op stat{n}"] for n in (1, 2, 3)], [f"{end}damage", f"secondary_{end}damage", ""])
+                row = patched("021-enhanced-damage.json", "itemstatcost", f"item_{end}damage_percent", bank)
+                self.assertEqual([row[f"op stat{n}"] for n in (1, 2, 3)], [f"{end}damage", "", ""])
+
+    def test_every_two_handed_weapon_has_a_one_hand_pair(self):
+        weapons = [row for row in dicts(build("weapons")) if row["2handed"] == "1" and row.get("version") in (None, "", "0")]
+        self.assertFalse([row["name"] for row in weapons if int(row["mindam"] or 0) < 1 or int(row["maxdam"] or 0) < 1])
+        pairs = {row["code"]: [int(row[c]) for c in ("mindam", "maxdam", "2handmindam", "2handmaxdam")] for row in weapons}
+        # Great Sword, Great Maul, Bardiche, Claymore, Hunter's Bow: the bases of plugin/tests/base_damage_test.cpp
+        self.assertEqual([pairs[c] for c in ("gsd", "gma", "bar", "clm", "hbw")],
+                         [[12, 18, 25, 42], [35, 55, 35, 55], [1, 25, 1, 27], [5, 12, 13, 30], [2, 7, 2, 7]])
 
 
 @unittest.skipUnless(REFERENCE, "needs the 1.06b reference and D2R's tables")

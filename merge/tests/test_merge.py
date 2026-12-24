@@ -14,7 +14,7 @@ import table_gate
 from ports import skills
 from reach import reachable
 from reference import Table
-from rules import ROW, Rule, gamble_cost, levelreq, one_hand, stock, two_hand
+from rules import ROW, Rule, gamble_cost, levelreq, stock, two_hand
 
 RULE = Rule(key=("code", "code"), cols={"dam": "dam"}, kept={"co*": "price"}, new={"new": "D2R"})
 RULE_OWN = Rule(key=("code", "code"), cols={"dam": "dam"}, new_rows={"own": "D2R's copy"})
@@ -149,8 +149,6 @@ class MergeTests(unittest.TestCase):
 
     def test_damage_pairs(self):
         src = {"2handed": "1", "mindam": "2", "2handmindam": "8"}
-        self.assertEqual(one_hand("mindam")(src, {"1or2handed": "1"}), "2")
-        self.assertEqual(one_hand("mindam")(src, {"1or2handed": ""}), "")
         pair = two_hand("2handmindam", "mindam")
         self.assertEqual(pair(src | {"type": "28"}, {}), "8")
         self.assertEqual(pair(src | {"type": "27"}, {}), "2")  # a bow shoots with the one-hand pair

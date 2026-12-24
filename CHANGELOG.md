@@ -26,6 +26,9 @@
   unique items, and set bonuses only for the complete set.
 - All resistances rolls each of the four separately, and enhanced damage also raises the weapon's own minimum and maximum
   damage by one, as in 1.06b. It no longer raises throw damage.
+- Enhanced damage on a two-handed weapon raises only its one-hand damage, as in 1.06b: a Great Sword with 100% does 39 to 62
+  instead of 52 to 86 (D2R's 50 to 84 plus the extra point). On armor and as Vidala's set bonus the percentage no longer raises
+  the attack.
 - Vendors, prices and the gamble window from 1.06b: vendors pay a quarter of the price, a gamble costs the same at any level.
 - Skills and missiles from 1.06b: damage, mana, masteries and auras; no synergies, no casting delays. Lightning Mastery makes the skills of its tab cheaper.
 - Item quality, magic find, affixes, rares, sockets, set and unique level gates, exceptional upgrades and the drop chance per

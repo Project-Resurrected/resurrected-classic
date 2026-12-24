@@ -1,0 +1,7 @@
+{
+ "about": "Enhanced damage multiplies the one-hand damage pair only, as in 1.06b (D2Common 0x6fdd1d00). Part `basedamage` adds its share to the two-hand pair, throw damage gets none (D2Game 0x6fcce3ad). D2R takes each op stat as a target. Listed in merge/ports/enhanced_damage.py.",
+ "ops": [
+  {"op": "set", "table": "itemstatcost", "key": "item_maxdamage_percent", "set": {"op stat2": "", "op stat3": ""}},
+  {"op": "set", "table": "itemstatcost", "key": "item_mindamage_percent", "set": {"op stat2": "", "op stat3": ""}}
+ ]
+}

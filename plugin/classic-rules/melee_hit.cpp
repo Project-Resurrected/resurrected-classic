@@ -3,6 +3,7 @@
 // Both only work for a player's melee hit on a monster that is no champion, unique or boss (elite.h); resistance and the
 // number of players do not matter.
 // Crushing blow, 1.06b D2Game 0x6fd3d840 (stat 136): after the hit's own damage, half of the life that remains is lost.
+// Leap Attack cannot: its landing counts as "not melee" there (0x6fd3b432), but not for open wounds, which roll earlier.
 // Open wounds, 0x6fd3d780 (stat 135): the target regenerates 20 less a frame (20/256 of a life point) for 100 + 2 x the
 // attacker's level frames.
 //
@@ -25,6 +26,11 @@ auto Raises(int32_t missile, uint16_t flags) noexcept -> bool {
     return missile == 0 && (flags & (Landed | NoEvents)) == Landed;
 }
 
+auto Crushes(int32_t skillId) noexcept -> bool {
+    constexpr int32_t LeapAttack = 143;
+    return skillId != LeapAttack;
+}
+
 auto LifeLeft(int32_t life) noexcept -> int32_t {
     return life >> 1;
 }
@@ -41,6 +47,7 @@ constexpr int DamageFlags = 0x04;
 constexpr int StatLevel = 12, StatRegeneration = 74, StatOpenWounds = 135, StatCrushingBlow = 136;
 constexpr int StateOpenWounds = 62;
 constexpr int32_t WoundRegeneration = -20;
+constexpr uint64_t SkillId = 0x33e080;  // (skill or null) -> id
 
 struct StateListRequest {  // for d2r::rva::NewStateList
     d2r::Unit* source;
@@ -56,6 +63,12 @@ using NewStateListFn = void* (*)(StateListRequest*) noexcept;
 
 HitFn g_hit = nullptr;
 bool g_crushing = false, g_wounds = false;
+
+auto CurrentSkillId(d2r::Unit* unit) noexcept -> int32_t {
+    using SkillFn = const void* (*)(d2r::Unit*) noexcept;
+    using SkillIdFn = int32_t (*)(const void*) noexcept;
+    return d2r::Engine<SkillIdFn>(SkillId)(d2r::Engine<SkillFn>(d2r::rva::CurrentSkill)(unit));
+}
 
 auto Rolls(d2r::Unit* attacker, int32_t stat) noexcept -> bool {
     const int32_t chance = d2r::api.unitStat(attacker, stat, 0);
@@ -76,7 +89,7 @@ void Hit(void* game, d2r::Unit* attacker, d2r::Unit* target, int32_t missile, vo
                                   StatRegeneration, WoundRegeneration, StateOpenWounds, nullptr};
         d2r::Engine<NewStateListFn>(d2r::rva::NewStateList)(&wound);
     }
-    if (g_crushing && Rolls(attacker, StatCrushingBlow)) {
+    if (g_crushing && Crushes(CurrentSkillId(attacker)) && Rolls(attacker, StatCrushingBlow)) {
         const int32_t life = d2r::api.unitStat(target, d2r::rva::StatLife, 0);
         if (life > 1) {
             d2r::Engine<SetStatFn>(d2r::rva::SetUnitStat)(target, d2r::rva::StatLife, LifeLeft(life), 0);

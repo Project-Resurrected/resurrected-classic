@@ -33,11 +33,13 @@ what D2R does then. Unit tests: plugin/tests/combat_test.cpp.
 | (all) | classic-plugins-loaded | Twelve parts say "on" | - |
 | speed | Sorceress, frames per cast at 20 / 60 / 120% faster cast | 11 / 8 / 6 | 11 / 10 / 8 |
 | speed | Amazon, frames from hit to hit of Jab with a slow and with a fast spear | The same with both, also with 100% speed gear | The weapon and the gear change it |
-| dualwield | Barbarian, two weapons of different speed, unit rate on each swing | That weapon's own rate + 10 | The average, the same for both hands |
+| dualwield | Barbarian, two weapons of different speed, unit rate on each swing of Attack, Bash and Berserk | That weapon's own rate + 10 | That weapon's own rate |
+| dualwield | The same with one weapon, with a shield, with a two-hander; and an Amazon | No change | No change |
 | attackrating | New Amazon, Sorceress, Necromancer, Paladin, Barbarian without gear, character screen | 72, 57, 64, 57, 62 | 95, 75, 80, 85, 85 |
 | block | Paladin with a shield, 200 hits while running and 200 standing | The same share blocked | A third while running |
 | crushblow | 100% crushing blow, one melee hit on a Zombie at full life | Loses the hit, then half of what is left | No crushing blow at all |
 | crushblow | The same on a champion, a unique, Andariel, and with a bow | No extra loss | No extra loss |
+| crushblow | Barbarian, Leap Attack on a Zombie at full life | Loses only the hit; open wounds still work | No crushing blow at all |
 | openwounds | Level 30, 100% open wounds, one melee hit on a Zombie | Stat 74 is 20 lower for 160 frames (12 life in all) | No open wounds at all |
 | openwounds | The same on a unique, and with a bow | No wound | No wound |
 | coldmastery | Level 1, monster with 50% cold resistance (needs the skill row of #8: the stat must read 23) | Resistance 39 | 27 |

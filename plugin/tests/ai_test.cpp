@@ -1,9 +1,15 @@
 // The monster AI parts: each whole think runs against recorders and scripted rolls, and the moves it made are compared.
 #include "ai_bat.cpp"
+#include "ai_claw_viper.cpp"
+#include "ai_fallen_shaman.cpp"
+#include "ai_fetish.cpp"
 #include "ai_fetish_shaman.cpp"
 #include "ai_mephisto.cpp"
 #include "ai_oblivion_knight.cpp"
+#include "ai_panther_woman.cpp"
 #include "ai_pet.cpp"
+#include "ai_sand_raider.cpp"
+#include "ai_vampire.cpp"
 
 #include <algorithm>
 #include <cstring>
@@ -21,6 +27,9 @@ bool g_inMelee = false;
 int32_t g_level = 0;     // of any skill
 std::vector<int32_t> g_states;
 Search g_found;  // what a search finds
+int32_t g_class = 0;
+int32_t g_nearDist = -1, g_nearContact = 0;  // the nearest target, none below 0
+GroupEvent g_event;
 struct Member {
     int32_t baseClass, dist;
     bool dead, blessed;
@@ -51,6 +60,7 @@ void Record() {
     move.attack = [](Game*, Unit*, int32_t mode, Unit*) noexcept { Log("attack", mode); };
     move.speed = [](Unit*, int32_t, int32_t percent, uint8_t steps) noexcept { Log("speed", percent + steps); };
     move.approach = [](Game*, Unit*, Unit*, int32_t mode) noexcept { return Walk("approach", mode); };
+    move.runIn = [](Game*, Unit*, Unit*, int32_t mode) noexcept { return Walk("run", mode); };
     move.flee = [](Game*, Unit*, Unit*, uint8_t dist, int32_t) noexcept { return Walk("flee", dist); };
     move.circle = [](Game*, Unit*, Unit*, uint8_t dist, int32_t) noexcept { return Walk("circle", dist); };
     move.wander = [](Game*, Unit*, uint8_t dist) noexcept { return Walk("wander", dist); };
@@ -82,6 +92,19 @@ void Record() {
     move.targetable = [](Unit*) noexcept { return 1; };
     move.distance = [](Unit*, Unit* to) noexcept { return member(to)->dist; };
     move.baseClass = [](Game*, Unit* unit) noexcept { return member(unit)->baseClass; };
+    move.overlay = [](Unit*, int32_t overlay, int32_t) noexcept { Log("overlay", overlay); };
+    move.unitType = [](Unit*) noexcept { return 1; };
+    move.classId = [](Unit*) noexcept { return g_class; };
+    move.levelId = [](Unit*) noexcept { return g_level; };
+    move.position = [](Unit*, int32_t*, int32_t*) noexcept { return true; };
+    move.nearest = [](Game*, Unit*, int32_t* dist, int32_t* contact) noexcept {
+        *dist = g_nearDist;
+        *contact = g_nearContact;
+        return g_nearDist < 0 ? nullptr : reinterpret_cast<Unit*>(&g_found);
+    };
+    move.unitById = [](Game*, int32_t, uint32_t id) noexcept { return id == 0 ? nullptr : reinterpret_cast<Unit*>(&g_found); };
+    move.nextEvent = [](Unit*) noexcept { return g_event.type == 0 ? nullptr : &g_event; };
+    move.dropEvent = [](Game*, Unit*) noexcept { g_event.type = 0; };
     move.group = [](Game* game, Unit* unit, void* out, MemberFn each) noexcept {
         for (Member& m : g_group) {
             if (each(game, unit, reinterpret_cast<Unit*>(&m), out)) {
@@ -97,6 +120,15 @@ struct Monster {
     uint8_t record[0x200] {};
     uint8_t body[0x200] {};
     Context c {};
+    void Skills(std::vector<int16_t> ids, uint8_t mode) {
+        std::memcpy(record + 0x1c4, ids.data(), ids.size() * 2);
+        std::memset(record + 0x1d4, mode, ids.size());
+    }
+    void Aips(std::vector<int16_t> values) {
+        for (size_t i = 0; i < values.size(); ++i) {
+            Aip(static_cast<int>(i) + 1, values[i]);
+        }
+    }
     Monster(int32_t dist, bool contact) {
         c.control = control;
         c.record = record;
@@ -245,6 +277,146 @@ void Bat() {
     g_life = 100;
 }
 
+void SandRaider() {
+    Monster m(4, false);
+    m.Aips({40, 70, 75, 15, 18});
+    m.Skills({156}, 14);
+    m.Run(SandRaiderThink, {69}, "clear90 clear91 circle0", "a raider circles from afar");
+    m.Run(SandRaiderThink, {70, 69}, "approach0", "or comes in");
+    m.c.contact = 1;
+    m.Run(SandRaiderThink, {70, 74}, "attack4", "strikes");
+    m.Run(SandRaiderThink, {70, 75}, "idle15", "or waits AIParam 4");
+    m.c.Memory(0) = 17;
+    m.Run(SandRaiderThink, {70, 74}, "overlay46 attack4", "glows and still acts");
+    m.Run(SandRaiderThink, {35}, "state91 cast156/14", "then lands the enraged blow");
+    Check(m.c.Memory(0) == 0 && m.c.Memory(1) == 0, "which calms him");
+    g_life = 39;
+    g_class = 30;
+    m.c.Memory(0) = 18;
+    m.Run(SandRaiderThink, {34}, "state90 circle0", "class 30 glows red; nobody near counts as a try");
+    Check(m.c.Memory(2) == 1, "of ten");
+    uint8_t other[1] {};
+    g_found.found = reinterpret_cast<Unit*>(other);
+    m.Run(SandRaiderThink, {}, "state90 approach0", "a weak one joins another monster");
+    g_found = {};
+    g_life = 100;
+    g_class = 0;
+}
+
+void FallenShaman() {
+    Monster m(14, false);
+    m.Aips({45, 60, 60});
+    m.Skills({181, 160}, 14);
+    g_nearDist = 14;
+    m.Run(FallenShamanThink, {59}, "tell1 cast160/14", "a shaman throws fire within 15");
+    m.Run(FallenShamanThink, {60, 59}, "circle3", "or circles");
+    g_nearDist = 15;
+    m.Run(FallenShamanThink, {60}, "idle10", "or waits");
+    uint8_t corpse[1] {};
+    g_found.found = reinterpret_cast<Unit*>(corpse);
+    g_found.count = 1;
+    m.Run(FallenShamanThink, {44}, "tell1 sequence181", "he raises his dead");
+    m.Run(FallenShamanThink, {45, 60}, "idle10", "on one roll");
+    m.c.contact = 1;
+    m.Run(FallenShamanThink, {}, "attack4", "in melee he strikes");
+    g_found = {};
+    g_nearDist = -1;
+}
+
+void PantherWoman() {
+    Monster m(9, false);
+    m.Aips({70, 70, 8, 6, 15});
+    m.Run(PantherWomanThink, {69}, "speed75 run7", "a panther woman runs in");
+    m.Run(PantherWomanThink, {70, 14}, "circle3", "or circles");
+    m.Run(PantherWomanThink, {70, 15}, "idle6", "or waits without her kind");
+    uint8_t kin[1] {};
+    g_found.found = reinterpret_cast<Unit*>(kin);
+    g_found.dist = 9;
+    m.Run(PantherWomanThink, {70, 15}, "speed75 approach7", "or joins it from 9");
+    g_found.dist = 8;
+    m.Run(PantherWomanThink, {70, 15}, "idle6", "not from 8");
+    g_found = {};
+    m.c.contact = 1;
+    m.Run(PantherWomanThink, {69}, "attack4", "in reach she strikes");
+    m.Run(PantherWomanThink, {70}, "idle6", "or waits");
+}
+
+void ClawViper() {
+    Monster m(7, false);
+    m.Aips({75, 50, 50, 40, 15});
+    m.Skills({107}, 14);
+    m.Run(ClawViperThink, {49}, "approach7", "a viper walks in first");
+    m.Run(ClawViperThink, {50, 39}, "cast107/14 state90", "then charges");
+    m.Run(ClawViperThink, {50, 40}, "clear90 idle15", "or waits");
+    m.c.dist = 8;
+    m.Run(ClawViperThink, {50}, "clear90 idle15", "a charge needs less than 8");
+    m.c.contact = 1;
+    m.Run(ClawViperThink, {74, 49}, "clear90 attack4", "in reach it strikes");
+    m.Run(ClawViperThink, {74, 50}, "clear90 attack5", "in two ways");
+    m.Run(ClawViperThink, {75}, "clear90 idle15", "or waits");
+}
+
+void Vampire() {
+    Monster m(12, false);
+    m.Aips({55, 20, 24, 0, 3});
+    m.Skills({169, 170, 171, 183}, 7);
+    g_nearDist = 20;
+    m.Run(VampireThink, {19, 49, 49}, "cast169/7", "a vampire shoots the nearest");
+    m.Run(VampireThink, {19, 49, 50}, "cast183/7", "in two ways");
+    m.Run(VampireThink, {19, 50}, "cast170/7", "or lays a fire wall");
+    g_level = 36;
+    m.Run(VampireThink, {19, 74, 0}, "cast169/7", "in Act I it only shoots");
+    g_level = 0;
+    m.Run(VampireThink, {20}, "approach7", "or walks in from more than 10");
+    m.Aip(5, 4);
+    m.Run(VampireThink, {19, 0}, "cast171/7", "one that knows only the meteor casts it");
+    m.Aip(5, 3);
+    m.c.contact = 1;
+    m.Run(VampireThink, {54, 31}, "attack4", "in reach it strikes");
+    m.Run(VampireThink, {55, 33}, "idle15", "or waits");
+    m.c.contact = 0;
+    g_life = 32;
+    g_blocked = true;
+    m.Run(VampireThink, {}, "flee8", "weak it runs, blocked or not");
+    g_life = 75;
+    g_blocked = true;
+    m.Run(VampireThink, {19, 20}, "speed0 flee8 cast170/7", "cornered it casts");
+    m.c.dist = 14;
+    m.Run(VampireThink, {19, 21, 0}, "cast169/7", "from 14 it stops running and shoots");
+    g_life = 76;
+    m.Run(VampireThink, {}, "approach7", "above 75% it comes back");
+    g_life = 100;
+    m.c.dist = 24;
+    m.Run(VampireThink, {}, "approach7", "once roused it comes from any distance");
+    m.c.target = nullptr;
+    m.Run(VampireThink, {}, "idle10", "without a target it calms");
+    m.c.target = reinterpret_cast<Unit*>(m.body);
+    m.Run(VampireThink, {}, "idle15", "and waits from aip3 on");
+    g_nearDist = -1;
+}
+
+void Fetish() {
+    Monster m(9, false);
+    m.Run(FetishThink, {}, "speed50 approach7", "a fetish runs in");
+    m.c.contact = 1;
+    for (int i = 0; i < 4; ++i) {
+        m.Run(FetishThink, {}, "attack4", "strikes four times");
+    }
+    m.Run(FetishThink, {}, "speed50 flee14", "and runs away");
+    m.c.dist = 13;
+    m.Run(FetishThink, {20}, "idle10", "until 13 away");
+    Check(m.c.Memory(0) == FetishRush, "then comes back");
+    g_life = 33;
+    m.c.Memory(0) = FetishFight;
+    m.c.Memory(1) = 9;
+    m.Run(FetishThink, {}, "attack4", "it finishes a weak target");
+    g_life = 100;
+    g_event.type = EventRaising;
+    g_event.aboutId = 1;
+    m.Run(FetishThink, {}, "speed50 approach0", "it runs to its shaman's call");
+    Check(g_event.type == 0 && m.c.Memory(0) == FetishRush, "once");
+}
+
 }  // namespace
 
 int main() {
@@ -254,5 +426,11 @@ int main() {
     FetishShaman();
     Pet();
     Bat();
+    SandRaider();
+    FallenShaman();
+    PantherWoman();
+    ClawViper();
+    Vampire();
+    Fetish();
     return g_failed;
 }

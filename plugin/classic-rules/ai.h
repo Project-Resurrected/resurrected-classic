@@ -41,6 +41,9 @@ struct Context {
     int32_t& Memory(int slot) const noexcept { return reinterpret_cast<int32_t*>(control + 0x44)[slot]; }
     // 1.06b's AIParam n, which the monstats port writes to aip<n> for a part that replaces the whole think
     int32_t Aip(int n) const noexcept { return d2r::At<int16_t>(record, 0x90 + (n - 1) * 6 + difficulty * 2); }
+    // Skill<n> and Sk<n>mode
+    int32_t Skill(int n) const noexcept { return d2r::At<int16_t>(record, 0x1c4 + (n - 1) * 2); }
+    uint8_t SkillMode(int n) const noexcept { return d2r::At<uint8_t>(record, 0x1d4 + (n - 1)); }
 };
 static_assert(offsetof(Context, target) == 0x10);
 static_assert(offsetof(Context, dist) == 0x20);
@@ -65,6 +68,7 @@ static_assert(offsetof(Search, dist) == 0x18);
 static_assert(offsetof(Search, radius) == 0x20);
 static_assert(offsetof(Search, count) == 0x34);
 using SearchFn = Unit* (*)(Game*, Unit* self, Unit* candidate, Search*) noexcept;
+constexpr int32_t SearchNear = 1;        // every unit in the rooms around, through the callback
 constexpr int32_t SearchOwnCorpses = 8;  // dead members of the unit's own group: the last one within radius, and their count (1.06b's 9)
 
 // What a monster tells the others of its group; they read it on their next think.
@@ -76,7 +80,13 @@ struct GroupEvent {
     uint8_t pad1c[0xc] {};
 };
 static_assert(sizeof(GroupEvent) == 0x28);
-constexpr int32_t EventRaising = 10;  // 1.06b's 14
+constexpr int32_t EventAlarm = 1, EventRaising = 10;  // 1.06b's 1 and 14
+inline auto KeepNearest(Search* out, Unit* candidate, int32_t dist) noexcept -> void {
+    if (dist < out->dist) {
+        out->found = candidate;
+        out->dist = dist;
+    }
+}
 // Return true to stop.
 using MemberFn = bool (*)(Game*, Unit* self, Unit* member, void* out) noexcept;
 
@@ -89,6 +99,7 @@ struct Moves {
     void (*attack)(Game*, Unit*, int32_t mode, Unit* target) noexcept;                         // 0x4a78e0, 6fd26e20
     void (*speed)(Unit*, int32_t type, int32_t percent, uint8_t steps) noexcept;               // 0x4a7270, 6fd270d0
     int32_t (*approach)(Game*, Unit*, Unit* target, int32_t mode) noexcept;                    // 0x4a8740, 6fd27120
+    int32_t (*runIn)(Game*, Unit*, Unit* target, int32_t mode) noexcept;                       // 0x4a8770, 6fd272e0
     int32_t (*flee)(Game*, Unit*, Unit* from, uint8_t dist, int32_t flag) noexcept;            // 0x4a7df0, 6fd273e0
     int32_t (*circle)(Game*, Unit*, Unit* around, uint8_t dist, int32_t flag) noexcept;        // 0x4a7f70, 6fd27770
     int32_t (*wander)(Game*, Unit*, uint8_t dist) noexcept;                                    // 0x4a8320, 6fd27560
@@ -99,12 +110,21 @@ struct Moves {
     int32_t (*skillLevel)(Unit*, int32_t skill) noexcept;                                      // 0 without the skill
     int32_t (*hasState)(Unit*, int32_t state) noexcept;                                        // 0x3351b0
     void (*setState)(Unit*, int32_t state, int32_t on) noexcept;                               // 0x3354c0
-    int32_t (*dead)(Unit*) noexcept;                                                           // 0x3af150, 6fd1b4e0
+    void (*overlay)(Unit*, int32_t overlay, int32_t) noexcept;                                 // 0x349020
+    int32_t (*unitType)(Unit*) noexcept;                                                       // 0x34b9d0
+    int32_t (*classId)(Unit*) noexcept;                                                        // 0x1a2d90
+    int32_t (*levelId)(Unit*) noexcept;                                                        // of the unit's room, 0 without one
+    int32_t (*dead)(Unit*) noexcept;                                                           // 0x3af150, 6fd1b4e0: dead or dying
     int32_t (*inMelee)(Unit*) noexcept;                                                        // 0x597450, 6fd37ed0: another unit is
     int32_t (*targetable)(Unit*) noexcept;                                                     // 0x3500e0
+    bool (*position)(Unit*, int32_t* x, int32_t* y) noexcept;
     int32_t (*distance)(Unit*, Unit*) noexcept;                                                // 0x596720, 6fd36690
     int32_t (*baseClass)(Game*, Unit*) noexcept;                                               // monstats BaseId
     Unit* (*search)(Game*, Unit*, Search*, SearchFn, int32_t kind) noexcept;                   // 0x596340, 6fd37150
+    Unit* (*nearest)(Game*, Unit*, int32_t* dist, int32_t* contact) noexcept;                  // 0x595f80, 6fd37d80: target now
+    Unit* (*unitById)(Game*, int32_t type, uint32_t id) noexcept;                              // 0x48fe80, 6fd19dc0
+    GroupEvent* (*nextEvent)(Unit*) noexcept;                                                  // 0x4a4800, 6fd262c0
+    void (*dropEvent)(Game*, Unit*) noexcept;                                                  // 0x4a4460, 6fd261f0
     void (*tellGroup)(Game*, Unit*, GroupEvent*) noexcept;                                     // 0x4a48a0, 6fd26320
     void (*group)(Game*, Unit*, void* out, MemberFn) noexcept;                                 // 6fd267d0: each member of the unit's group
 };
@@ -121,6 +141,7 @@ inline void Bind() noexcept {
     bind(move.attack, 0x4a78e0);
     bind(move.speed, 0x4a7270);
     bind(move.approach, 0x4a8740);
+    bind(move.runIn, 0x4a8770);
     bind(move.flee, 0x4a7df0);
     bind(move.circle, 0x4a7f70);
     bind(move.wander, 0x4a8320);
@@ -130,6 +151,13 @@ inline void Bind() noexcept {
     bind(move.canUse, 0x5a7510);
     bind(move.hasState, 0x3351b0);
     bind(move.setState, 0x3354c0);
+    bind(move.overlay, 0x349020);
+    bind(move.unitType, 0x34b9d0);
+    bind(move.classId, 0x1a2d90);
+    bind(move.nearest, 0x595f80);
+    bind(move.unitById, 0x48fe80);
+    bind(move.nextEvent, 0x4a4800);
+    bind(move.dropEvent, 0x4a4460);
     bind(move.dead, 0x3af150);
     bind(move.inMelee, 0x597450);
     bind(move.targetable, 0x3500e0);
@@ -139,6 +167,11 @@ inline void Bind() noexcept {
     move.skillLevel = [](Unit* unit, int32_t skill) noexcept {
         void* known = d2r::Engine<void* (*)(Unit*, int32_t, int32_t) noexcept>(0x33dcd0)(unit, skill, -1);
         return known == nullptr ? 0 : d2r::Engine<int32_t (*)(Unit*, void*, int32_t) noexcept>(0x33d1e0)(unit, known, 1);
+    };
+    move.position = [](Unit* unit, int32_t* x, int32_t* y) noexcept { return d2r::UnitXY(unit, x, y); };
+    move.levelId = [](Unit* unit) noexcept {
+        void* room = d2r::Engine<void* (*)(Unit*) noexcept>(d2r::rva::UnitRoom)(unit);
+        return room == nullptr ? 0 : d2r::Engine<int32_t (*)(void*) noexcept>(d2r::rva::RoomLevelId)(room);
     };
     move.baseClass = [](Game* game, Unit* unit) noexcept -> int32_t {
         return d2r::Engine<int16_t (*)(uint32_t, int32_t) noexcept>(0x105470)(d2r::DataFlag(game),

@@ -9,6 +9,12 @@ AI_PART(InstallAiOblivionKnight);
 AI_PART(InstallAiFetishShaman);
 AI_PART(InstallAiPet);
 AI_PART(InstallAiBat);
+AI_PART(InstallAiSandRaider);
+AI_PART(InstallAiFallenShaman);
+AI_PART(InstallAiPantherWoman);
+AI_PART(InstallAiClawViper);
+AI_PART(InstallAiVampire);
+AI_PART(InstallAiFetish);
 #undef AI_PART
 
 #define AI_PARTS \
@@ -16,4 +22,10 @@ AI_PART(InstallAiBat);
     {"ai-oblivion-knight", true, InstallAiOblivionKnight}, \
     {"ai-fetish-shaman", true, InstallAiFetishShaman}, \
     {"ai-pet", true, InstallAiPet}, \
-    {"ai-bat", true, InstallAiBat},
+    {"ai-bat", true, InstallAiBat}, \
+    {"ai-sand-raider", true, InstallAiSandRaider}, \
+    {"ai-fallen-shaman", true, InstallAiFallenShaman}, \
+    {"ai-panther-woman", true, InstallAiPantherWoman}, \
+    {"ai-claw-viper", true, InstallAiClawViper}, \
+    {"ai-vampire", true, InstallAiVampire}, \
+    {"ai-fetish", true, InstallAiFetish},

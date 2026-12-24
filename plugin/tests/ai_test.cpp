@@ -4,6 +4,7 @@
 #include "ai_blunderbore.cpp"
 #include "ai_brute.cpp"
 #include "ai_claw_viper.cpp"
+#include "ai_evil_hole.cpp"
 #include "ai_fallen_shaman.cpp"
 #include "ai_fetish.cpp"
 #include "ai_fetish_shaman.cpp"
@@ -792,6 +793,10 @@ void ArrowTrap() {
     }
 }
 
+void EvilHole() {
+    Check(EvilHoleOpens[0].expected[2] == 5 && EvilHoleOpens[0].bytes[2] == 10, "a hole opens at 10, not 5");
+}
+
 }  // namespace
 
 int main() {
@@ -826,5 +831,6 @@ int main() {
     HighCouncil();
     Summoner();
     ArrowTrap();
+    EvilHole();
     return g_failed;
 }

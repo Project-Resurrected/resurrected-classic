@@ -38,7 +38,7 @@ def one_hand(column: str):
 
 
 def two_hand(column: str, shot: str):
-    """`shot`: 1.06b takes an arrow's damage from the one-hand pair (D2Common 0x6fcce3ce reads stats 21 and 22)."""
+    """`shot`: 1.06b takes an arrow's damage from the one-hand pair (D2Game 0x6fcce3ce, stats 21 and 22)."""
     return lambda src, d2r: src[shot if src["type"] in LAUNCHERS else column] if src["2handed"] == "1" else ""
 
 

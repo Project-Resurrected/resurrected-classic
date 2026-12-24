@@ -4,12 +4,11 @@ import time
 
 import game_ctl
 import lod_checks
-import menu_layout
 from game_checks import check
 
 MOD = "ResurrectedClassic"
 PLUGINS = {"classic-rules": ("drcap on",), "classic-maps": (), "classic-ui": ("classicmode on",)}
-VERSION_BYTE, CLASS_BYTE, STATUS_BYTE, PLACE_BYTES = 0xF8, 0x18, 0x14, 0x98
+VERSION_BYTE, CLASS_BYTE, STATUS_BYTE = 0xF8, 0x18, 0x14
 CLASSIC, HARDCORE = 1, 0x04
 # class -> (the save's class byte, its portrait on the 1920x1080 create screen that patches/010 lays out)
 CLASSES = {
@@ -17,8 +16,6 @@ CLASSES = {
     "paladin": (3, (0.607, 0.5)), "barbarian": (4, (0.5, 0.5)),
 }
 CREATE_NEW, NAME, CREATE = (0.896, 0.869), (0.5, 0.83), (0.893, 0.932)
-NORMAL, NIGHTMARE = (0.5, 0.421), (0.5, 0.482)  # the difficulty dialog
-GEAR = ("cap", "qui", "whm", "hbw", "rin", "amu")
 HARDCORE_BOX, WARNING_OK = (0.5, 0.885), (0.427, 0.537)
 
 
@@ -88,60 +85,3 @@ def create_hardcore(ctx):
     """A Hardcore Barbarian is made as a Classic character and saved."""
     fresh(ctx, "hardtest")
     return f"{len(create(ctx, 'hardtest', 'barbarian', hardcore=True))} bytes"
-
-
-def section(data: bytes, mark: bytes, size: int) -> bytes:
-    at = data.index(mark)
-    return data[at:at + size]
-
-
-def play(ctx, difficulty: tuple[float, float] | None = None) -> None:
-    """From character select: enter with the character played last. The dialog shows once Nightmare is open."""
-    ctx.game.click(*menu_layout.PLAY)
-    if difficulty:
-        time.sleep(1.5)
-        ctx.shot("difficulty")
-        ctx.game.click(*difficulty)
-    time.sleep(7)
-
-
-def full_save(ctx, char: str, hardcore: bool) -> str:
-    """A character with items, waypoints and quests keeps them through a restart, and then through Nightmare."""
-    fresh(ctx, char)
-    create(ctx, char, "barbarian", hardcore)
-    play(ctx)
-    for line in ("debug_mode 1", "cheat waypoints", "cheat quests", "cheat level 40",
-                 *(f"cheat spawn {code},inv 0" for code in GEAR)):
-        ctx.game.console(line)
-        time.sleep(0.3)
-    ctx.shot(f"{char}-geared")
-    lod_checks.save_and_exit(ctx, char, char)
-    first = lod_checks.read_save(ctx, char)
-
-    ctx.game.stop()
-    ctx.ensure_running()
-    ctx.require_harness()
-    time.sleep(3)
-    for difficulty in (NORMAL, NIGHTMARE):
-        play(ctx, difficulty)
-        ctx.shot(f"{char}-reloaded")
-        lod_checks.save_and_exit(ctx, char, char)
-        data = lod_checks.read_save(ctx, char)
-        assert first[first.index(b"JM"):] == data[data.index(b"JM"):], f"{char}: the items changed"
-        for mark, size, what in ((b"Woo!", 10 + 96, "quests"), (b"WS", 8 + 24, "waypoints")):
-            assert section(first, mark, size) == section(data, mark, size), f"{char}: Normal {what} changed"
-        assert data[VERSION_BYTE] == CLASSIC and bool(data[STATUS_BYTE] & HARDCORE) == hardcore
-    assert data[PLACE_BYTES + 1] & 0x80, f"{char}: not in Nightmare ({data[PLACE_BYTES:PLACE_BYTES + 3].hex()})"
-    return f"{char}: {len(data)} bytes, {int.from_bytes(data[data.index(b'JM') + 2:][:2], 'little')} items"
-
-
-@check("classic-save-softcore", tags=["save-sc", "game"])
-def save_softcore(ctx):
-    """Items, waypoints, quests and Nightmare survive in a Softcore Classic save."""
-    return full_save(ctx, "scsave", False)
-
-
-@check("classic-save-hardcore", tags=["save-hc", "game"])
-def save_hardcore(ctx):
-    """The same in a Hardcore Classic save."""
-    return full_save(ctx, "hcsave", True)

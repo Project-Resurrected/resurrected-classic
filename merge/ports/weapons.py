@@ -13,10 +13,10 @@ port({
         },
         kept={
             "type": CODING, "hit class": CODING, "ubercode": CODING, "name": CODING,
-            "uniqueinvfile": "picture", "hasinv": CODING, "missiletype": CODING, "unique": CODING,
-            "rarity": M6, "level": M6, "spawnable": M6, "cost": M6, "nightmareupgrade": M6, "hellupgrade": M6,
+            "uniqueinvfile": "picture", "missiletype": CODING,
+            "unique": M6, "rarity": M6, "level": M6, "spawnable": M6, "cost": M6, "nightmareupgrade": M6, "hellupgrade": M6,
             "*min": M6, "*max": M6, "*magiclvl": M6,  # vendor stock
-            "strbonus": M3, "dexbonus": M3, "reqstr": M3, "reqdex": M3, "1or2handed": M3, "gemsockets": M3,
+            "strbonus": M3, "dexbonus": M3, "reqstr": M3, "reqdex": M3, "1or2handed": M3, "gemsockets": M3, "hasinv": M3,
             "durability": M3, "nodurability": M3, "minstack": M3, "maxstack": M3,
             "throwable": CODING, "bodyloc?": CODING, "sound": CODING,
             "completed": "development flag; unfinished rows still drop",

@@ -6,7 +6,7 @@ amount at every level (D2Common 0x6fdce140, 0x6fdce2c0): D2R's five level bracke
 """
 import re
 
-from rules import ACT5, CODING, Row, Rule, port
+from rules import CODING, UNREACHED, Row, Rule, port
 
 GOLEM_LIFE = "skill('Golem Mastery'.lvl)*skill('Golem Mastery'.par1)"  # 1.06b's % per level (D2Game 0x6fd41aa0)
 SYNERGY = re.compile(r"skill\('[^']+'\.blvl\)")
@@ -79,7 +79,7 @@ SKILL: dict[str, dict[str, str]] = {
     "74": {"Param5": "50"},  # 0x6fd41730: half physical, half fire
     "75": golem("par2*(lvl-1)") | {"calc1": f"(100+(par1*(lvl-1)))*(100+{GOLEM_LIFE})/100-100", "Param8": "",
                                    **blank("aurastat1", "aurastatcalc1")},
-    "76": {"calc2": "ln56", "calc3": "ln56"},  # 0x6fd43c20: players and mercenaries too
+    "76": {"calc2": "ln56/10", "calc3": "ln56/10"},  # 0x6fd43c20: a tenth on a cursed player; D2R has one cell with mercenaries
     "80": {"petmax": "lvl", **blank("calc1", "aurastat1", "aurastatcalc1", "passivestat1", "passivecalc1")},
     "85": golem("par4*(lvl-1)"),
     "87": blank("aurastat4", "aurastatcalc4"),
@@ -243,7 +243,7 @@ DESC: dict[str, dict[str, str]] = {
     "20": {"dsc2line2": ""}, "24": {"desccalca3": "par1"}, "26": {"desccalca2": "ln34"},
     "27": {"dsc2line1": "74", "dsc2texta1": "WeapDamsk", "dsc2textb1": "", "dsc2calca1": "50", "dsc2calcb1": ""},
     "28": {"descline3": ""}, "32": {"descline4": "74", "desccalca4": "par4*(lvl-1)"},
-    "38": {"desccalca3": "ln12"}, "46": {"descline3": ""}, "53": {"desccalca3": "par2"},
+    "38": {"desccalca3": "ln12"}, "43": {"desctexta1": "StrSkill39"}, "46": {"descline3": ""}, "53": {"desccalca3": "par2"},
     "58": {"desccalca2": "dm34", "dsc2calca2": "par5*100/4"}, "61": {"desccalca1": "dm12"},
     "62": {"desccalca2": "edmn", "desccalcb2": "edmx", "dsc2line2": ""}, "63": {"descline1": ""}, "65": {"desccalca1": "dm12"},
     "67": {"desccalca3": "ln12"}, "69": blank("descline1", "descline2", "descline4"),
@@ -258,7 +258,7 @@ DESC: dict[str, dict[str, str]] = {
     "100": blank("descline2", "descline3"), "105": blank("descline2", "descline3"), "110": blank("descline2", "descline3"),
     "102": blank("descline3", "dsc2line1"), "118": blank("descline3", "dsc2line1"), "119": blank("descline3", "dsc2line1"),
     "103": {"descline2": ""}, "106": {"descline1": "", "desccalca3": "ln56"}, "108": {"descline2": ""},
-    "109": {"dsc2line1": ""}, "120": {"dsc2line1": ""}, "112": {"desccalca2": "pnma", "desccalcb2": "pxma"},
+    "109": {"dsc2line1": ""}, "120": {"dsc2line1": ""}, "112": {"desctexta2": "StrSkill4", "desccalca2": "pnma", "desccalcb2": "pxma"},
     "114": NO_COMMENT, "122": blank("descline3", "descline4"), "123": {"desccalca2": "-dm34"},
     "135": blank("descline1", "descline2", "descline3", "descline4"), "139": {"dsc2line2": ""}, "140": {"descline1": ""},
     "143": {"descline3": ""}, "144": {"desccalca1": "ln12", "descline2": "", "dsc2line2": ""},
@@ -352,11 +352,50 @@ Vampire*,GargoyleTrap,SpiderLay,Submerge,Fetish*,ZakarumHeal,Emerge,Resurrect,Be
 FingerMageSpider,PoisonBallTrap,AndyPoisonBolt,HireableMissile,DesertTurret,ArcaneTower,Mosquito,CursedBallTrap*,HellMeteor,
 RegurgitatorEat,QueenDeath""".replace("\n", "").split(",")
 
+# ---- rows only D2R has: its own copy of a 1.06b skill or missile for one monster
+
+def element(name: str, shift: int, low: int, high: int, step: int, length: int = 0) -> dict[str, str]:
+    """1.06b's damage of a row, the same step at every level."""
+    return {"EType": name, "HitShift": str(shift), "EMin": str(low), "EMax": str(high), "ELen": str(length or ""),
+            **dict.fromkeys(spread("MinELev", 0), str(step)), **dict.fromkeys(spread("MaxELev", 0), str(step))}
+
+
+NOVA = element("ltng", 8, 1, 20, 7)
+OWN_SKILLS = {
+    # Countess: her walls burn as long as a vampire's, only the middle one is CountessFirewall (0x6fd3f180)
+    "321": {"srvmissilea": "vampirefirewallmaker", "cltmissilea": "vampirefirewallmaker"},
+    "352": {"calc1": "ln34", "calc2": "par1", "Param3": "100", "Param4": "25"},  # claw vipers cast Charge itself (0x6fd4af20)
+}
+OWN_MISSILES = {
+    "643": NOVA,  # 0x6fd3f540: the lightning spire fires missile 90
+    "656": {"sHitPar1": "3"},  # 0x6fcceee0: the radius is Exploding Arrow's Param1
+    "675": element("fire", 0, 512, 1024, 512),  # 0x6fd400b0: megademons breathe FetishInferno1
+    "676": element("fire", 7, 6, 12, 3),  # the trap's MissA1 is Fire Bolt's missile
+    "677": element("pois", 0, 32, 48, 16, 75),  # the trap's MissA1 is Poison Javelin's cloud
+    "678": NOVA,  # the trap casts Nova
+    "681": element("fire", 2, 14, 18, 6),  # 0x6fcd00d0: the vampire's meteor leaves MeteorFire
+}
+BOLT = "casts a 1.06b missile, which is ported; its level is the monster's own in 1.06b (0x6fd3e9f0) and needs a hook: #29"
+EVENT = "Uber Diablo, whom 1.06b does not have"
+NEW_SKILLS = {
+    "319": "missile 675 carries the damage", "327": "raises a corpse like Resurrect, no numbers", "33[2-6]": BOLT,
+    "337": "Hydra gives the level", "338": "Raise Skeletal Mage gives the level", "346": "1.06b's Mephisto never casts it (0x6fd33a00, #17)",
+    "349": EVENT, "353": "missile 678 carries the damage", "365": "1.06b's Duriel uses Holy Freeze itself (0x6fd30b00, #17)",
+    "366": "the cells are 1.06b's Leap already", **dict.fromkeys(OWN_SKILLS, "1.06b's values below"), "[2-9]??": UNREACHED,
+}
+NEW_MISSILES = {
+    "653": "no longer used: skill 321", "657": "radius 5 is 1.06b's (Freezing Arrow's Param1)", "67[0-4]": EVENT,
+    "679": "skill 346", "68[23]": "the weapon's damage like 1.06b's Multiple Shot missiles", "685": "Leap Attack's own damage",
+    **dict.fromkeys(OWN_MISSILES, "1.06b's values below"), "[3-9]??": UNREACHED,
+}
+
 KEPT_DESC = {"Sword Mastery": "D2R calls it Blade Mastery; the text shows the computed values", **dict.fromkeys(MONSTER_SKILLS, "a monster's")}
 
 port({
-    "skills": Rule(key=("id", "*id"), cols=SKILL_COLS, kept=SKILL_KEPT, new=SKILL_NEW, new_rows={"[2-9]??": ACT5}),
-    "missiles": Rule(key=("id", "*id"), cols=MISSILE_COLS, kept=MISSILE_KEPT, new=MISSILE_NEW, new_rows={"[3-9]??": ACT5}),
+    "skills": Rule(key=("id", "*id"), cols=SKILL_COLS, kept=SKILL_KEPT, new=SKILL_NEW, new_rows=NEW_SKILLS,
+                   values=OWN_SKILLS),
+    "missiles": Rule(key=("id", "*id"), cols=MISSILE_COLS, kept=MISSILE_KEPT, new=MISSILE_NEW, new_rows=NEW_MISSILES,
+                     values=OWN_MISSILES),
     "skilldesc": Rule(key=("skill", "skilldesc"), source="skills", cols=DESC_COLS, new=DESC_NEW,
-                      kept={"*": "in the skills rule"}, kept_rows=KEPT_DESC, new_rows={"*": ACT5}),
+                      kept={"*": "in the skills rule"}, kept_rows=KEPT_DESC, new_rows={"*": "of a skill 1.06b does not have"}),
 })

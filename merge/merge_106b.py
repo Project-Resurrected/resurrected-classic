@@ -55,6 +55,9 @@ def convert(rule: Rule, source, target):
                 raise KeyError(f"{target.name}: D2R has no Classic row for {cells[rule.key[0].lower()]!r}")
             continue
         target.update(row, expected(rule, cells, as_dict(target, row)))
+    classic = classic_rows(rule, target)
+    for key, cells in rule.values.items():
+        target.update(classic[key], cells)
     return target
 
 

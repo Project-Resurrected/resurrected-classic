@@ -25,7 +25,8 @@ class Rule:
     kept: dict[str, str] = field(default_factory=dict)
     new: dict[str, str] = field(default_factory=dict)
     kept_rows: dict[str, str] = field(default_factory=dict)  # 1.06b rows D2R has no row for (patterns)
-    new_rows: dict[str, str] = field(default_factory=dict)  # Classic rows 1.06b does not have (patterns)
+    new_rows: dict[str, str] = field(default_factory=dict)  # Classic rows 1.06b does not have (patterns, the first one counts)
+    values: dict[str, dict[str, str]] = field(default_factory=dict)  # new row -> the cells that carry a 1.06b value
     source: str = ""  # the 1.06b table, when it has another name than D2R's
 
 
@@ -56,6 +57,7 @@ LAUNCHERS = ("27", "35")  # 1.06b item types: bow, crossbow
 M3, M6 = "not ported yet: milestone 3", "not ported yet: milestone 6"
 CODING = "same meaning, written another way in D2R"
 ACT5 = "only used in Act 5"
+UNREACHED = "no 1.06b monster, skill or missile leads to it"  # checked: reach.py
 NOT_ITEMS = "1.06b reads this column in another table"
 
 # Cells a patches/ file changes on purpose: (table, first column, column).

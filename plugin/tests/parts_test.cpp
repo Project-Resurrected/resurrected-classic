@@ -128,11 +128,20 @@ auto Stamp() -> DWORD& {
 }
 
 auto MakeImage(const char* path) -> bool {
-    g_image = static_cast<uint8_t*>(VirtualAlloc(nullptr, ImageSize, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE));
+    // A real image holds absolute pointers, so it goes where the game's own header puts it.
+    void* const base = path != nullptr ? reinterpret_cast<void*>(0x140000000) : nullptr;
+    g_image = static_cast<uint8_t*>(VirtualAlloc(base, ImageSize, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE));
+    if (g_image == nullptr) {
+        std::printf("FAILED: no room for the image at %p\n", base);
+        return false;
+    }
     if (path != nullptr) {
         std::ifstream file(path, std::ios::binary);
         file.read(reinterpret_cast<char*>(g_image), ImageSize);
-        g_realImage = file.gcount() > 0 && Stamp() == build_guard::ExpectedImage;
+        g_realImage = build_guard::ImageStamp(reinterpret_cast<uintptr_t>(g_image)) == build_guard::ExpectedImage;
+        if (!g_realImage) {
+            std::printf("FAILED: %s is not the game image these parts are for\n", path);
+        }
         return g_realImage;
     }
     auto* dos = reinterpret_cast<IMAGE_DOS_HEADER*>(g_image);
@@ -155,7 +164,6 @@ auto MakeImage(const char* path) -> bool {
 
 int main(int argc, char** argv) {
     if (!MakeImage(argc > 1 ? argv[1] : nullptr)) {
-        std::printf("FAILED: %s is not the game image these parts are for\n", argv[1]);
         return 1;
     }
     D2RL::PluginApi api {};

@@ -21,6 +21,7 @@ void InstallAbsorbOrder(const D2RL::PluginContext* context, char* report, size_t
 void InstallConviction(const D2RL::PluginContext* context, char* report, size_t size) noexcept;  // conviction.cpp
 void InstallBlockLock(const D2RL::PluginContext* context, char* report, size_t size) noexcept;  // block_lock.cpp
 void InstallWhirlwind(const D2RL::PluginContext* context, char* report, size_t size) noexcept;  // whirlwind.cpp
+void InstallSequences(const D2RL::PluginContext* context, char* report, size_t size) noexcept;  // sequences.cpp
 
 #define CLASSIC_PLUGIN_FLAGS D2RL::PluginFlags::Shared | D2RL::PluginFlags::ModScopedOnly | D2RL::PluginFlags::NativeHooks
 namespace {
@@ -45,6 +46,7 @@ parts::Part g_parts[] = {
     {"conviction", true, InstallConviction},
     {"blocklock", true, InstallBlockLock},
     {"whirlwind", true, InstallWhirlwind},
+    {"sequences", true, InstallSequences},
 };
 }
 #include "entry.h"

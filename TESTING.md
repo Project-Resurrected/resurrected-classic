@@ -121,7 +121,7 @@ In game, not run yet. Use a Classic character in a locked slot:
 ## Combat hooks (#13)
 
 Not run in game yet. Run each row twice, the second time with the part's word in `classic-rules-off.txt`: the last column is
-what D2R does then. Unit tests: plugin/tests/combat_test.cpp.
+what D2R does then. Unit tests: plugin/tests/combat_test.cpp and sequences_test.cpp.
 
 | Part | Do | 1.06b | Part off |
 | --- | --- | --- | --- |
@@ -144,5 +144,12 @@ what D2R does then. Unit tests: plugin/tests/combat_test.cpp.
 | blocklock | Paladin with a shield among melee monsters, 100 blocked hits | No block animation, attacks are not cut short | The animation plays between attacks |
 | blocklock | Low level Paladin blocks strong arrows while attacking | The block animation cuts the attack short, also twice in a row | Only between attacks, at most every 16 frames |
 | whirlwind | Frames from attack to attack with a slow two-hander, a fast sword and two swords | 4 with each, one attack each time | By weapon speed, two attacks with two swords |
+| sequences | Amazon, Jab with a javelin and with a spear | Two hits, 6 and 7 frames apart; 12 and 14 frames in all | Three hits; 18 and 21 frames |
+| sequences | Amazon, Impale with a javelin and with a spear | Hit after 10 and 12 frames; 22 and 25 in all | After 13 and 15; 21 and 24 |
+| sequences | Barbarian, Double Swing with a different weapon in each hand, two monsters in reach | First the target with the right hand, 8 frames later the other one with the left; 17 frames | 5 frames apart; 17 frames |
+| sequences | Barbarian, Frenzy | Two hits, 8 frames apart; 17 frames in all | 5 frames apart; 17 frames |
+| sequences | Sorceress, Lightning and Chain Lightning (needs the skill rows of #8) | Bolt after 9 frames; 23 in all | After 7; 19 in all |
+| sequences | Barbarian, Leap Attack with a sword, a two-hander and a staff | One hit on landing, ready again as fast as with bare hands | Ready 3 to 6 frames later |
+| sequences | The skills above in both graphics modes | No jump in the animation; count the stabs HD draws for Jab | HD draws three stabs |
 | absorborder | Energy Shield, 75% fire resistance, one fire hit | Mana pays for a share of the resisted hit | About four times the mana |
-| (all) | Host and guest over TCP/IP, attack and cast with 100% speed on both | Both see the same animation speed | - |
+| (all) | Host and guest over TCP/IP, attack and cast with 100% speed on both; the guest uses Jab, Frenzy and Lightning | Both see the same animation speed and the hits on the same frame | - |

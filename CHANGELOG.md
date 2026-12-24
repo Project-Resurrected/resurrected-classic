@@ -17,3 +17,4 @@
 - Item bases, gems, potions, vendor stock, gamble odds and Horadric Cube recipes from 1.06b. Exceptional items need level 25.
 - 1.06b combat rules: full speed bonuses, attack rating, dual wield, block, crushing blow, open wounds, Cold Mastery,
   Conviction, Whirlwind's attack rate, the block animation, and Energy Shield and Bone Armor after resistances.
+- Jab strikes twice, and Jab, Impale, Double Swing, Frenzy, Lightning, Chain Lightning and Leap Attack keep 1.06b's frames.

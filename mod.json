@@ -4,7 +4,11 @@
   "title": "Resurrected Classic",
   "version": "0.1.0-dev",
   "extendedSaves": true,
-  "plugins": [],
-  "description": "Development scaffold for Resurrected Classic; gameplay remains stock D2R until rules are implemented."
+  "plugins": [
+    "plugin/build/Release/classic-rules.dll",
+    "plugin/build/Release/classic-maps.dll",
+    "plugin/build/Release/classic-ui.dll"
+  ],
+  "description": "Diablo II 1.06b gameplay in Diablo II: Resurrected. In development."
 }
 

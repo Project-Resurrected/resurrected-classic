@@ -3,4 +3,5 @@
 ## Unreleased
 
 - Initial development scaffold; no gameplay changes.
+- Baseline fixed: Diablo II 1.06b. Plugins renamed to classic-* and loaded from the mod's own folder.
 

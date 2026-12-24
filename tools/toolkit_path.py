@@ -28,7 +28,7 @@ PIN_FILE = "toolkit.version"
 _SHA = re.compile(r"[0-9a-fA-F]{7,40}")
 
 
-class ToolkitNotFound(Exception):
+class ToolkitNotFound(FileNotFoundError):
     pass
 
 
@@ -72,8 +72,8 @@ def _head(toolkit: Path) -> str | None:
     return out.lower() if r.returncode == 0 and out else None
 
 
-def check_pin(start: Path, toolkit: Path) -> str | None:
-    """Rule 4: a problem message, or None when the pin matches or there is no pin."""
+def read_pin(start: Path, toolkit: Path) -> tuple[Path, str] | None:
+    """Rule 4 lookup: (the nearest toolkit.version, its first non-comment line), or None when no pin applies."""
     start = Path(start).resolve()
     toolkit = Path(toolkit).resolve()
     if toolkit in (start, *start.parents):
@@ -92,7 +92,16 @@ def check_pin(start: Path, toolkit: Path) -> str | None:
         raw = b""
     # UTF-16 (PowerShell 5.1 `>`) by BOM, else UTF-8 with or without BOM; bad bytes never raise.
     text = raw.decode("utf-16" if raw[:2] in (b"\xff\xfe", b"\xfe\xff") else "utf-8-sig", errors="replace")
-    pin = next((s for s in (ln.strip() for ln in text.splitlines()) if s and not s.startswith("#")), "")
+    return f, next((s for s in (ln.strip() for ln in text.splitlines()) if s and not s.startswith("#")), "")
+
+
+def check_pin(start: Path, toolkit: Path) -> str | None:
+    """Rule 4: a problem message, or None when the pin matches or there is no pin."""
+    toolkit = Path(toolkit).resolve()
+    found = read_pin(start, toolkit)
+    if found is None:
+        return None
+    f, pin = found
     if not _SHA.fullmatch(pin):
         return f"{f}: the first non-comment line must be a commit SHA (7-40 hex characters)"
     head = _head(toolkit)
@@ -137,4 +146,3 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
-

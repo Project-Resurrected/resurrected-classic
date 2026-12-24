@@ -1,10 +1,8 @@
 # Deviations
 
-No source baseline is selected, so there is no valid parity comparison yet.
-The scaffold preserves stock D2R gameplay. Do not interpret this empty ledger as full classic parity.
+Player-visible differences from 1.06b that this mod keeps on purpose. Until the ruleset is ported (docs/roadmap.md), the mod
+still plays like D2R's Classic mode; what is not ported yet is not a deviation and is not listed here.
 
-| Feature | Status | Reason |
-| --- | --- | --- |
-| Classic gameplay import | Not implemented | Baseline and scope to be defined |
-| Engine rules and map/UI features | Not implemented | Core DLLs contain status scaffolding only |
-
+| Feature | 1.06b | Here | Reason |
+| --- | --- | --- | --- |
+| Horadric Cube | Accepts extra items and destroys them | Exact recipes only | Owner decision: it can eat a player's items |

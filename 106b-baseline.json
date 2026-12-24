@@ -1,0 +1,34 @@
+{
+  "note": "The 1.06b reference (GLOSSARY.md). Paths are relative to the local d2-patches folder. merge/ refuses any archive whose SHA-256 differs; the binaries are what the engine rules were read from. Changing this file is a re-baseline.",
+  "archives": {
+    "Classic/1.06b/Patch_D2.mpq": "6a690711e85107d79686c7dbfbd4ece809851e4968098ea177461e0391910386",
+    "LoD/1.09d/d2data.mpq": "5cbfb794a990709bcb11dec4e3ed6b7656c49ea28957c4753cb25263cdd8208a"
+  },
+  "binaries": {
+    "Classic/1.06b/Bnclient.dll": "8793c0b9722dc26686643119afa2c9f050d4c5a52690864fded27bd75c391f3b",
+    "Classic/1.06b/D2CMP.dll": "bb36095ddcdcb829bfcb09e23d554187995cff7055164eba125db1b85f1b7de6",
+    "Classic/1.06b/D2Client.dll": "ff471bb7ed6e7a2e95166c998e6693a2ab0066ab0a9e420314bf02c9f005389b",
+    "Classic/1.06b/D2Common.dll": "9fc59fb641248d4583233e32e5136e5f03c33a4a81960c89505555c2a485e398",
+    "Classic/1.06b/D2DDraw.dll": "467ec05bb4df16802a7b3a8b7cf86750eee6798d58eda4be299514e7692f952e",
+    "Classic/1.06b/D2Direct3D.dll": "3e573ba7c05b872dcf09fb732471373100e597d5f03f9648ebc791a0d5846ea9",
+    "Classic/1.06b/D2Game.dll": "e9092651a984f6d0e74aba8f3981371e66c7bb8be0788ba13a97b9c4f777887b",
+    "Classic/1.06b/D2Gdi.dll": "41bb7b2342f48c1977c07bb550eaad3b8b9ea0196cecbbf7da3dc52486c88851",
+    "Classic/1.06b/D2Glide.dll": "fb818b70349e4803ef57ba1db8dd128bc3084b5f8a81e2addcd09effd2c733c5",
+    "Classic/1.06b/D2Lang.dll": "dfb732569d58aea26f872113e4e6cef8757ef192c578e649aabb3db3c3da2a62",
+    "Classic/1.06b/D2Launch.dll": "140cca4d6d202c5c3f7b0a16613d3006b8946b50d926641a69e99e548ca054f5",
+    "Classic/1.06b/D2MCPClient.dll": "dd26ede072ce5d5e47fea24b5945ad27dc28df6612ba0aa970521575736d0902",
+    "Classic/1.06b/D2Multi.dll": "f8224bc8dbdffe62dc7532542e582759040326142fbb92624979f33760ae4c95",
+    "Classic/1.06b/D2Net.dll": "78db631a4402d8043033ec5b4a5cb1c856c93df5f0f9e5883bce0ac6207ca3e3",
+    "Classic/1.06b/D2VidTst.exe": "78d6a6b3a53e99672b36b2ab5ab5d88d012c0fa8d777951b3b166a61abef1df6",
+    "Classic/1.06b/D2Win.dll": "43d70fa87c2f7e32f474a5f1fd319c23cc924e2e5698ace299022fdaabe625b7",
+    "Classic/1.06b/D2gfx.dll": "cbbc22865b943e8f9e58d0ea7f859deb8726b6e311cde65915cbfb88d6dedeb0",
+    "Classic/1.06b/D2sound.dll": "4e209c1515d4e361d48fb2e49c8d5b958061b811317cc0fa45e52d1cbef53fc5",
+    "Classic/1.06b/Diablo II.exe": "02cb5b72f4f7e32b3450c26ca59005a4077ac633adb8898e382abb5a31aa71a2",
+    "Classic/1.06b/Fog.dll": "cc1ea2180e58b61fe98a5efbbdc9b257ae20b48d38a9623ab572f7f162d0457a",
+    "Classic/1.06b/Game.exe": "cf5647d244f2655ca09778704a0068bd965872adcd504dc43d519550f6ed5c8c",
+    "Classic/1.06b/SmackW32.dll": "5786b7b72667b9ea1cc4bf7762a9e313c2ad1474392907a0f3b52e4e888029bf",
+    "Classic/1.06b/Storm.dll": "db832a0b328b134e65bceb1b519bbf66e3979a9d8baa61e9756a80522ec58f45",
+    "Classic/1.06b/binkw32.dll": "3cd2c70b7245d5d358a5d7d36c8ec68195818a3197cf02d72debeb6f7cd4f273",
+    "Classic/1.06b/ijl11.dll": "5a0b1c4e5d91fd67a1ad23e5ce869899b79a7282cb6e5533dc5c074eb59306ec"
+  }
+}

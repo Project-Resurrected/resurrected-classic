@@ -204,4 +204,3 @@ if(_d2r_err STREQUAL "")
   set(_d2r_err "d2rAI-toolkit not found")
 endif()
 find_package_handle_standard_args(D2rToolkit REQUIRED_VARS D2R_TOOLKIT_DIR FAIL_MESSAGE "${_d2r_err}")
-

@@ -146,11 +146,13 @@ SKILL["177"] = {"Param4": "22"}  # 10 in 1.06b (0x6fd3f770); both games add 2 a 
 SKILL["194"] = {"ELen": "150"}  # Diablo's cold: 1.06b's Param2
 # D2R's leaps read their arc from these cells; 1.06b's distances for them are the same or in code
 SKILL["132"], SKILL["143"] = {"Param5": "8", "calc1": area("ln34")}, {"Param1": "", "Param2": "", "Param5": "12", "Param6": ""}
+SKILL["143"] |= blank("srvmissilea", "cltmissilea")  # 0x6fd3b2e0 hits the target only; D2R's ring of missiles is the splash
+SKILL["150"]["calc2"] = "ln12+1"  # 0x6fcd0a30 measures to the monster's edge (D2Common 0x6fdd9540), D2R 0x45f920 to its centre
 
 FORMULAS = ["calc1", "calc2", "calc3", "calc4", "calc5", "auralencalc", "aurarangecalc", "petmax", "tohitcalc",
             *(f"aurastatcalc{i}" for i in range(1, 7)), *(f"passivecalc{i}" for i in range(1, 7)),
             *(f"sumsk{i}calc" for i in range(1, 5))]
-WIRING = ["TargetableOnly", "seqtrans", "alwayshit", "auratargetstate", "passiveitype", "srvmissilea", "Param7", "Param8",
+WIRING = ["TargetableOnly", "seqtrans", "alwayshit", "auratargetstate", "passiveitype", "srvmissilea", "cltmissilea", "Param7", "Param8",
           *(f"aurastat{i}" for i in range(1, 7)), *(f"passivestat{i}" for i in range(1, 7)), *(f"sumskill{i}" for i in range(1, 5))]
 
 
@@ -298,6 +300,15 @@ DESC: dict[str, dict[str, str]] = {
     "147": {"desccalca2": "15*(par4-par3)/100+par3", "desccalcb2": "dm34", "dsc2calca2": "ln12", "descline3": "", "dsc2line3": ""},
     "149": {"desccalca2": "dm34", "desccalca3": "dm34", "desccalca4": "dm34"}, "150": {"descline1": "", "dsc2line3": ""},
 }
+
+
+# A cry is a ring of missiles in both games. It covers Vel/16 subtiles a frame and Accel/4096 less every fifth frame
+# (D2Common 0x6fdc99e0, D2R 0x3822d6), and strikes a monster one subtile further. Howl's ring stops after 16 frames.
+for _id, _cells in {
+        "130": {"desccalca3": "min(6+lvl,8)*2"}, "138": {"desccalca3": "26*2"}, "146": {"desccalca4": "7*2"},
+        "149": {"desccalca5": "26*2"}, "154": {"desccalca4": "10*2"}, "155": {"desccalca4": "26*2"},
+        "143": {"descline4": "", "str long": "skillsd143"}, "150": {"desccalca2": "(ln12+1)*2"}}.items():
+    DESC[_id] = DESC.get(_id, {}) | _cells
 
 
 def desc_line(line: str):

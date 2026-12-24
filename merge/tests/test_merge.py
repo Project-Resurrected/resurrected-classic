@@ -101,6 +101,19 @@ class MergeTests(unittest.TestCase):
                          ["(ln12*26+7)/15*2", "3", "ln34"])
         self.assertEqual(skills.DESC_COLS["desccalca1"](inferno, d2r), "ln12*2")
 
+    def test_cry_panels_match_their_rings(self):
+        def reach(vel, accel, frames):
+            speed, travelled = vel * 256, 0
+            for frame in range(1, frames + 1):
+                speed = max(0, speed + accel) if frame % 5 == 0 else speed
+                travelled += speed / 4096
+            return travelled + 1  # a monster's edge
+
+        howl = [int(eval(skills.DESC["130"]["desccalca3"].replace("lvl", str(level)))) / 2 for level in (1, 2, 20)]
+        for shown, ring in ((howl[0], (12, -1000, 12)), (howl[1], (12, -1000, 14)), (howl[2], (12, -1000, 50)),
+                            (26, (30, -500, 15)), (7, (12, -1000, 12)), (10, (12, -600, 16))):
+            self.assertLess(abs(shown - reach(*ring)), 1, ring)
+
     def test_level_growth_in_both_games(self):
         self.assertEqual(skill_damage.bracketed(5, [1, 10, 100, 1000, 10000], 23, skill_damage.BRACKETS), 5 + 7 + 80 + 600 + 1000)
         old = {"id": "7", "hitshift": "8", "mindam": "1", "maxdam": "2", "levdam": "3", "emin": "4", "emax": "5", "elev": "6",

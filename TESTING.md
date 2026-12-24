@@ -60,12 +60,16 @@ panels print the smaller table radius; ours print what the skill reaches, so a l
 | Thunder Storm, Chain Lightning, Lightning Strike, Lightning Fury | Find targets up to 26, 14, 17 and 26 subtiles away |
 | Corpse Explosion, level 1 and 20 | 7 and 23 subtiles, panel 4.6 and 15.6 yards |
 | Amplify Damage, level 1; Iron Maiden | 5 and 12 subtiles, panel 3.3 and 8 yards |
-| Might and the other party auras, level 1 and 20 | 19 and 85 subtiles, panel 12.6 and 56.6 yards |
-| Holy Fire, Holy Freeze and Holy Shock, level 1 | 10 subtiles, panel 6.6 yards |
+| Might and the other party auras, level 1 and 20 | Panel 12.6 and 56.6 yards. Level 1: on at 18 subtiles, off at 21. Level 20: on at 40 subtiles; both games search only the caster's room and its neighbours, so the last part of the 85 may be out of reach |
+| Holy Fire and Holy Freeze, level 1; Holy Shock and Sanctuary, level 1 | 10 subtiles, panel 6.6 yards; 9 subtiles, panel 6 yards |
 | Fist of the Heavens | Holy bolts seek undead up to 35 subtiles from the target |
 | Leap, level 1 | Knocks back to 7 subtiles from the landing |
+| Leap Attack into a group | Only the target takes damage and is knocked back; no ring runs out from the landing. The panel has no radius line and says "leaps and attacks target enemy" |
+| Howl, level 1 and 20 | Reaches about 7 and 8 subtiles, panel 4.6 and 5.3 yards |
+| Battle Cry, War Cry; Shout, Battle Orders and Battle Command | About 7, 10 and 26 subtiles, panel 4.6, 6.6 and 17.3 yards. The reach is as before, only the panel changed |
+| Grim Ward, level 1 | Monsters closer than 4 subtiles flee, panel 2.6 yards |
 | Oil, Explosive and Fulminating Potion | 3, 5 and 10 subtiles |
-| A Fire Golem dies | 100 damage to monsters up to 10 subtiles away; the first skill port left it without a blast |
+| A Fire Golem dies | 100 physical and 100 fire damage, so 200 without resistances, to monsters up to 10 subtiles away; the first skill port left it without a blast |
 | Vampire fireball beside the player or a pet | Only the one it strikes takes damage; Desert Mage fireballs reach 3 subtiles, vampire meteors 9 at level 1 |
 
 ## Skill tables (#8)

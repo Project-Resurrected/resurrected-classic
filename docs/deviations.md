@@ -53,6 +53,7 @@ The owner decided to keep these rules, although they surprise players of today's
 | Unique and set items | The price follows the rolls | The price at average rolls, 0.68 to 1.76 times 1.06b's. 171 of the 191 items are always within a tenth | D2R has one price for each of them |
 | Unidentified armour with bonus defence | The price counts the bonus: an unidentified Pelta Lunata sells for 199 | It counts the base defence only: about 21 | D2R reads the base defence |
 | Items with gems | Scepters and staves lose their threefold price. Wear does not lower the gems' share when you sell | They keep it. Wear lowers the whole price | It would need a much larger change |
+| Gold in the stash above the limit | Lost when you load the character | It stays, and you can take it out but not add to it | Never destroy a player's gold |
 
 ## Combat and skills
 
@@ -124,6 +125,7 @@ These parts are D2R's own. Nobody has checked how far they differ, so a differen
 | Row | 1.06b | D2R |
 | --- | --- | --- |
 | Enhanced damage, enhanced defence and chance of blocking | D2Client `0x6fb9f6b0`, table `0x6fc17578` | |
+| Gold in the stash above the limit | D2Game `0x6fcf8bbb` | |
 | Size of Tristram, width of the Kurast Causeway | levels.txt, Id 38 SizeY 46 and Id 82 SizeX 32 | SizeY 48 and SizeX 48 |
 | The same aura at a lower level | D2Game `0x6fd444b0` | `0x433d20` |
 | Unidentified armour, price | | `0x36f6a5` |

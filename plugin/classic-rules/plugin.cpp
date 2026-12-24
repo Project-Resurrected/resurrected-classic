@@ -14,6 +14,9 @@ void InstallLowLevelExp(const D2RL::PluginContext* context, char* report, size_t
 void InstallCorpseExp(const D2RL::PluginContext* context, char* report, size_t size) noexcept;  // corpse_exp.cpp
 void InstallMercLevel(const D2RL::PluginContext* context, char* report, size_t size) noexcept;  // merc_level.cpp
 void InstallSpeed(const D2RL::PluginContext* context, char* report, size_t size) noexcept;  // speed.cpp
+void InstallMoveSpeed(const D2RL::PluginContext* context, char* report, size_t size) noexcept;  // move_speed.cpp
+void InstallCharge(const D2RL::PluginContext* context, char* report, size_t size) noexcept;  // charge.cpp
+void InstallStashGold(const D2RL::PluginContext* context, char* report, size_t size) noexcept;  // stash_gold.cpp
 void InstallDualWield(const D2RL::PluginContext* context, char* report, size_t size) noexcept;  // dual_wield.cpp
 void InstallAttackRating(const D2RL::PluginContext* context, char* report, size_t size) noexcept;  // attack_rating.cpp
 void InstallBlock(const D2RL::PluginContext* context, char* report, size_t size) noexcept;  // block.cpp
@@ -62,6 +65,9 @@ parts::Part g_parts[] = {
     {"corpseexp", true, InstallCorpseExp},
     {"merclevel", true, InstallMercLevel},
     {"speed", true, InstallSpeed},
+    {"movespeed", true, InstallMoveSpeed},
+    {"charge", true, InstallCharge},
+    {"stashgold", true, InstallStashGold},
     {"dualwield", true, InstallDualWield},
     {"attackrating", true, InstallAttackRating},
     {"block", true, InstallBlock},

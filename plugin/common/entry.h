@@ -1,4 +1,5 @@
-// Shared scaffold lifecycle, compiled separately into each DLL. No hooks or game mutations.
+// Plugin lifecycle, compiled separately into each DLL. plugin.cpp defines CLASSIC_PLUGIN_FLAGS and g_parts first.
+// "<plugin>-off.txt" beside the plugin's config leaves parts out by their word.
 #pragma once
 #include <D2RLPlugin/api.h>
 #include "build_guard.h"
@@ -7,7 +8,6 @@
 #include "log.h"
 #include "off_switch.h"
 #include "parts.h"
-#include <cstdio>
 #include <cstring>
 #include <iterator>
 
@@ -20,13 +20,9 @@ constexpr D2RL::PluginInfo Info {
     .name = CLASSIC_PLUGIN_NAME,
     .version = CLASSIC_PLUGIN_VERSION,
     .author = "Resurrected Classic",
-    .description = "Resurrected Classic scaffold; no gameplay changes installed.",
+    .description = "Diablo II 1.06b rules for Resurrected Classic.",
     .flags = CLASSIC_PLUGIN_FLAGS,
 };
-void InstallScaffold(const D2RL::PluginContext*, char* out, size_t size) noexcept {
-    std::snprintf(out, size, "scaffold only: no gameplay changes");
-}
-parts::Part g_parts[] = {{"scaffold", false, InstallScaffold}};
 auto Status(D2R::Game::Client*, const D2RL::ConsoleCommandContext* command, void*) noexcept
     -> D2RL::ConsoleCommandResult {
     if (command == nullptr || command->plugin == nullptr || g_context == nullptr) {
@@ -52,7 +48,7 @@ D2RL_PLUGIN_EXPORT auto D2RLoaderLoadPlugin(const D2RL::PluginContext* context) 
         build_guard::ImageStamp(static_cast<uintptr_t>(context->exeBase)), D2RL::GetBuildVersion(context));
     plog::Info("%s loaded (mod %s, %s)", CLASSIC_PLUGIN_VERSION, context->activeMod, image);
     parts::InstallAll(g_parts, std::size(g_parts), context, CLASSIC_PLUGIN_NAME, imageOk);
-    if (!context->RegisterConsoleCommand(CLASSIC_PLUGIN_NAME, Status, "Resurrected Classic scaffold status.")) {
+    if (!context->RegisterConsoleCommand(CLASSIC_PLUGIN_NAME, Status, "Resurrected Classic: the state of this plugin's parts.")) {
         crash_guard::Remove();
         g_context = nullptr;
         return false;

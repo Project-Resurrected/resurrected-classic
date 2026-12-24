@@ -1,4 +1,6 @@
 """The converter and its gate on small made-up tables: no game data and no reference files needed."""
+import json
+import re
 import sys
 import tempfile
 import unittest
@@ -9,7 +11,7 @@ import merge_106b
 import reference
 import table_gate
 from reference import Table
-from rules import Rule, one_hand, two_hand
+from rules import Rule, levelreq, one_hand, stock, two_hand
 
 RULE = Rule(key=("code", "code"), cols={"dam": "dam"}, kept={"co*": "price"}, new={"new": "D2R"})
 
@@ -73,6 +75,28 @@ class MergeTests(unittest.TestCase):
         self.assertEqual(pair(src | {"type": "28"}, {}), "8")
         self.assertEqual(pair(src | {"type": "27"}, {}), "2")  # a bow shoots with the one-hand pair
         self.assertEqual(pair(src | {"type": "28", "2handed": "0"}, {}), "")
+
+    def test_only_an_exceptional_base_needs_a_level(self):
+        base = {"ubercode": "0", "unique": "0", "type": "28"}
+        self.assertEqual(levelreq(base, {}), "25")
+        for other in ({"ubercode": "9ha"}, {"unique": "1"}, {"type": "38"}):  # normal, unique, throwing potion
+            self.assertEqual(levelreq(base | other, {}), "")
+
+    def test_vendor_stock(self):
+        cols = stock(HratliMagicLvl="given")
+        src = {"spawnable": "1", "hraltimax": "4", "charsimin": "2"}
+        self.assertEqual(cols["HratliMax"](src, {}), "4")  # 1.06b's spelling
+        self.assertEqual(cols["CharsiMin"](src, {}), "2")
+        self.assertEqual(cols["CharsiMin"](src | {"spawnable": "0"}, {}), "")
+        self.assertEqual(cols["HratliMagicLvl"], "given")
+
+    def test_cube_recipes_count_their_inputs(self):
+        """D2R never matches a recipe whose numinputs is not the sum of its inputs."""
+        ops = json.loads((reference.ROOT / "patches" / "020-cube.json").read_text("utf-8"))["ops"]
+        for cells in (op["set"] for op in ops if "numinputs" in op["set"]):
+            inputs = [value for column, value in cells.items() if column.startswith("input ") and value]
+            amounts = [int(m[1]) if (m := re.search(r"qty=(\d+)", value)) else 1 for value in inputs]
+            self.assertEqual(sum(amounts), int(cells["numinputs"]), cells["description"])
 
     def test_gate_names_columns_and_rows_only_one_side_has(self):
         built = merge_106b.convert(RULE, source(), d2r())

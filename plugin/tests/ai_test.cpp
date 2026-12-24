@@ -12,6 +12,7 @@
 #include "ai_panther_woman.cpp"
 #include "ai_pet.cpp"
 #include "ai_sand_raider.cpp"
+#include "ai_spider.cpp"
 #include "ai_thorn_hulk.cpp"
 #include "ai_vampire.cpp"
 
@@ -470,6 +471,28 @@ void MaggotYoung() {
     m.Run(MaggotYoungThink, {75}, "idle15", "or waits");
 }
 
+void Spider() {
+    Monster m(9, false);
+    m.Aips({45, 33, 15, 75, 25});
+    m.Skills({173}, 5);
+    m.Run(SpiderThink, {15, 19}, "wander6", "a spider creeps");
+    m.Run(SpiderThink, {15, 20}, "idle15", "or waits");
+    m.Run(SpiderThink, {14}, "run0", "until it hunts");
+    m.Run(SpiderThink, {}, "run0", "and keeps on");
+    m.c.contact = 1;
+    m.Run(SpiderThink, {45, 14}, "circle4", "it circles on aip3");
+    g_life = 24;
+    m.Run(SpiderThink, {45}, "cast173/5", "hurt it spins a web");
+    m.Run(SpiderThink, {20}, "flee4", "and runs");
+    m.c.contact = 0;
+    m.c.dist = 8;
+    m.Run(SpiderThink, {}, "circle12", "to 8 away");
+    m.c.Memory(0) = SpiderHurt;
+    g_life = 76;
+    m.Run(SpiderThink, {14}, "run0", "it comes back above 75%");
+    g_life = 100;
+}
+
 }  // namespace
 
 int main() {
@@ -489,5 +512,6 @@ int main() {
     ThornHulk();
     Blunderbore();
     MaggotYoung();
+    Spider();
     return g_failed;
 }

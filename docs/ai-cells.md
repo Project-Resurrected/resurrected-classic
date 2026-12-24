@@ -13,7 +13,7 @@ Whole think replaced by a part (or already equal), so the cells are the paramete
 | SandRaider, PantherWoman, ClawViper, Vampire, PinHead, Tentacle, TentacleHead, PantherJavelin, SandMaggot, SkeletonBow | aip1-5 = P1-5 |
 | Arach | aip1 P1, aip3-5 = P3-5 |
 | ThornHulk, MaggotLarva, FingerMage, HighPriest, SandLeaper, FlyingScimitar | aip1-4 = P1-4 |
-| Brute, FallenShaman, ZakarumPriest, WillOWisp, GargoyleTrap | aip1-3 = P1-3 |
+| Brute, FallenShaman, ZakarumPriest, WillOWisp | aip1-3 = P1-3 |
 | FetishShaman, FrogDemon, MaggotEgg | aip1-2 = P1-2; FrogDemon aip8 9 |
 | SandMaggotQueen | aip1 P1, aip2 P2 (44, 19, 250, 225, 200) |
 | SkeletonMage | aip1 P1 |
@@ -57,6 +57,8 @@ D2R's think with 1.06b's numbers:
 | Megademon | 0 | 100-P1 | 100 | 80 | 0 | 0 | | | 0x6fd2d440 |
 | EvilHole | 10 | 25 | | | | | | | 0x6fd331e0 |
 | InvisoSpawner | 4 | 5 | 0 | | | | | | 0x6fd35880 |
+| GargoyleTrap | P1 | P2 | P3 | P3 | | | | | 0x6fd30200; D2R waits aip4 where 1.06b waits P3 again |
+| FoulCrowNest | P1 | | P3 | | | | | | 0x6fd30a20 |
 | MosquitoNest | 16 | 25 | 199 | | | | | | 0x6fd31130 |
 | Sarcophagus | 125 | | 16 | | | | | | 0x6fd31050 |
 | Trap-RightArrow, Trap-LeftArrow | 6 | 14 | 30 | 200 | | | | | 0x6fd352e0, 0x6fd35420 |
@@ -69,6 +71,9 @@ Other cells:
 
 - `diablo`: Sk4mode S1; D2R has S3 (1.06b `0x6fd33e60` casts skill 197 in mode 8). Sk7mode stays S3.
 - `duriel`: Skill4 Holy Freeze, Sk4mode NU (1.06b gives him skill 114 at level 5; D2R takes the level from aip1).
+- `mephisto`: Skill4 stays MephistoMissile (334), D2R's number for 1.06b's 183; `ai-mephisto` casts it by that id.
+- `summoner`: Skill4 Fire Wall (51), Sk4lvl 3; D2R has VampireFirewall (170), a far weaker wall. `ai-summoner` casts what the row holds.
+- `fetishshaman1`-`5`: Skill1-3 stay FetishInferno, FetishAura and Resurrect2 (327), D2R's number for 1.06b's 181.
 - `izual`: aidel 16 in all three difficulties.
 - `blunderbore1`-`4`: Sk1mode seq_pinheadsmite, as D2R has it.
 - `SkNlvl` is 1.06b's `SkillNLvl` for every monster whose skills are the same.

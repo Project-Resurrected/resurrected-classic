@@ -27,20 +27,23 @@ A slot on another drive must be reached through a junction on the drive the conf
 
 Needs the cells of [docs/ai-cells.md](docs/ai-cells.md). Each part has its own word in the off list and logs `ai: <monster> (n so far)`
 the 1st, 100th and 10,000th time it thinks; the byte patches (`ai-greater-mummy`, `ai-zealot`, `ai-maggot-queen`,
-`ai-arrow-trap`, `ai-evil-hole`) only report `on` at start. Not run in a game yet.
+`ai-arrow-trap`, `ai-evil-hole`, `ai-corrupt-archer`, `ai-diablo`) only report `on` at start. Not run in a game yet.
 
 | Check | Expected |
 | --- | --- |
-| classic-rules log at start | 33 `ai-*` parts say `on`, none `failed` |
-| Diablo | Casts his fire wall (skill 197) in mode S1, not S3 |
+| classic-rules log at start | 35 `ai-*` parts say `on`, none `failed` |
+| Diablo | Casts his fire wall (skill 197) in mode S1, not S3; when he does nothing he waits 10 frames in every difficulty |
 | Mephisto, in reach and at 10 tiles | Strikes or casts the nova up close, one volley in nine thinks; volleys of three different missiles; beyond 20 he comes closer; at 20% life he runs |
 | Oblivion Knight | One curse in six is Iron Maiden |
-| Fetish Shaman | Raises his own dead fetishes within 100; puts Fetish Aura on a living one when you are nearer than 20 |
+| Fetish Shaman | Raises his own dead fetishes within 100 (skill 327, D2R's number); puts Fetish Aura on a living one when you are nearer than 20 |
 | Clay Golem | Follows, fights and returns by 1.06b's leash |
 | Bats | Swoop in, bite and flutter off; no straight chase |
 | Fallen | Run when one dies within 20 along the map's x axis (screen upper left to lower right) or 40 along y (upper right to lower left); their shaman raises only his own |
 | Gloam that appears beside you | Strikes at once, or shoots if you stepped back; never drifts off first |
 | Hurt baboon (below 33% life) | On half its thinks runs up to 15 tiles, for a few moves, then comes back |
+| Zealot in reach | After its first strike it strikes on part of its thinks and else waits or circles; a wait does not make the next strike certain |
+| Corrupt Archer beyond 20 tiles | Runs in 9 tiles at a time, in Normal too |
+| Crow nest (Stony Field, Black Marsh, Far Oasis), within 20 | One bird every 100 frames; dies after 6, 8 and 10 |
 | Mummy sarcophagus (Act II tombs), within 25 | One mummy every 125 frames in every difficulty; dies after 17 |
 | Corpulent beside a corpse | Eats it, spits once, then runs 16 |
 | Frog demon at 20 tiles | Stays up; it dives again only beyond 32 |

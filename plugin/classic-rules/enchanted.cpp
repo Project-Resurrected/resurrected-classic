@@ -101,7 +101,7 @@ void Run(void* game, d2r::Unit* monster) noexcept {
 
 void InstallEnchanted(const D2RL::PluginContext* context, char* report, size_t size) noexcept {
     using namespace enchanted;
-    // every byte first, so that a failure leaves the game as it was
+    // every byte first, so that unknown code changes nothing
     if (!context->CheckExpectedBytes(RunModifiers, Entry, sizeof(Entry))) {
         std::snprintf(report, size, "failed: 0x%llx is not the expected code", static_cast<unsigned long long>(RunModifiers));
         return;
@@ -110,7 +110,7 @@ void InstallEnchanted(const D2RL::PluginContext* context, char* report, size_t s
         return;
     }
     if (!context->InstallInlineHook(RunModifiers, Entry, sizeof(Entry), Run, &g_runModifiers)) {
-        std::snprintf(report, size, "failed: 0x%llx could not be hooked", static_cast<unsigned long long>(RunModifiers));
+        std::snprintf(report, size, "failed: 0x%llx could not be hooked; the two patches stay", static_cast<unsigned long long>(RunModifiers));
         return;
     }
     std::snprintf(report, size, "on: enchanted uniques add their own damage as the element");

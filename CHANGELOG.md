@@ -33,7 +33,7 @@
 - Unique and set items cost what 1.06b asks for them at average rolls. An item with gems costs twice its base price plus a
   tenth of each gem, a low-quality item a quarter.
 - Monster thinks read 1.06b's numbers, bosses cast at 1.06b's skill levels, and only monsters with a shield, Diablo and the first Doom Knight block.
-- Monster hits, champions, enchanted uniques, their explosions, hit recovery and usable corpses follow 1.06b.
+- Monster hits, champions, enchanted uniques, their explosions, hit recovery, usable corpses and the deaths around a slain act boss follow 1.06b.
 - The bolts of cantors, vampires, Mephisto and Doom Knights grow with the monster's level.
 - Freezing Arrow's blast carries the bow's damage, and Multiple Shots bosses fire 3 or 5 missiles, Lightning Enchanted bolts included. Fist of the Heavens can be cast without a target. Skeletal mages' missiles and the skeletons' speed follow 1.06b.
 - Blasts, curses, auras and chain skills reach as far as in 1.06b, about 1.7 times as far as before, and the skill panels show it. A dying Fire Golem explodes again.

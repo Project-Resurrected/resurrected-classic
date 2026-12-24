@@ -23,3 +23,27 @@ Use MODKIT_TESTING_CONFIG and MODKIT_RUN with toolkit testing/game_slots.py and 
 Run game_checks.py --path <absolute project>/tests/game --module classic_checks list first, then run a tag in a locked slot.
 A slot on another drive must be reached through a junction on the drive the config names, or the game exits at start-up.
 
+## Monster AI (#17)
+
+Needs the cells of [docs/ai-cells.md](docs/ai-cells.md). Each part has its own word in the off list and logs `ai: <monster> (n so far)`
+the 1st, 100th and 10,000th time it thinks; the byte patches (`ai-greater-mummy`, `ai-zealot`, `ai-maggot-queen`,
+`ai-arrow-trap`, `ai-evil-hole`, `ai-fallen`) only report `on` at start. Not run in a game yet.
+
+| Check | Expected |
+| --- | --- |
+| classic-rules log at start | 32 `ai-*` parts say `on`, none `failed` |
+| Diablo | Casts his fire wall (skill 197) in mode S1, not S3 |
+| Mephisto, in reach and at 10 tiles | Strikes or casts the nova up close, one volley in nine thinks; volleys of three different missiles; beyond 20 he comes closer; at 20% life he runs |
+| Oblivion Knight | One curse in six is Iron Maiden |
+| Fetish Shaman | Raises his own dead fetishes within 100; puts Fetish Aura on a living one when you are nearer than 20 |
+| Clay Golem | Follows, fights and returns by 1.06b's leash |
+| Bats | Swoop in, bite and flutter off; no straight chase |
+| Fallen | Run when one dies within 20 tiles; their shaman raises only his own |
+| Corpulent beside a corpse | Eats it, spits once, then runs 16 |
+| Frog demon at 20 tiles | Stays up; it dives again only beyond 32 |
+| Zakarum priest in reach | Never casts; below 33% life teleports past you |
+| High Council at full life | No Hydra; below 99% Hydra or a heal; below 20% runs, five times at most |
+| Summoner | Frost Nova nearer than 4; Glacial Spike, Fire Ball, Fire Wall and Weaken otherwise; favours the element you resist less |
+| Izual | Walks in on half his thinks, Frost Nova only within 10, about every other second |
+| Evil Hole | Opens at 10 tiles; ten monsters, one every 50 frames |
+| Arrow trap that shoots a special ball (Act II and later) | Eight seconds between shots; the plain one 30 frames |

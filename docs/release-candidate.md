@@ -24,7 +24,7 @@ The packing is the toolkit's `release/stage.py` and `release/package_release.py`
 The plugins are not built bit for bit the same twice, so two runs of one commit differ in the DLLs. The manifest's `released` date is
 the commit's, not the day of the build.
 
-In-game checks are not part of the command: see "Qualification" in [TESTING.md](../TESTING.md).
+In-game checks are not part of the command: see "In-game checks before a release candidate" in [TESTING.md](../TESTING.md).
 
 ## Blizzard's data in the archive
 
@@ -51,5 +51,5 @@ installed game supplies the files the mod does not replace. Between the two buil
 The archive's string files are made from 93847's. On 95032 that takes back one text of `skills.json` which 93847 only has in English:
 `StrSkillChainMaxCount` is blank in the other 12 languages. Only a Warlock skill uses it, so a Classic character never sees it.
 
-So both need a check, but not the same one: the full qualification on 95032, which players have now, and on 93847 a short one:
-start, create a character, play to the first quest, read a few tooltips, save and reload.
+So both need a check, but not the same one: lists A and B of TESTING.md for 95032, which players have now, and on 93847 only list C:
+start the game and load a character.

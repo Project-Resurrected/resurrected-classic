@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Initial development scaffold; no gameplay changes.
+- Development scaffold.
 - Baseline fixed: Diablo II 1.06b. Plugins renamed to classic-* and loaded from the mod's own folder.
 - Weapon damage and reach from 1.06b. Normal base items have no level requirement.
 - New characters are Classic characters of the five classes only, in both graphics modes, and cannot be converted to the expansion.
@@ -38,3 +38,6 @@
 - Freezing Arrow's blast carries the bow's damage, and Multiple Shots bosses fire 3 or 5 missiles, Lightning Enchanted bolts included. Fist of the Heavens can be cast without a target. Skeletal mages' missiles and the skeletons' speed follow 1.06b.
 - Blasts, curses, auras and chain skills reach as far as in 1.06b, about 1.7 times as far as before, and the skill panels show it. A dying Fire Golem explodes again.
 - Leap Attack hits only its target. The cries show the radius they really have.
+- Skill tooltips say what the skills do here: arrows and javelins that always hit, the real mana of Double Swing, Frenzy, Prayer and
+  Sanctuary, the damage taken under Decrepify and Berserk, and no promises the build does not keep, in every language.
+- Player notes, and one command that builds a release candidate archive.

@@ -424,3 +424,90 @@ panels print the smaller table radius; ours print what the skill reaches, so a l
 | Oil, Explosive and Fulminating Potion | 3, 5 and 10 subtiles |
 | A Fire Golem dies | 100 physical and 100 fire damage, so 200 without resistances, to monsters up to 10 subtiles away; the first skill port left it without a blast |
 | Vampire fireball beside the player or a pet | Only the one it strikes takes damage; Desert Mage fireballs reach 3 subtiles, vampire meteors 9 at level 1 |
+
+## Tooltips (#43)
+
+Every line of the 150 class skills was rendered from the built tables at levels 1, 2 and 20 and compared with what the build
+does; item stat lines, gem texts, shrines, the character screen, NPC and quest texts were read against the
+tables and parts. Corrected texts are D2R's own in every language, except the six in patches/080-texts.json, which have all 13.
+None of these has been looked at in the game yet.
+
+- Fire, Cold, Ice, Exploding, Immolation and Freezing Arrow, Poison and Plague Javelin: "Always Hits", no attack rating on the
+  character screen's skill box, and no miss in 50 shots at a monster far above your level. Impale does show one, and can miss.
+- Double Swing takes 2 mana and Frenzy 3 for the whole swing, as their tooltips say; Double Throw takes 1 for each weapon.
+- Prayer and Sanctuary: the mana globe falls by half their cost a second (level 1: 0.5), as the tooltip says.
+- Lightning Mastery shows "Mana Cost: -15%" at level 1; a Lightning skill's own mana line falls by as much.
+- Decrepify and Berserk show "Damage Taken: +50%". Blizzard shows both its cold damage and its plain damage.
+- Fire Golem: a damage line, and a Holy Fire line that stops growing at level 13 with the aura.
+- Blade Mastery names swords only, Skeleton Mastery no revived monsters, Holy Bolt undead only, Lower Resist no maximum
+  resistances. Holy Fire, Holy Freeze and Holy Shock promise nothing for your own attack, Fanaticism no damage.
+- `/help players` says the command has no effect. In another language than English these texts are translated too.
+
+Still not said: Revive's 7 life a level and Enchant's third for missiles (D2R never says it). Radii: see Area radii.
+
+## D2R's conveniences in a Classic game (#43)
+
+Read in the code of build 0x6ab3782c and the tables; the in-game column has not been run. No patch, part or layout of this mod
+touches any of them, and none of the code read asks for the expansion.
+
+| Convenience | Read | In game |
+| --- | --- | --- |
+| Automatic gold pickup | 0x193010: only the setting, being on foot and the gold limit of 10,000 a level count; it clicks the gold like a player | Turn it on, walk past gold; full gold stays on the ground |
+| Quick purchase | 0x53d850: items marked `multibuy` that the vendor sells without end; the same price for each, none while gambling | Shift + right click a scroll, a potion and keys (they stop at 6) |
+| Fill the belt | A client command that moves potions from the bag. Picked up rejuvenation potions go to the bag, as in 1.06b (`autobelt` 0) | Hold the button on a controller |
+| Shift-click transfer | Bag, 6x4 stash and cube only; a Classic game has no shared stash | Move an item each way |
+| Quick cast, controller | Settings; both send the same skill commands, so mana, range and hit rolls stay the server's | One skill of each class with a target, on both |
+| Item comparison | Shows the same stat lines as the item | Hold Shift over a weapon and over a mercenary's |
+
+## No respec (#43)
+
+D2R offers Akara's reset to a Classic character too. Part `respec` of classic-ui takes the entry out of every NPC's menu (see
+World rules). The other way in, the Token of Absolution, is an item and a recipe of version 100, which the checks below keep out.
+
+## No expansion access (#43)
+
+Game + 0x106 is 1 in a Classic game. What is open to it, read in build 0x6ab3782c and the built tables:
+
+| Way in | Closed by |
+| --- | --- |
+| Assassin, Druid, Warlock; an expansion character; converting one | Part `classicmode`: the create screen only holds "Classic", the convert dialogs do not open |
+| Runes, jewels, charms, essences, keys, class and elite items from drops | Items of version 100: their share leaves the odds (flag set at 0x3a7e0a, read at 0x4408bb) and a drop refuses them again (0x440edc) |
+| The same from vendors and gambling | 0x53cb7a and 0x541a1b refuse version 100 |
+| Expansion recipes in the cube, runeword and upgrade recipes, the token, the Uber portals | 0x529090 skips recipes of version 100. The 51 left are 1.06b's |
+| Affixes, uniques | Rows of version 100 are not rolled; the ported pool is 1.06b's |
+| Act V | No level of Acts I to IV leads there. The portal after Diablo only works outside Classic (0x5e57e0), and D2R has a waypoint panel without Act V for Classic |
+| Items on a mercenary | Both commands that open its equipment panel stop in a Classic game (0x11bf74, 0x1e71d0) |
+| Terror Zones, Heralds, Sunder charms | See World rules |
+
+Not closed: a save file of an expansion character that the player copies into the mod's save folder still shows on the character
+screen and plays as an expansion character. Whether it can join a Classic game over TCP/IP has not been read.
+
+By hand: kill Diablo in Normal, Nightmare and Hell. The end screen shows and the next difficulty opens; no portal leads to Act V.
+
+## Release candidate (#43)
+
+| Check | Expected | Status |
+| --- | --- | --- |
+| tools/release_candidate.py on a clean commit | An archive, manifest.json and SHA256SUMS in dist/<version>/, from a build whose gates and tests passed | Passed, 2026-12-24, Windows |
+| The same with an untracked file | Refused, nothing built | Passed, 2026-12-24 |
+| Unpack the archive into the mods folder of a test copy | The game starts, every part of the three plugins says "on", a new character can be made and saved | Not run |
+
+## Qualification (milestone 8)
+
+One full pass in the game before a release candidate is called good. Nothing here has been run on the merged build. Use the archive
+of the release candidate, not a developer install, and note its commit. A row passes when nothing in it contradicts 1.06b or
+docs/deviations.md, the game never crashes, and the loader log has no error of a classic-* plugin.
+
+| # | Check | How |
+| --- | --- | --- |
+| 1 | Acts I to IV, Normal | One character from the first step to Diablo, every quest, every waypoint, the cow level once |
+| 2 | Nightmare and Hell through Hell Diablo | The same character or a prepared one; each act boss, and each boss area once |
+| 3 | Each class | Amazon, Barbarian, Necromancer, Paladin, Sorceress: create, play Act I, use each skill of the three tabs once (prepared character), read its tooltip at level 1 and 20 |
+| 4 | Softcore and hardcore | Die in both: softcore loses experience and gold and gets its corpse back, hardcore cannot enter a game again |
+| 5 | Save and reload | After each act, with items in bag, belt, cube, stash and hands, a hired mercenary and a half-done quest; all is back, only the mercenary's gained levels are gone |
+| 6 | Host and guest | Two players over TCP/IP, both with this archive: the same party through one act and an act boss; portals, shared experience, drops, a trade, a duel; swap host and guest |
+| 7 | No expansion access | The by-hand steps of "No expansion access"; no rune, jewel, charm, elite item, respec or fifth act anywhere in rows 1 to 6 |
+| 8 | Comforts | The in-game column of "D2R's conveniences in a Classic game" |
+| 9 | Languages | Read the skill tab of one class in German, Russian, Japanese and both Chinese scripts, in both graphics modes: no missing text, no cut-off line |
+| 10 | Build 95032 | Rows 1 to 9 |
+| 11 | Build 93847 | Start, create a character, play to the first quest, read the tooltips of one class, save and reload. The engine is the same one, see docs/release-candidate.md |

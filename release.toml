@@ -1,0 +1,28 @@
+# For the toolkit's release helpers, which tools/release_candidate.py runs. Nothing here uploads: there is no download
+# site, no catalog and no release page until the owner decides on publication.
+
+[mod]
+name = "Resurrected Classic"
+folder = "ResurrectedClassic"
+save_folder = "ResurrectedClassic/"
+website = "https://github.com/Project-Resurrected/resurrected-classic"
+
+[game]
+version = "3.4.0"
+build = "95032"
+image_timestamp = "0x6ab3782c"  # D2RLoader's own engine image (build 93847), the one the plugins check
+
+[d2rloader]
+version = "1.3.1-beta"
+url = "https://d2rloader.net/"
+size = 23331160
+sha256 = "93021dad48533bcfca8a95c69a0cc00cdb9008a3ce6ceba1d04c7aca71985a10"  # the official D2RLoader.exe, as PD2R's releases pin it
+
+[launch]
+default_mod = "ResurrectedClassic"
+
+[stage]
+plugins = ["classic-rules", "classic-maps", "classic-ui", "loot-filter"]
+
+[package]
+preserve = ["d2rloader/config/d2rloader.toml"]

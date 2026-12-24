@@ -7,8 +7,8 @@ import lod_checks
 from game_checks import check
 
 MOD = "ResurrectedClassic"
-RULES = ("drcap", "monresist", "monelem", "monplayers", "noplayers", "partyexp", "lowexp", "corpseexp", "merclevel",
-         "speed", "dualwield", "attackrating", "block", "crushblow", "openwounds", "coldmastery", "absorborder",
+RULES = ("drcap", "monresist", "monelem", "monplayers", "minions", "noplayers", "partyexp", "lowexp", "corpseexp",
+         "merclevel", "speed", "dualwield", "attackrating", "block", "crushblow", "openwounds", "coldmastery", "absorborder",
          "conviction", "blocklock", "whirlwind", "sequences", "basedamage")
 PLUGINS = {
     "classic-rules": tuple(f"{part} on" for part in RULES),

@@ -44,8 +44,8 @@ A slot on another drive must be reached through a junction on the drive the conf
 
 ## Monster and party rules (#12)
 
-classic-rules parts `monresist`, `monelem`, `monplayers`, `noplayers`, `partyexp`, `lowexp`, `corpseexp`. Not run in game yet. Each
-one is off when its word is in classic-rules-off.txt. A tester alone leaves `noplayers` out and types `/players 8`; that
+classic-rules parts `monresist`, `monelem`, `monplayers`, `minions`, `noplayers`, `partyexp`, `lowexp`, `corpseexp`. Not run in
+game yet. Each one is off when its word is in classic-rules-off.txt. A tester alone leaves `noplayers` out and types `/players 8`; that
 raises the count, not the party.
 
 | Check | Expected | With the part off |
@@ -57,6 +57,9 @@ raises the count, not the party.
 | Lower Resist on it | The full reduction counts from 100 | A fifth counts |
 | Skeleton level in Normal, Nightmare, Hell | 2, 27, 52 (table port, no hook) | - |
 | Hit by a monster with an elemental attack | Elemental damage taken | None |
+| Radament's poison in Normal, once the table holds 232 (1000 cut to a byte) as its length | 90 to 135 life over 46 seconds, before resistance | None; with D2R's own factors four times that in 19 seconds |
+| Kill one of Rakanishu's Carvers | The experience of a plain Carver | Five times as much, 3 levels higher |
+| Kill Rakanishu; a champion | 5 times the experience of the plain monster; 3 times | The same |
 | Hell Skeleton life at 1, 2, 8 players | 321-445, 642-890, 2568-3560 | 50% more for each player |
 | Hell Skeleton experience stat at 1, 2, 8 players | 2442, about 4078, about 13846 | 50% more for each player |
 | Valkyrie or golem, summoned at 8 players | Eight times its life at 1 player; a mercenary's life does not change | No change |

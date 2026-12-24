@@ -10,7 +10,7 @@ from __future__ import annotations
 import shutil
 
 from reference import BANKS, ROOT, Reference, d2r_table
-from rules import RULES, Row, Rule
+from rules import RULES, Row, Rule, load
 
 OUT = ROOT / "generated"
 
@@ -56,6 +56,7 @@ def convert(rule: Rule, source, target):
 
 
 def main() -> None:
+    load()
     reference = Reference()
     if OUT.exists():
         shutil.rmtree(OUT)

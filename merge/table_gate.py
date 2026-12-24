@@ -18,7 +18,7 @@ from pathlib import Path
 
 from merge_106b import as_dict, classic_rows, expected, pairs
 from reference import BANKS, ROOT, Reference, d2r_table
-from rules import PATCHED, RULES
+from rules import PATCHED, RULES, load
 
 from modkit.tsv import Table
 
@@ -82,6 +82,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--built", type=Path, default=ROOT / "out")
     built = parser.parse_args(argv).built
+    load()
     reference = Reference()
     problems, count = [], 0
     for bank, folder in BANKS.items():

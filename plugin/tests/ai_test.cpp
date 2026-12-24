@@ -21,6 +21,7 @@
 #include "ai_sand_raider.cpp"
 #include "ai_skeleton_mage.cpp"
 #include "ai_spider.cpp"
+#include "ai_summoner.cpp"
 #include "ai_thorn_hulk.cpp"
 #include "ai_vampire.cpp"
 #include "ai_vulture.cpp"
@@ -765,6 +766,25 @@ void HighCouncil() {
     g_life = 100;
 }
 
+void Summoner() {
+    Monster m(3, false);
+    m.Aips({40, 50, 20, 0, 60});
+    m.Skills({55, 44, 47, 51, 72}, SC);
+    g_fire = 10;
+    m.Run(SummonerThink, {59, 40, 32}, "met0 flee6 cast44/7", "the Summoner steps away; cold is the better element: Frost Nova");
+    m.Run(SummonerThink, {60, 39}, "cast55/7", "Glacial Spike the next time");
+    m.Run(SummonerThink, {60, 40, 33, 49}, "cast47/7", "Fire Ball");
+    m.Run(SummonerThink, {60, 40, 33, 49}, "cast51/7", "Fire Wall");
+    m.Run(SummonerThink, {60, 40, 33, 50, 19}, "cast72/7", "Weaken");
+    g_fire = 0;
+    g_cold = 10;
+    m.c.dist = 5;
+    m.Run(SummonerThink, {40, 50, 32}, "cast47/7", "fire is the better element");
+    m.Run(SummonerThink, {40, 50, 33, 20}, "wander4", "or he walks");
+    m.Run(SummonerThink, {39}, "cast55/7", "Frost Nova needs a target nearer than 4");
+    m.Run(SummonerThink, {39}, "cast55/7", "whatever the turn");
+}
+
 }  // namespace
 
 int main() {
@@ -797,5 +817,6 @@ int main() {
     Regurgitator();
     ZakarumPriest();
     HighCouncil();
+    Summoner();
     return g_failed;
 }

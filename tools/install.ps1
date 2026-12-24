@@ -10,6 +10,9 @@ if (-not (Test-Path (Join-Path $Game 'D2R.exe'))) { throw 'Not a D2R game folder
 if (Get-Process D2R, D2RLoader -ErrorAction SilentlyContinue | Where-Object { $_.Path -and $_.Path.StartsWith($Game, 'OrdinalIgnoreCase') }) {
     throw 'Close the game before installing'
 }
+foreach ($dll in (Get-Content (Join-Path $root 'mod.json') -Raw | ConvertFrom-Json).plugins) {
+    if (-not (Test-Path (Join-Path $root $dll))) { throw "Missing ${dll}: run plugin/build.ps1 first" }
+}
 Push-Location $tk
 try {
     python -m modkit build $root

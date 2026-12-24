@@ -1,8 +1,12 @@
-// classicmode: every new character is a Classic one (save version 1), so only the five original classes can be made.
+// classicmode: every new character is a Classic one (save version 1), so only the five original classes can be made, and
+// none can be converted to the expansion.
 //
 // The create screen numbers the game versions 1 Classic, 2 Lord of Destruction, 3 Reign of the Warlock and starts on the
 // newest one the account owns. Create (0x154d5f0) takes the version from the panel (+0x19c) and refuses a class that
 // version does not have (0x154f780), so a panel that only ever holds 1 also refuses the Assassin, Druid and Warlock.
+//
+// Character select (0x621040) converts on the message ConvertCharacter, which only its two dialogs send. Both open on
+// ShowConvertCharacterModal, sent by the layout's button and by controller action 2.
 #include "byte_patch.h"
 
 namespace {
@@ -25,12 +29,17 @@ constexpr byte_patch::Patch Patches[] = {
     // the legacy screen's Expansion check box, read twice: setne al / inc al becomes mov al,1 / nop x3
     {0x154ec83, "legacy create", 5, {0x0f, 0x95, 0xc0, 0xfe, 0xc0}, {0xb0, 0x01, 0x90, 0x90, 0x90}},
     {0x1555f35, "legacy check box", 5, {0x0f, 0x95, 0xc0, 0xfe, 0xc0}, {0xb0, 0x01, 0x90, 0x90, 0x90}},
+    // the console screen's version: mov byte [rcx+0x19c],r9b -> 1
+    {0x1555990, "console version", 7, {0x44, 0x88, 0x89, 0x9c, 0x01, 0x00, 0x00}, {0xc6, 0x81, 0x9c, 0x01, 0x00, 0x00, 0x01}},
+    // ShowConvertCharacterModal is ignored: cmp rax,rcx / je to the dialogs -> nop
+    {0x621116, "convert dialog", 9, {0x48, 0x3b, 0xc1, 0x0f, 0x84, 0xd4, 0x08, 0x00, 0x00},
+     {0x48, 0x3b, 0xc1, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90}},
 };
 
 }  // namespace
 
 void InstallClassicMode(const D2RL::PluginContext* context, char* report, size_t size) noexcept {
     if (byte_patch::Apply(*context, Patches, report, size)) {
-        std::snprintf(report, size, "on: new characters are Classic only");
+        std::snprintf(report, size, "on: new characters are Classic only, no conversion");
     }
 }

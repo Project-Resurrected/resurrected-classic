@@ -17,6 +17,6 @@ slot_name = "{folder}-s{slot}"
 [runs]
 dir = "~/resurrected-classic-runs"
 [checks]
-modules = ["stock_checks", "scaffold_checks"]
+modules = ["stock_checks", "classic_checks"]
 paths = ["tests/game"]
 

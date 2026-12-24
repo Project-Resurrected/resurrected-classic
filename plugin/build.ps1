@@ -12,4 +12,5 @@ cmake -S $PSScriptRoot -B (Join-Path $PSScriptRoot 'build') -A x64 "-DD2R_TOOLKI
 if ($LASTEXITCODE -ne 0) { throw "CMake configure failed ($LASTEXITCODE)" }
 cmake --build (Join-Path $PSScriptRoot 'build') --config Release --parallel
 if ($LASTEXITCODE -ne 0) { throw "CMake build failed ($LASTEXITCODE)" }
-
+ctest --test-dir (Join-Path $PSScriptRoot 'build') -C Release --output-on-failure --no-tests=error --parallel 8
+if ($LASTEXITCODE -ne 0) { throw "Plugin tests failed ($LASTEXITCODE)" }

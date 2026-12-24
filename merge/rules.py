@@ -1,4 +1,4 @@
-"""What the port takes from each 1.06b table, one Rule per D2R table.
+"""How a port says what it takes from a 1.06b table: one Rule per D2R table, in merge/ports/<area>.py.
 
 Start here when porting a table: run the gate, then place every column it names.
 
@@ -10,6 +10,8 @@ none of them. Rows are dicts with lower-case column names.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from importlib import import_module
+from pathlib import Path
 from typing import Callable, Union
 
 Row = dict[str, str]
@@ -50,35 +52,19 @@ CODING = "same meaning, written another way in D2R"
 ACT5 = "only used in Act 5"
 NOT_ITEMS = "1.06b reads this column in another table"
 
-RULES: dict[str, Rule] = {
-    "weapons": Rule(
-        key=("code", "code"),
-        cols={
-            "mindam": one_hand("mindam"), "maxdam": one_hand("maxdam"),
-            "2handmindam": two_hand("2handmindam", "mindam"), "2handmaxdam": two_hand("2handmaxdam", "maxdam"),
-            "minmisdam": thrown("minmisdam"), "maxmisdam": thrown("maxmisdam"),
-            "rangeadder": "rangeadder",
-            "levelreq": absent,  # 1.06b's item loader (D2Common 0x6fd8a520) has no level requirement on base items
-        },
-        kept={
-            "type": CODING, "hit class": CODING, "ubercode": CODING, "name": CODING,
-            "uniqueinvfile": "picture", "missiletype": CODING,
-            "unique": M6, "rarity": M6, "level": M6, "spawnable": M6, "cost": M6, "nightmareupgrade": M6, "hellupgrade": M6,
-            "*min": M6, "*max": M6, "*magiclvl": M6,  # vendor stock
-            "strbonus": M3, "dexbonus": M3, "reqstr": M3, "reqdex": M3, "1or2handed": M3, "gemsockets": M3, "hasinv": M3,
-            "durability": M3, "nodurability": M3, "minstack": M3, "maxstack": M3,
-            "throwable": CODING, "bodyloc?": CODING, "sound": CODING,
-            "completed": "development flag; unfinished rows still drop",
-            "group": NOT_ITEMS, "class": NOT_ITEMS, "range": NOT_ITEMS,
-        },
-        new={
-            "namestr": CODING, "normcode": CODING, "ultracode": CODING, "usesound": CODING, "dropsound": CODING,
-            "dropsfxframe": CODING, "setinvfile": "picture", "questdiffcheck": CODING,
-            "gamble cost": M6, "spawnstack": M6, "permstoreitem": M6, "hratli*": M6, "magic lvl": M3,
-            "larzuk*": ACT5, "anya*": ACT5, "malah*": ACT5, "nameable": ACT5,
-        },
-    ),
-}
-
 # Cells a patches/ file changes on purpose: (table, first column, column).
 PATCHED: set[tuple[str, str, str]] = set()
+RULES: dict[str, Rule] = {}
+
+
+def port(rules: dict[str, Rule], patched: set[tuple[str, str, str]] = frozenset()) -> None:
+    """Called by each merge/ports/ file. Two files may not port the same table."""
+    if twice := RULES.keys() & rules.keys():
+        raise ValueError(f"ported twice: {sorted(twice)}")
+    RULES.update(rules)
+    PATCHED.update(patched)
+
+
+def load() -> None:
+    for path in sorted((Path(__file__).parent / "ports").glob("*.py")):
+        import_module(f"ports.{path.stem}")

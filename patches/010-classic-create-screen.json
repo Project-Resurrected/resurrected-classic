@@ -1,0 +1,24 @@
+{
+ "about": "Character create and select screens for Classic only. The Assassin, Druid and Warlock models and hit boxes move out of view (the class list itself is built into the game; plugin classic-ui refuses those classes), the five original classes close the gaps, and controller focus skips the three. The legacy screen loses the same three classes and its Expansion check box. The button that converts a character to the expansion is moved out of view and its tutorial tip is commented out (plugin classic-ui refuses the conversion itself). The controller ops run from the last widget to the first: occurrence counts the navigation references before a widget.",
+ "ops": [
+  {"op": "layout", "file": "charactercreatepanelhd.json", "widget": "Assassin", "set": {"rect": {"x": -5000, "y": -5000, "width": 0, "height": 0}, "player/position": [900.0, 0.1, 121.9]}},
+  {"op": "layout", "file": "charactercreatepanelhd.json", "widget": "Druid", "set": {"rect": {"x": -5000, "y": -5000, "width": 0, "height": 0}, "player/position": [900.0, 0.1, 108.69]}},
+  {"op": "layout", "file": "charactercreatepanelhd.json", "widget": "Warlock", "set": {"rect": {"x": -5000, "y": -5000, "width": 0, "height": 0}, "player/position": [900.0, 0.1, 110.25]}},
+  {"op": "layout", "file": "charactercreatepanelhd.json", "widget": "Amazon", "set": {"rect": {"x": -905, "y": 400, "width": 330, "height": 1300}, "player/position": [1046.37, 0.1, 120.48]}},
+  {"op": "layout", "file": "charactercreatepanelhd.json", "widget": "Necromancer", "set": {"rect": {"x": -570, "y": 400, "width": 360, "height": 1300}, "player/position": [1046.52, 0.1, 116.43]}},
+  {"op": "layout", "file": "charactercreatepanelhd.json", "widget": "Barbarian", "set": {"rect": {"x": -200, "y": 400, "width": 400, "height": 1300}, "player/position": [1048.59, 0.1, 112.36]}},
+  {"op": "layout", "file": "charactercreatepanelhd.json", "widget": "Paladin", "set": {"rect": {"x": 225, "y": 400, "width": 380, "height": 1300}, "player/position": [1052.62, 0.1, 109.92]}},
+  {"op": "layout", "file": "charactercreatepanelhd.json", "widget": "Sorceress", "set": {"rect": {"x": 605, "y": 400, "width": 360, "height": 1300}, "player/position": [1056.43, 0.1, 108.52]}},
+  {"op": "layout", "file": "characterselectpanelhd.json", "widget": "ConvertCharacter", "set": {"rect": {"x": -5000, "y": -5000, "width": 0, "height": 0}}},
+  {"op": "layout", "file": "tutorialtooltiphd.json", "replace": [["{ \"label\": \"TutorialTooltipConvert\"", "// { \"label\": \"TutorialTooltipConvert\""]]},
+  {"op": "layout", "file": "charactercreatepanel.json", "widget": "Assassin", "set": {"rect": {"x": -5000, "y": -5000}}},
+  {"op": "layout", "file": "charactercreatepanel.json", "widget": "Druid", "set": {"rect": {"x": -5000, "y": -5000}}},
+  {"op": "layout", "file": "charactercreatepanel.json", "widget": "Warlock", "set": {"rect": {"x": -5000, "y": -5000}}},
+  {"op": "layout", "file": "charactercreatepanel.json", "widget": "ExpansionLabel", "set": {"rect": {"x": -5000, "y": -5000}}},
+  {"op": "layout", "file": "charactercreatepanel.json", "widget": "ExpansionCheckbox", "set": {"rect": {"x": -5000, "y": -5000}}},
+  {"op": "layout", "file": "controller/charactercreatepanelhd.json", "widget": "Sorceress", "occurrence": 1, "set": {"navigation": {"left": {"name": "Paladin"}, "down": {"name": "GameVersionInfoButton"}}}},
+  {"op": "layout", "file": "controller/charactercreatepanelhd.json", "widget": "Necromancer", "occurrence": 1, "set": {"navigation": {"left": {"name": "Amazon"}, "right": {"name": "Barbarian"}, "down": {"name": "InputText"}}}},
+  {"op": "layout", "file": "controller/charactercreatepanelhd.json", "widget": "Amazon", "occurrence": 0, "set": {"navigation": {"right": {"name": "Necromancer"}, "down": {"name": "ToMainMenu"}}}},
+  {"op": "layout", "file": "controller/charactercreatepanelhd.json", "replace": [["\"up\": { \"name\": \"Druid\" }", "\"up\": { \"name\": \"Sorceress\" }"]]}
+ ]
+}

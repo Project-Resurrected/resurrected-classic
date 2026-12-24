@@ -21,3 +21,16 @@ foreach(part rules maps ui)
     set_target_properties(${target} PROPERTIES OUTPUT_NAME "classic-${part}")
 endforeach()
 
+
+# Unit tests: ctest --test-dir plugin/build -C Release. tests/<name>_test.cpp may include any part's .cpp directly.
+enable_testing()
+file(GLOB test_sources CONFIGURE_DEPENDS tests/*_test.cpp)
+foreach(source ${test_sources})
+    get_filename_component(name "${source}" NAME_WE)
+    add_executable(${name} ${source})
+    target_link_libraries(${name} PRIVATE plugin_common)
+    target_include_directories(${name} PRIVATE common classic-rules classic-maps classic-ui)
+    target_compile_options(${name} PRIVATE /W4 /permissive- /EHsc /utf-8)
+    set_property(TARGET ${name} PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded")
+    add_test(NAME ${name} COMMAND ${name})
+endforeach()

@@ -25,7 +25,8 @@ class ScaffoldTests(unittest.TestCase):
         project = Path(parent) / "project"
         project.mkdir()
         shutil.copy2(ROOT / "mod.json", project / "mod.json")
-        shutil.copytree(ROOT / "patches", project / "patches")
+        (project / "patches").mkdir()  # the layout patches need the game's own files
+        shutil.copy2(ROOT / "patches/000-scaffold.json", project / "patches")
         return project
 
     def test_scaffold_build_changes_no_gameplay_files(self):

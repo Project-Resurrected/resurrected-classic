@@ -75,6 +75,8 @@ def launcher_config(d2r: Path) -> str:
     """release.toml with launcher.toml and the two game files the release was tested with (only read)."""
     text = "\n".join((ROOT / name).read_text("utf-8") for name in ("release.toml", "launcher.toml"))
     game, loader = d2r / "D2R.exe", d2r / "D2RLoader.exe"
+    if not (game.is_file() and loader.is_file()):
+        raise Refused(f"{d2r} has no D2R.exe and D2RLoader.exe")
     if hashlib.sha256(loader.read_bytes()).hexdigest() != tomllib.loads(text)["d2rloader"]["sha256"]:
         raise Refused(f"{loader} is not the D2RLoader release.toml names")
     return (f"{text}\ngame_exe = {json.dumps(game.resolve().as_posix())}\n"
@@ -116,6 +118,9 @@ def package(version: str, commit: str, toolkit: Path, launcher=None) -> Path:
     if launcher:
         (dist / "launcher.toml").write_text(launcher_config(launcher[1]), encoding="utf-8")  # github_release.py reads it too
         pack(launcher[0], mod, version, dist / "launcher.toml", dist / "launcher", commit)
+        manifest = json.loads((dist / "launcher/release-manifest.json").read_text("utf-8"))
+        if not all("pe_timestamp" in build for build in manifest["compatibility"]["game_builds"]):
+            raise Refused(f"{launcher[0]} is too old: it does not know catalog.gate_game_build")
         name = json.loads((dist / "downloader-manifest.json").read_text("utf-8"))["archive"]["name"]
         if not filecmp.cmp(dist / name, dist / "launcher" / name, shallow=False):
             raise Refused("the two toolkits packed different archives")
@@ -147,6 +152,8 @@ def main(argv=None) -> int:
         toolkit = find_toolkit(ROOT, strict=True)
         committed(toolkit)  # its pin is checked above
         commit = committed()
+        if args.launcher:
+            launcher_config(args.launcher[1])  # a wrong folder is refused before the long build
         run_steps(STEPS)
         if committed() != commit:
             raise Refused("the tree moved to another commit during the build")

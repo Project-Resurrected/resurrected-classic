@@ -70,8 +70,8 @@ mod, and says what to do about D2RLoader. To install it by hand, take `Resurrect
 <details>
 <summary>Game versions, updates and other mods</summary>
 
-- **Game version:** checked with Diablo II: Resurrected 3.4 (build 95032) on Windows. 3.3 (build 93847) should work, but
-  has not been tried.
+- **Game version:** checked with Diablo II: Resurrected 3.4 (build 95032) on Windows. The launcher
+  starts the mod only on that build. 3.3 (build 93847) should work when installed by hand, but has not been tried.
 - **Updating:** save your own loot filter if you made one, delete `mods\ResurrectedClassic`, then unpack the new
   archive. Your characters are in another folder and stay.
 - **Together with PD2 Resurrected:** that mod needs a newer D2RLoader. Use a separate copy of the game for each.

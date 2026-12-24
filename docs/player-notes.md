@@ -7,7 +7,8 @@ These notes belong to the first release.
 
 ## What you need
 
-- Your own copy of Diablo II: Resurrected 3.4 (build 95032). 3.3 (build 93847) should work, but has not been tried.
+- Your own copy of Diablo II: Resurrected 3.4 (build 95032). The launcher starts the mod only on
+  that build. 3.3 (build 93847) should work when installed by hand, but has not been tried.
 - Windows. Linux has not been tried.
 - D2RLoader **1.3.1-beta**, from [Nexus Mods](https://www.nexusmods.com/diablo2resurrected/mods/1119?tab=files). Look
   under "Old files" if it is not among the main files. 1.4 and newer change save files, and this mod does not support

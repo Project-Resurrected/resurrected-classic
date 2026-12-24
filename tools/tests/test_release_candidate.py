@@ -46,7 +46,10 @@ class ReleaseCandidateTests(unittest.TestCase):
 
     def test_the_launcher_config_names_this_product_and_the_pinned_loader(self):
         with tempfile.TemporaryDirectory() as tmp:
-            (Path(tmp) / "D2RLoader.exe").write_bytes(b"another")
+            with self.assertRaisesRegex(rc.Refused, "has no D2R.exe"):
+                rc.launcher_config(Path(tmp))
+            for name in ("D2R.exe", "D2RLoader.exe"):
+                (Path(tmp) / name).write_bytes(b"another")
             with self.assertRaisesRegex(rc.Refused, "release.toml names"):
                 rc.launcher_config(Path(tmp))
             with mock.patch.object(rc.hashlib, "sha256") as sha:

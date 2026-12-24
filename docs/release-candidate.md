@@ -44,9 +44,14 @@ also writes `dist/<version>/launcher/`: the same archive with the `release-manif
 downloads the live feed to add this product to it, and uploads nothing. The patch notes are the changelog's section for
 the version, so step 2 below comes first.
 
-The plugins differ in each build, so publish the files of one run and do not build again. From that toolkit:
-`python release/github_release.py <version> --assets <dist>/launcher --config <dist>/launcher.toml`. It makes
-the release public first and changes the feed last. See its `docs/release.md`.
+The plugins differ in each build, so publish the files of one run and do not build again. From that toolkit, with
+`RESURRECTED_VALIDATE_RELEASE` set as its `docs/release.md` says:
+
+```text
+python release/github_release.py <version> --assets <dist>/launcher --config <dist>/launcher.toml --commit <built commit>
+```
+
+It makes the release public first and changes the feed last. The built commit is in `manifest.json`.
 
 ## Before a real release
 

@@ -18,6 +18,7 @@
 #include "ai_thorn_hulk.cpp"
 #include "ai_vampire.cpp"
 #include "ai_vulture.cpp"
+#include "ai_water_watcher.cpp"
 #include "ai_zealot.cpp"
 
 #include <algorithm>
@@ -129,6 +130,9 @@ void Record() {
     };
 }
 
+alignas(8) uint8_t g_game[0x200] {};
+int32_t& g_frame = *reinterpret_cast<int32_t*>(g_game + 0x170);
+
 // One monster with a target. Run() thinks once with these rolls; it must use them all and make exactly these moves.
 struct Monster {
     uint8_t control[0x80] {};
@@ -155,7 +159,7 @@ struct Monster {
     void Run(Think think, std::vector<int32_t> rolls, const char* expected, const char* what) {
         g_log.clear();
         g_rolls = std::move(rolls);
-        think(nullptr, reinterpret_cast<Unit*>(body), &c);
+        think(reinterpret_cast<Game*>(g_game), reinterpret_cast<Unit*>(body), &c);
         if (g_log != expected || !g_rolls.empty()) {
             std::printf("FAILED: %s: \"%s\", expected \"%s\", %zu rolls left\n", what, g_log.c_str(), expected, g_rolls.size());
             ++g_failed;
@@ -308,7 +312,7 @@ void SandRaider() {
     g_life = 39;
     g_class = 30;
     m.c.Memory(0) = 18;
-    m.Run(SandRaiderThink, {34}, "state90 circle0", "class 30 glows red; nobody near counts as a try");
+    m.Run(SandRaiderThink, {34}, "state90 circle0", "class 30 glows blue; nobody near counts as a try");
     Check(m.c.Memory(2) == 1, "of ten");
     uint8_t other[1] {};
     g_found.found = reinterpret_cast<Unit*>(other);
@@ -530,6 +534,47 @@ void MaggotQueen() {
     Check(MaggotQueenRest[0].expected[3] == 25 && MaggotQueenRest[0].bytes[3] == 1, "a queen rests aip2 frames, not 25 times that");
 }
 
+void WaterWatcher() {
+    Monster m(11, false);
+    m.Aips({70, 5, 600, 500, 20});
+    m.Skills({176, 180}, 14);
+    alignas(8) uint8_t head[0x20] {};
+    head[0x0c] = 1;
+    g_owner = reinterpret_cast<Unit*>(head);
+    g_frame = 1000;
+    m.Run(WatcherLimbThink, {}, "cast176/14 delay8", "a limb dives first");
+    Check(m.c.Memory(1) == 1088, "for the low byte of 600 frames");
+    g_frame = 1088;
+    m.Run(WatcherLimbThink, {}, "delay20", "it stays down");
+    g_frame = 1089;
+    m.Run(WatcherLimbThink, {}, "cast180/8", "and comes up within 12");
+    Check(m.c.Memory(1) == 1089 + 244, "for the low byte of 500 frames");
+    m.Run(WatcherLimbThink, {5}, "idle20", "it waits out of reach");
+    m.c.contact = 1;
+    m.Run(WatcherLimbThink, {69}, "attack4", "and strikes in reach");
+    m.c.dist = 13;
+    m.c.contact = 0;
+    g_frame = 2000;
+    m.Run(WatcherLimbThink, {}, "cast176/14 delay8", "beyond 12 it dives");
+    head[0x0c] = 12;
+    m.Run(WatcherLimbThink, {39}, "dies0", "it dies with its head");
+    g_owner = nullptr;
+    m.Run(WatcherLimbThink, {}, "dies0", "or without one");
+
+    Monster h(20, false);
+    h.Aips({70, 5, 600, 500, 20});
+    h.Skills({176, 180}, 14);
+    g_nearDist = 12;
+    h.Run(WatcherHeadThink, {}, "cast176/14 delay8", "a head dives first");
+    g_frame = 3000;
+    h.Run(WatcherHeadThink, {75}, "delay20", "it stays down on 75");
+    h.Run(WatcherHeadThink, {74}, "cast180/8", "or comes up");
+    g_frame = 4000;
+    h.Run(WatcherHeadThink, {5, 69}, "attack4", "spits");
+    h.Run(WatcherHeadThink, {4}, "cast176/14 delay20", "or dives again");
+    g_nearDist = -1;
+}
+
 }  // namespace
 
 int main() {
@@ -554,5 +599,6 @@ int main() {
     GreaterMummy();
     Zealot();
     MaggotQueen();
+    WaterWatcher();
     return g_failed;
 }

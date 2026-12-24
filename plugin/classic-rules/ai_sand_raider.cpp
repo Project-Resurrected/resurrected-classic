@@ -30,22 +30,22 @@ void SandRaiderThink(Game* game, Unit* unit, Context* c) noexcept {
     }
     static std::atomic<uint32_t> count;
     Ran(count, "Sand Raider");
-    constexpr int32_t red = 0x5a, blue = 0x5b;
+    constexpr int32_t stateBlue = 0x5a, stateRed = 0x5b;
     int32_t& thinks = c->Memory(0);
     int32_t& enraged = c->Memory(1);
     int32_t& searches = c->Memory(2);
     const int32_t id = move.classId(unit);
-    const bool isRed = id == 30 || id == 32;
+    const bool isBlue = id == 30 || id == 32;
     if (thinks == 0) {
-        move.setState(unit, red, 0);
-        move.setState(unit, blue, 0);
+        move.setState(unit, stateBlue, 0);
+        move.setState(unit, stateRed, 0);
         enraged = 0;
     }
     ++thinks;
     if (thinks == c->Aip(5)) {
-        move.overlay(unit, isRed ? 0x96 : 0x2e, 0);
+        move.overlay(unit, isBlue ? 0x96 : 0x2e, 0);
     } else if (thinks > c->Aip(5)) {
-        move.setState(unit, isRed ? red : blue, 1);
+        move.setState(unit, isBlue ? stateBlue : stateRed, 1);
         enraged = 1;
     }
     if (searches < 10 && move.lifePercent(unit) < c->Aip(1)) {

@@ -72,6 +72,8 @@ def package(version: str, commit: str, toolkit: Path) -> Path:
     work.mkdir(parents=True)
     mod = stage.stage(ROOT, work, release_config.load(config, required=True))
     shutil.copytree(ROOT / "companions/config/filter", mod / "d2rloader/config/filter")  # as tools/install.ps1 does
+    shutil.copy2(ROOT / "docs/player-notes.md", mod / "README.md")
+    shutil.copy2(ROOT / "third_party/loot-filter/LICENSE", mod / "d2rloader/plugins/loot-filter-LICENSE.txt")
     metadata = mod / "d2rloader/metadata.json"
     values = json.loads(metadata.read_text("utf-8"))
     values["metadata"]["modVersion"] = version

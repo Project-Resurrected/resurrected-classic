@@ -18,8 +18,8 @@ port({
             # `hitrecovery` has the rest of the rule.
             "PlayerHitReactBufferVSPlayer": always("0"), "PlayerHitReactBufferVSMonster": always("0"),
             "MercenaryMaxStunLength": always("250"),  # the cap for everyone (0x6fd1c440)
-            # An undead doll's death: an eighth of its life as physical damage, times 60 to 100% (0x6fcd6ae8). D2R takes half of
-            # life x the first (0x44540f). A fire enchanted monster's corpse: half its Normal life as physical and half as fire
+            # An undead doll's death: an eighth of its life as physical damage, times 75 to 100% (0x6fcd6ae8). D2R takes half of
+            # life x the first (0x44540f); part `dollburst` has the rest. A fire enchanted monster's corpse: half its Normal life as physical and half as fire
             # damage, times 60 to 100% (0x6fcdc0e0). D2R takes a quarter of life x both (0x49f650); part `fireburst` makes it Normal's.
             "MonsterCEDamagePercent": always("25"), "MonsterFireEnchantExplosionDamagePercent": always("800"),
             "StaticFieldMin": always("0"),  # 1.06b's skill has no floor but one point (skills.txt, Param3)

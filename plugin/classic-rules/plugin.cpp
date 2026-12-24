@@ -35,6 +35,7 @@ void InstallChests(const D2RL::PluginContext* context, char* report, size_t size
 void InstallChampionDamage(const D2RL::PluginContext* context, char* report, size_t size) noexcept;  // champion_damage.cpp
 void InstallEnchanted(const D2RL::PluginContext* context, char* report, size_t size) noexcept;  // enchanted.cpp
 void InstallFireBurst(const D2RL::PluginContext* context, char* report, size_t size) noexcept;  // fire_burst.cpp
+void InstallDollBurst(const D2RL::PluginContext* context, char* report, size_t size) noexcept;  // doll_burst.cpp
 void InstallHitRecovery(const D2RL::PluginContext* context, char* report, size_t size) noexcept;  // hit_recovery.cpp
 void InstallLightningMastery(const D2RL::PluginContext* context, char* report, size_t size) noexcept;  // lightning_mastery.cpp
 void InstallFreezingArrow(const D2RL::PluginContext* context, char* report, size_t size) noexcept;  // freezing_arrow.cpp
@@ -79,6 +80,7 @@ parts::Part g_parts[] = {
     {"championdamage", true, InstallChampionDamage},
     {"enchanted", true, InstallEnchanted},
     {"fireburst", true, InstallFireBurst},
+    {"dollburst", true, InstallDollBurst},
     {"hitrecovery", true, InstallHitRecovery},
     {"ltngmastery", true, InstallLightningMastery},
     {"mercmaiden", true, InstallIronMaidenMerc},

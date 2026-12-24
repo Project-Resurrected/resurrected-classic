@@ -358,7 +358,7 @@ Not run in game. A new game for each round, one player.
 
 ## Monster combat (#31)
 
-Not run in game yet. Run the first five rows twice, the second time with the part's word in `classic-rules-off.txt`: the last column
+Not run in game yet. Run the rows that name a part twice, the second time with the part's word in `classic-rules-off.txt`: the last column
 is what D2R does then. The other rows are cells and have no word.
 
 | Part or check | How | Expected | With the word |
@@ -367,9 +367,9 @@ is what D2R does then. The other rows are cells and have no word.
 | enchanted | A fire, a lightning and a cold enchanted unique, 20 hits each | As much of the element as physical damage; cold chills for 1.6 seconds; it hits more often than a plain unique | No damage of the element |
 | enchanted, spectral hit | Corpsefire (Den of Evil), 40 hits; then a unique with Spectral Hit and Fire Enchanted | Every hit has one of fire, lightning, magic, cold or poison, as much as its physical damage (poison far less, but it lingers); the second one's hits always burn too | No damage of the element |
 | fireburst | A fire enchanted unique killed beside a character with no resistance, Hell | 60 to 100% of half its plain life in Normal, once physical and once fire: under 5 each from a Zombie | From its life in Hell, many times that |
+| dollburst | Bone Fetishes killed one by one beside a character with no resistance, Hell | 75 to 100% of an eighth of the doll's own life: 24 to 52 | 60 to 100% of an eighth of the strongest doll's life: 31 to 52 |
 | hitrecovery | A character with 120 life, no block | Every hit above 10 physical damage interrupts, none at or below it, no fire, cold or lightning alone; never while frozen or poisoned | Chance decides, elements count |
 | Critical hits | 200 hits of one plain monster, then 200 arrows of a Dark Archer | About ten of each do double damage | |
-| Undead dolls | A Bone Fetish killed beside a character with no resistance, Hell | It bursts for 60 to 100% of an eighth of its life | |
 | Summoner | His fire wall, Arcane Sanctuary | The damage and length of the sorceress's Fire Wall at level 3 | |
 | Corpses | Find Potion and Grim Ward on a skeleton, a wraith and a Thorned Hulk; Find Potion on a Sand Maggot Queen | They work | |
 | Corpulents | A Corpulent near a dead skeleton | It eats it | |

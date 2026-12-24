@@ -1,4 +1,6 @@
 """The converter and its gate on small made-up tables: no game data and no reference files needed."""
+import json
+import re
 import sys
 import tempfile
 import unittest
@@ -9,7 +11,7 @@ import merge_106b
 import reference
 import table_gate
 from reference import Table
-from rules import Rule, one_hand, two_hand
+from rules import Rule, levelreq, one_hand, stock, two_hand
 
 RULE = Rule(key=("code", "code"), cols={"dam": "dam"}, kept={"co*": "price"}, new={"new": "D2R"})
 
@@ -21,6 +23,11 @@ def source(dam="5", speed="1"):
 def d2r():
     return Table.parse("t", "name\tcode\tversion\tdam\tspeed\tcost\tnew\n"
                             "Late Axe\taxe\t100\t8\t1\t3\tx\nAxe\taxe\t0\t7\t1\t3\tx\n")
+
+
+def cube_recipes():
+    ops = json.loads((reference.ROOT / "patches" / "020-cube.json").read_text("utf-8"))["ops"]
+    return [op["set"] for op in ops if "numinputs" in op["set"]]
 
 
 class MergeTests(unittest.TestCase):
@@ -73,6 +80,50 @@ class MergeTests(unittest.TestCase):
         self.assertEqual(pair(src | {"type": "28"}, {}), "8")
         self.assertEqual(pair(src | {"type": "27"}, {}), "2")  # a bow shoots with the one-hand pair
         self.assertEqual(pair(src | {"type": "28", "2handed": "0"}, {}), "")
+
+    def test_only_an_exceptional_base_needs_a_level(self):
+        base = {"ubercode": "0", "quest": "0", "unique": "1", "type": "28"}  # unique plays no part
+        self.assertEqual(levelreq(base, {}), "25")
+        for other in ({"ubercode": "9ha"}, {"quest": "2"}, {"type": "38"}):  # normal, quest, throwing potion
+            self.assertEqual(levelreq(base | other, {}), "")
+
+    def test_vendor_stock(self):
+        cols = stock(HratliMagicLvl="given")
+        src = {"spawnable": "1", "hraltimax": "4", "charsimin": "2"}
+        self.assertEqual(cols["HratliMax"](src, {}), "4")  # 1.06b's spelling
+        self.assertEqual(cols["CharsiMin"](src, {}), "2")
+        self.assertEqual(cols["CharsiMin"](src | {"spawnable": "0"}, {}), "")
+        self.assertEqual(cols["HratliMagicLvl"], "given")
+
+    def test_cube_recipes_count_their_inputs(self):
+        """D2R never matches a recipe whose numinputs is not the sum of its inputs."""
+        for cells in cube_recipes():
+            inputs = [value for column, value in cells.items() if column.startswith("input ") and value]
+            amounts = [int(m[1]) if (m := re.search(r"qty=(\d+)", value)) else 1 for value in inputs]
+            self.assertEqual(sum(amounts), int(cells["numinputs"]), cells["description"])
+
+    def test_cube_recipes_take_an_exact_stack_of_throwing_potions(self):
+        """D2R tests op only on input 1, and counts a stack as one item."""
+        amounts = {}
+        for cells in cube_recipes():
+            if any(cells.get(f"input {n}", "").strip('"')[:3] in ("opl", "opm", "ops", "gpl", "gpm", "gps") for n in range(1, 8)):
+                self.assertEqual((cells["op"], cells["param"]), ("18", "70"), cells["description"])
+                amounts[cells["input 1"]] = cells["value"]
+        self.assertEqual(amounts, {"opm": "4", "gps": "1"})
+
+    def test_cube_recipes_name_the_right_affix(self):
+        """D2R counts pre= and suf= from 1."""
+        try:
+            affixes = {"pre": reference.d2r_table("magicprefix"), "suf": reference.d2r_table("magicsuffix")}
+        except reference.BaselineError as error:
+            self.skipTest(str(error))
+        found = 0
+        for cells in cube_recipes():
+            for kind, number in re.findall(r"(pre|suf)=(\d+)", cells.get("output", "")):
+                name = affixes[kind].rows[int(number) - 1][0]
+                self.assertIn(f" {name} ", cells["description"].split("->")[1] + " ")
+                found += 1
+        self.assertEqual(found, 8)
 
     def test_gate_names_columns_and_rows_only_one_side_has(self):
         built = merge_106b.convert(RULE, source(), d2r())

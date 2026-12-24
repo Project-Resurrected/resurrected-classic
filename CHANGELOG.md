@@ -4,7 +4,7 @@
 
 - Initial development scaffold; no gameplay changes.
 - Baseline fixed: Diablo II 1.06b. Plugins renamed to classic-* and loaded from the mod's own folder.
-- Weapon damage and reach from 1.06b. Base items have no level requirement.
+- Weapon damage and reach from 1.06b. Normal base items have no level requirement.
 - New characters are Classic characters of the five classes only, in both graphics modes, and cannot be converted to the expansion.
 - Physical resistance caps at 95 percent, as in 1.06b, for players and monsters.
 - Monsters are never immune, gain full life for each extra player, and party experience is split by level across the area.
@@ -14,3 +14,4 @@
 - World rules from 1.06b: mercenaries level only with you, the cow level closes for good, town portals work outside a
   party, Atma does not heal, Akara offers no reset.
 - Loot filter by PyreFly and Lukaszpg, for Classic items: colours gems and skulls, hides nothing by default.
+- Item bases, gems, potions, vendor stock, gamble odds and Horadric Cube recipes from 1.06b. Exceptional items need level 25.

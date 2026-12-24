@@ -46,11 +46,51 @@ def thrown(column: str):
     return lambda src, d2r: src[column] if src["throwable"] == "1" else ""
 
 
+def levelreq(src: Row, d2r: Row) -> str:
+    """1.06b asks only for level 25 on an exceptional base (D2Common 0x6fdbd170); affixes raise it.
+
+    Exceptional: no better version, not a quest item, no throwing potion (type 38).
+    """
+    return "25" if src["ubercode"] == "0" and src["quest"] in ("", "0") and src["type"] != "38" else ""
+
+
+def drops(column: str):
+    """D2R's own value stays on items that never drop: quest items, and the rows only Act 5 uses."""
+    return lambda src, d2r: src[column] if d2r["spawnable"] == "1" else d2r[column]
+
+
+def stock(**given) -> dict:
+    """The vendor columns. 1.06b's vendors skip an item that is not spawnable (D2Game 0x6fd25bf0)."""
+    def of(column):
+        return lambda src, d2r: src[column.lower()] if src["spawnable"] == "1" else ""
+    cols = {f"{vendor}{part}": of(f"{vendor}{part}") for vendor in VENDORS for part in ("Min", "Max", "MagicMin", "MagicMax")}
+    cols |= {f"Hratli{part}": of(f"Hralti{part}") for part in ("Min", "Max", "MagicMin", "MagicMax")}
+    return cols | {f"{vendor}MagicLvl": f"{vendor}MagicLvl" for vendor in VENDORS} | given
+
+
+VENDORS = ("Charsi", "Gheed", "Akara", "Fara", "Lysander", "Drognan", "Alkor", "Ormus", "Elzix", "Asheara", "Cain",
+           "Halbu", "Jamella")  # and Hratli, whom 1.06b's tables and loader spell Hralti
 LAUNCHERS = ("27", "35")  # 1.06b item types: bow, crossbow
 M3, M6 = "not ported yet: milestone 3", "not ported yet: milestone 6"
 CODING = "same meaning, written another way in D2R"
 ACT5 = "only used in Act 5"
+PICTURE = "picture"
+DROPS = "decides what drops: #14"
 NOT_ITEMS = "1.06b reads this column in another table"
+
+ITEM_KEPT = {  # the same answer in weapons, armor and misc
+    "type": CODING, "name": CODING, "ubercode": CODING, "sound": CODING, "bodyloc?": CODING, "throwable": CODING,
+    "uniqueinvfile": PICTURE, "rarity": DROPS, "spawnable": DROPS,
+    "hralti*": "this spelling is taken as Hratli*",
+    "completed": "development flag; unfinished rows still drop",
+    "unique": "in D2R it would stop normal drops",
+}
+ITEM_NEW = {
+    "namestr": CODING, "normcode": CODING, "ultracode": CODING, "usesound": CODING, "dropsound": CODING,
+    "dropsfxframe": CODING, "type2": CODING, "gemapplytype": CODING, "questdiffcheck": CODING, "setinvfile": PICTURE,
+    "gamble cost": "D2R prices a gamble in code (0x376b10) and reads this column only for items from old saves",
+    "larzuk*": ACT5, "anya*": ACT5, "malah*": ACT5, "nameable": ACT5,
+}
 
 # Cells a patches/ file changes on purpose: (table, first column, column).
 PATCHED: set[tuple[str, str, str]] = set()

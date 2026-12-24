@@ -1,6 +1,5 @@
 """Weapon bases: damage, requirements, sockets and vendor stock."""
-from rules import (CODING, ITEM_KEPT, ITEM_NEW, NOT_ITEMS, Rule, absent, drops, gamble_cost, levelreq, one_hand, port, stock, thrown,
-                   two_hand)
+from rules import (CODING, ITEM_KEPT, ITEM_NEW, NOT_ITEMS, Rule, absent, drops, gamble_cost, levelreq, port, stock, thrown, two_hand)
 
 
 def bonus(column):
@@ -22,7 +21,7 @@ port({
     "weapons": Rule(
         key=("code", "code"),
         cols={
-            "mindam": one_hand("mindam"), "maxdam": one_hand("maxdam"),
+            "mindam": "mindam", "maxdam": "maxdam",  # on two-handed weapons too: enhanced damage multiplies this pair
             "2handmindam": two_hand("2handmindam", "mindam"), "2handmaxdam": two_hand("2handmaxdam", "maxdam"),
             "minmisdam": thrown("minmisdam"), "maxmisdam": thrown("maxmisdam"),
             "rangeadder": "rangeadder",

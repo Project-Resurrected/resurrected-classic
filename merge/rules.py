@@ -53,11 +53,6 @@ def requirement(column: str):
     return lambda src, d2r: str(max(1, int(src[column]) * 3 // 4))
 
 
-def one_hand(column: str):
-    """1.06b fills both damage pairs on every weapon; D2R leaves the pair a weapon cannot use empty."""
-    return lambda src, d2r: "" if src["2handed"] == "1" and d2r["1or2handed"] != "1" else src[column]
-
-
 def add_rows(rule: Rule, source, target) -> None:
     if rule.added:
         have = {target.get(row, rule.key[1]).lower() for row in target.records()}

@@ -41,6 +41,9 @@ It is not released yet. These notes describe the build that a release would be m
 **Items**
 - Magic find counts in full, for unique items too. Elites drop magic items and, in Act IV, some rare ones.
 - Unique and set items have 1.06b's stats, a set gives its bonus only when complete, and a unique item asks for no level of its own.
+- **Enhanced damage is worth much less on a two-handed sword.** It raises only the damage the sword does in one hand: a Great Sword
+  with 100% does 39 to 62 in two hands, where D2R gives 50 to 84. Axes, mauls, polearms, spears, staves and bows keep
+  all or nearly all of their bonus. On a helm or gloves, enhanced damage adds one point to your damage, whatever the percentage.
 - Exceptional items need level 25. There are no elite items.
 - Vendors sell no mana potions, pay a quarter of the price, and gambling costs the same at any level.
 - The Horadric Cube knows 1.06b's recipes only.
@@ -58,7 +61,6 @@ The full list with reasons is in `docs/deviations.md` in the project. What you a
 - The cube refuses a recipe when anything else lies in it, instead of destroying it. The Garnet Ring needs one stack of exactly 4
   Exploding Potions.
 - The gamble window shows new items each time you open it.
-- Enhanced damage raises both damage numbers of a two-handed weapon. In 1.06b it raised the two-hand damage by much less.
 - Which unique ring or amulet drops is rolled among all of them. In 1.06b they came in a fixed order.
 - Prices of magic and rare items follow D2R's formula and can be off, sometimes by a lot.
 - Portals stay shut for 5 seconds after someone declares hostility.

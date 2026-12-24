@@ -90,7 +90,7 @@ SKILL: dict[str, dict[str, str]] = {
                "aurastat2", "aurastatcalc2", "passivestat2", "passivecalc2", "passivestat3", "passivecalc3", "passivestat4",
                "passivecalc4")},
     "91": {"aurastat5": "magicresist", "aurastatcalc5": "-dm56"},  # 0x6fd43250
-    "94": golem("ln34") | {"aurastatcalc2": "100", "sumsk1calc": "min(ln56,20)", **blank(
+    "94": golem("ln34") | {"aurastatcalc2": "100", "Param7": "20", "sumsk1calc": "min(ln56,20)", **blank(
         "aurastat3", "aurastatcalc3", "aurastat4", "aurastatcalc4", "srvmissilea", "calc2", "calc3", "calc4")},
     "95": {"calc1": "par1", "aurastatcalc1": "100+lvl*skill('Skeleton Mastery'.par2)", "passivestat2": "maxhp",
            "passivecalc2": "lvl*skill('Skeleton Mastery'.par1)*256"},  # 0x6fd42000: Revive's own level
@@ -238,35 +238,61 @@ MISSILE_COLS = {
 
 NO_COMMENT = blank("descline3", "descline4", "dsc2line1")
 NO_MONSTER_STATS = blank("dsc2line1", "dsc2line2")  # defense and attack rating D2R wrote into the text
+
+
+def always_hits(line: str = "dsc2line1") -> dict[str, str]:
+    """A missile that hits without a roll (ToHit 0): say so as D2R does for Guided Arrow, and draw no attack rating."""
+    return {"descatt": "", line: "18", line.replace("line", "texta"): "StrSkillAlwaysHits"}
+
+
+def one_text(key: str) -> dict[str, str]:
+    """Another of D2R's own texts for the skill, which says no more than the build does."""
+    return {"str short": key, "str long": key}
+
+
+HOLY_FIRE = "(ln56 < 20) ? sklvl('Holy Fire'.ln56.{0}) : sklvl('Holy Fire'.par7.{0})"  # the golem's level is at most 20
+PULSE = "512"  # an aura's mana is charged once a pulse of 50 frames (D2R 0x437230, 0x43acb0, 0x436830): half of it a second
 DESC: dict[str, dict[str, str]] = {
+    "7": always_hits(), "15": always_hits(), "16": always_hits(), "21": always_hits(), "25": always_hits(),
+    "31": always_hits("dsc2line2"),
     "8": {"desccalca2": "-dm12"}, "12": {"desccalca2": "ln12", "dsc2line1": ""},
-    "11": {"descline5": "74", "desctexta5": "WeapDamsk", "desccalca5": "50"},
+    "11": always_hits() | {"descline5": "74", "desctexta5": "WeapDamsk", "desccalca5": "50"},
     "17": {"descline2": "", "desccalca3": "ln12"},
-    "19": {"desccalca1": "par3", "desctexta2": "StrSkill22", "desccalca2": "toht", "dsc2line2": "", "dsc2line3": ""},
+    "19": {"descatt": "1", "desccalca1": "par3", "desctexta2": "StrSkill22", "desccalca2": "toht", "dsc2line2": "", "dsc2line3": ""},
     "20": {"dsc2line2": ""}, "24": {"desccalca3": "par1"}, "26": {"desccalca2": "ln34"},
-    "27": {"dsc2line1": "74", "dsc2texta1": "WeapDamsk", "dsc2textb1": "", "dsc2calca1": "50", "dsc2calcb1": ""},
+    "27": always_hits("dsc2line2") | {"dsc2line1": "74", "dsc2texta1": "WeapDamsk", "dsc2textb1": "", "dsc2calca1": "50", "dsc2calcb1": ""},
     "28": {"descline3": ""}, "32": {"descline4": "74", "desccalca4": "par4*(lvl-1)"},
     "38": {"desccalca3": "ln12"}, "43": {"desctexta1": "StrSkill39"}, "46": {"descline3": ""}, "53": {"desccalca3": "par2"},
     "58": {"desccalca2": "dm34", "dsc2calca2": "par5*100/4"}, "61": {"desccalca1": "dm12"},
-    "62": {"desccalca2": "edmn", "desccalcb2": "edmx", "dsc2line2": ""}, "63": {"str short": "skillld63", "str long": "skillld63", "descline1": ""}, "65": {"desccalca1": "dm12"},
-    "67": {"desccalca3": "ln12"}, "69": blank("descline1", "descline2", "descline4"),
+    "62": {"desccalca2": "edmn", "desccalcb2": "edmx", "dsc2line2": ""},
+    "59": {"dsc2line2": "75", "dsc2texta2": "StrSkill4", "dsc2calca2": "pnma", "dsc2calcb2": "pxma"},  # it deals both
+    "63": one_text("skillld63") | {"descline1": "74", "desctexta1": "ClassicManaCostPercent", "desccalca1": "-dm12"},
+    "65": {"desccalca1": "dm12"},
+    "67": {"desccalca3": "ln12"}, "69": {"desccalca3": "lvl", **blank("descline1", "descline2", "descline4")},
     "70": {"desccalca2": "lvl", "desccalca6": "0", **blank("descline3", "descline4", "descline5")}, "72": {"desccalca3": "-par5"},
     "75": {"descline3": "", "descline4": "", "desccalca5": SKILL["75"]["calc1"], **NO_MONSTER_STATS},
     "79": {"descline2": ""}, "80": {"desccalca2": "lvl", "descline3": "", "descline4": ""},
-    "85": {"desccalca4": GOLEM_LIFE, **NO_MONSTER_STATS}, "87": {"dsc2line3": ""},
+    "85": {"desccalca4": GOLEM_LIFE, **NO_MONSTER_STATS}, "87": {"dsc2line3": "", "dsc2calca4": "-par5"},
     "90": {"desccalca2": SKILL["90"]["aurastatcalc1"], "dsc2calca5": GOLEM_LIFE, **blank("descline1", "dsc2line2", "dsc2line4")},
-    "94": {"descline3": "", "dsc2calca3": GOLEM_LIFE, **NO_MONSTER_STATS},
+    "91": one_text("skillsd91"),  # 0x6fd43250: no maximum resistance is lowered
+    "94": NO_MONSTER_STATS | {"desccalca2": HOLY_FIRE.format("edmn"), "desccalcb2": HOLY_FIRE.format("edmx"), "descline3": "",
+                              "dsc2line1": "34", "dsc2texta1": "StrSkill4", "dsc2calca1": "", "dsc2calca3": GOLEM_LIFE},
     "95": {"dsc2calca3": SKILL["95"]["aurastatcalc1"], "dsc2calca4": "par1"},
-    "96": {"dsc2calca1": "par3"}, "99": {"desccalca3": "ln34"},
+    "96": {"dsc2calca1": "par3"}, "99": {"desccalcb1": PULSE, "desccalca3": "ln34"}, "101": one_text("skillsd101"),
     "100": blank("descline2", "descline3"), "105": blank("descline2", "descline3"), "110": blank("descline2", "descline3"),
-    "102": blank("descline3", "dsc2line1"), "118": blank("descline3", "dsc2line1"), "119": blank("descline3", "dsc2line1"),
-    "103": {"descline2": ""}, "106": {"descline1": "", "desccalca3": "ln56"}, "108": {"descline2": ""},
+    "102": one_text("skillsd102") | blank("descline3", "dsc2line1"), "118": one_text("skillld118") | blank("descline3", "dsc2line1"),
+    "119": {"descline3": "36", "desctexta3": "StrSkill34", "desccalca3": "usmc", "desccalcb3": PULSE, "dsc2line1": ""},
+    "103": {"descline2": ""}, "106": {"descline1": "", "desccalca3": "ln56"}, "108": {"descline2": "", "desctexta3": "StrSkill22"},
     "109": {"dsc2line1": ""}, "120": {"dsc2line1": ""}, "112": {"desctexta2": "StrSkill4", "desccalca2": "pnma", "desccalcb2": "pxma"},
-    "114": NO_COMMENT, "122": blank("descline3", "descline4"), "123": {"desccalca2": "-dm34"},
+    "114": one_text("skillsd114") | NO_COMMENT,
+    "122": one_text("skillld122") | blank("descline3", "descline4"), "123": {"desccalca2": "-dm34"},
+    "133": {"desccalca1": "usmc"},  # both hands are one use: 0x43b3e0 charges the mana once, for Frenzy too
     "135": blank("descline1", "descline2", "descline3", "descline4"), "139": {"dsc2line2": ""}, "140": {"descline1": ""},
     "143": {"descline3": ""}, "144": {"desccalca1": "ln12", "descline2": "", "dsc2line2": ""},
-    "147": {"desccalca2": "15*(par4-par3)/100+par3", "desccalcb2": "dm34", "dsc2calca2": "ln12", "descline3": "", "dsc2line3": ""},
+    "147": {"desccalca2": "15*(par4-par3)/100+par3", "desccalcb2": "dm34", "dsc2calca2": "ln12", "descline3": "", "dsc2line3": "",
+            "dsc2calca1": "usmc"},
     "149": {"desccalca2": "dm34", "desccalca3": "dm34", "desccalca4": "dm34"}, "150": {"descline1": "", "dsc2line3": ""},
+    "152": {"dsc2line2": "74", "dsc2texta2": "StrSkill37", "dsc2calca2": "-par5"},  # damage taken
 }
 
 
@@ -297,7 +323,7 @@ def desc(column: str, otherwise):
 DESC_COLS = {
     **{c: c for c in ("SkillPage", "SkillRow", "SkillColumn", "IconCel")},
     **{c: desc_line(c) for c in LINES}, **{c: desc(c, no_synergy(c)) for c in CALCS},
-    **{c: desc(c, lambda src, d2r, c=c: d2r[c]) for c in (*TEXTS, "str short", "str long")},
+    **{c: desc(c, lambda src, d2r, c=c: d2r[c]) for c in (*TEXTS, "descatt", "str short", "str long")},
     **{f"dsc3line{i}": (lambda src, d2r: "") for i in range(1, 8)},  # "receives bonuses from"
 }
 

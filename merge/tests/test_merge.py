@@ -235,6 +235,19 @@ class MergeTests(unittest.TestCase):
             with self.assertRaisesRegex(reference.BaselineError, "missing"):
                 reference.verify(Path(tmp), {"b.mpq": "0" * 64})
 
+    def test_our_texts_exist_in_every_language_with_the_same_numbers(self):
+        ops = json.loads((reference.ROOT / "patches" / "080-texts.json").read_text("utf-8"))["ops"]
+        for op in ops:
+            self.assertEqual(len(op["text"]), 13, op["key"])
+            self.assertEqual(len({tuple(re.findall(r"%[+]?[a-z%]", text)) for text in op["text"].values()}), 1, op["key"])
+        used = {value for cells in skills.DESC.values() for value in cells.values() if value.startswith("Classic")}
+        self.assertEqual(used, {op["key"] for op in ops if op["key"].startswith("Classic")})
+
+    def test_a_skill_that_always_hits_draws_no_attack_rating(self):
+        for skill, cells in skills.DESC.items():
+            if "StrSkillAlwaysHits" in cells.values():
+                self.assertEqual((skills.SKILL.get(skill, {}).get("ToHit", ""), cells["descatt"]), ("", ""), skill)
+
 
 if __name__ == "__main__":
     unittest.main()

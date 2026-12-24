@@ -395,3 +395,23 @@ Not run in game yet. Each line names the part's off word in classic-rules-off.tx
 | Skeletal mages with Skeleton Mastery 0 and 10 | Their missiles have level 1 and 11 |
 | Raise Skeleton, walk away | The skeletons keep up like the mages (speed 6) |
 | `ltngmastery`: the same with less mana than Nova's full cost | It cannot be cast: 1.06b asks for the full cost |
+
+## Tooltips (#43)
+
+Every line of the 150 class skills was rendered from the built tables at levels 1, 2 and 20 and compared with what the build
+does; item stat lines, gem texts, shrines, the character screen, NPC and quest texts were read against the
+tables and parts. Corrected texts are D2R's own in every language, except the six in patches/080-texts.json, which have all 13.
+None of these has been looked at in the game yet.
+
+- Fire, Cold, Ice, Exploding, Immolation and Freezing Arrow, Poison and Plague Javelin: "Always Hits", no attack rating on the
+  character screen's skill box, and no miss in 50 shots at a monster far above your level. Impale does show one, and can miss.
+- Double Swing takes 2 mana and Frenzy 3 for the whole swing, as their tooltips say; Double Throw takes 1 for each weapon.
+- Prayer and Sanctuary: the mana globe falls by half their cost a second (level 1: 0.5), as the tooltip says.
+- Lightning Mastery shows "Mana Cost: -15%" at level 1; a Lightning skill's own mana line falls by as much.
+- Decrepify and Berserk show "Damage Taken: +50%". Blizzard shows both its cold damage and its plain damage.
+- Fire Golem: a damage line, and a Holy Fire line that stops growing at level 13 with the aura.
+- Blade Mastery names swords only, Skeleton Mastery no revived monsters, Holy Bolt undead only, Lower Resist no maximum
+  resistances. Holy Fire, Holy Freeze and Holy Shock promise nothing for your own attack, Fanaticism no damage.
+- `/help players` says the command has no effect. In another language than English these texts are translated too.
+
+Still not said: Revive's 7 life a level, Enchant's third for missiles (D2R never says it), and radii, which #8 is checking.

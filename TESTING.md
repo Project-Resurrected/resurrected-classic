@@ -48,7 +48,7 @@ Not run:
 | `tools/tests` | Modkit builds and layers the project, the release command refuses what it must, every link in the documents works | Passed, 2026-12-24, Windows |
 | `merge/tests`, `merge/table_gate.py` | Every difference from 1.06b in a ported table is taken or has a reason | Passed, 2026-12-24 |
 | `plugin/build.ps1` | The plugins compile with the pinned SDK and toolkit; the C++ tests pass | Passed, 2026-12-24, toolkit 59af102, PluginSDK 0.4.0 |
-| `parts_test` | All 84 parts on by default, one word each, no two parts at the same bytes. With a game image as its argument it compares the bytes too | Passed, 2026-12-24, blank and on the loader 1.3.1 image |
+| `parts_test` | All 85 parts on by default, one word each, no two parts at the same bytes. With a game image as its argument it compares the bytes too | Passed, 2026-12-24, blank and on the loader 1.3.1 image |
 | `tools/release_candidate.py` on a clean commit | An archive, `manifest.json` and `SHA256SUMS` in `dist/<version>/`; refused with an untracked file | Passed, 2026-12-24, Windows |
 | `classic-plugins-loaded` (in the game) | The three classic-* plugins load and every part says "on" | Passed, 2026-12-24, early build |
 | `classic-create-a`, `-b`, `-hardcore` (in the game) | The five classes, and a Hardcore Barbarian, save as Classic (version byte 1) | Passed, 2026-12-24 |
@@ -236,6 +236,7 @@ reference files.
 | Hand Axe with 10-15% enhanced damage | Shows the percentage, not "+1 to maximum damage" |
 | Save, leave and load twice with those weapons | The damage stays the same, not a point more or less |
 | Arcanna's Sign, then a second Arcanna item | Required level 15, +15 mana, 20% mana regeneration; no set bonus until all four are worn |
+| Speed words (`speedwords`): the tooltips of Steeldriver, Culwen's Point, Magefist and Treads of Cthon, then wear Magefist and open the advanced stats | "Greatly Increased Attack Speed", and its Requirements line below that; "Faster Hit Recovery" and "Faster Block Rate"; "Fastest Cast Rate"; "Fastest Run/Walk"; no number on them and no line twice. The advanced stats still say +20% Faster Cast Rate. Make new items: older ones show no speed line |
 | Complete Sigon set | 12-24 fire damage, attacker takes 12, damage reduced by 7. Nothing with five pieces |
 | Save, leave and load with those items | Every name and number stays |
 
@@ -379,7 +380,8 @@ the smaller table radius; ours print what the skill reaches, so a longer radius 
 
 Every line of the 150 class skills was rendered from the built tables at levels 1, 2 and 20 and compared with what the
 build does; item stat lines, gem texts, shrines, the character screen, NPC and quest texts were read against the tables
-and parts. Corrected texts are D2R's own in every language, except the six in patches/080-texts.json, which have all 13.
+and parts. Corrected texts are D2R's own in every language, except the six in patches/080-texts.json and
+the speed words in patches/090-speed-words.json, which have all 13.
 
 - Fire, Cold, Ice, Exploding, Immolation and Freezing Arrow, Poison and Plague Javelin: "Always Hits", no attack rating
   on the character screen's skill box, and no miss in 50 shots at a monster far above your level. Impale does show one,

@@ -22,7 +22,7 @@ RULES = ("drcap", "monbase", "monresist", "monelem", "monplayers", "minions", "n
 PLUGINS = {
     "classic-rules": tuple(f"{part} on" for part in RULES),
     "classic-maps": ("cowlock on", "portals on", "atma on"),
-    "classic-ui": ("classicmode on", "respec on"),
+    "classic-ui": ("classicmode on", "respec on", "speedwords on"),
 }
 VERSION_BYTE, CLASS_BYTE, STATUS_BYTE = 0xF8, 0x18, 0x14
 CLASSIC, HARDCORE = 1, 0x04

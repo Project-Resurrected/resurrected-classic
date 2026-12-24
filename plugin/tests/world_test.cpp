@@ -1,8 +1,9 @@
-// cowlock: who may open the cow level. portals, atma, respec: where the patched jumps land and what else stays.
+// cowlock: who may open the cow level. portals, atma, respec, speedwords: where the jumps land and what else stays.
 #include "atma.cpp"
 #include "cow_lock.cpp"
 #include "portals.cpp"
 #include "respec.cpp"
+#include "speed_words.cpp"
 
 #include "fake_engine.h"
 
@@ -56,6 +57,10 @@ int main() {
     std::memcpy(&was, entry.expected + 4, 4);
     std::memcpy(&now, entry.bytes + 4, 4);
     check(was == now && entry.rva + 8 + now == 0x114d52, "the respec jump keeps its target");
+
+    const auto& shown = speed_words::Patches[0];
+    check(shown.expected[2] == 0x32 && shown.bytes[2] == 0x30 && std::memcmp(shown.expected + 3, shown.bytes + 3, 3) == 0,
+          "an item lists stats by their priority, and nothing else changes");
 
     check(atma::Patches[0].expected[0] == 0xb0 && atma::Patches[0].bytes[6] == 0, "only Atma's heal flag is cleared");
     return failed;

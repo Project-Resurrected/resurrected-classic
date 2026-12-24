@@ -19,7 +19,7 @@ private and its licence does not allow others to build it ([NOTICE.md](NOTICE.md
 | `merge/` | The 1.06b table converter, its rules (`merge/ports/`) and the table gate ([more](merge/README.md)) |
 | `plugin/classic-rules/` | Rules for host and guests: combat, drops, prices, experience, monster behaviour |
 | `plugin/classic-maps/` | World rules for host and guests: portals, cow level, Atma |
-| `plugin/classic-ui/` | Client only: Classic characters only, no respec |
+| `plugin/classic-ui/` | Client only: Classic characters only, no respec, speed bonuses in words |
 | `plugin/common/` | What the three plugins share: the entry point and checked byte patches |
 | `plugin/loot-filter/loot-filter.dll` | The Project Resurrected loot filter, a client-only plugin, as the binary `pin.json` names |
 | `companions/` | The default loot filter rules and an example |

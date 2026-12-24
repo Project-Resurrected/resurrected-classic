@@ -21,7 +21,7 @@ drops also need 1.06b's treasure classes (#11).
 | Check | Expected |
 | --- | --- |
 | Plugin log | `itemrolls`, `itemquality` and `dropchance` say `on:`; each stays off with its word in the off switch |
-| 200 or more kills in one area with 1 player, then with 4 | Drops from about 20% of plain monsters, then about 80%; never above 90% |
+| 200 or more kills in one area with 1 player, then with 4 | Drops from about 20% of plain monsters, then about 80%; never above 90%, also for a Council Member alone |
 | 1,000 or more normal items from plain level 30 monsters, no magic find | Magic 3.4%, set 1.0%, rare 0.6%, unique 0.1% |
 | The same with 300% magic find on the killer | Magic 13.4%, set 4.0%, rare 2.3%, unique 0.4% |
 | Champions, uniques and act bosses, Acts 1 to 3 | The elite drop is always magic |

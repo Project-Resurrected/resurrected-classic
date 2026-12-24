@@ -2,6 +2,9 @@
 //
 // D2R still has 1.06b's rolls, for items of format 0. An item of a Classic game gets format 2 (0x4050a3) and expansion's
 // rolls, because each branch asks "format < 1". The patches ask "format < 100"; expansion items (100 and more) keep theirs.
+// Two sites have no such branch and change for every item: the unique's level (0x443c66) and superior sockets (0x44356d).
+// The loader sends 1.06b's affix pick, 0x58ce80, to its own copy with the same rules (call at 0x58ae60); it still asks
+// AffixAllowed, so the hook below works for both.
 //   affix    any allowed one up to item level + 2, all equally likely      1.06b D2Common 0x6fdc1bf0
 //   rare     4 to 6 affixes                                                D2Common 0x6fdc2090
 //   sockets  33%, always the type's maximum, plain normal items only       D2Game 0x6fccb680
@@ -21,6 +24,8 @@ constexpr byte_patch::Patch Patches[] = {
     {0x58aca2, "rare", 4, {0x66, 0x83, 0xf8, 0x01}, {0x66, 0x83, 0xf8, 0x64}},
     {0x58acf9, "set pick", 4, {0x66, 0x83, 0xf8, 0x01}, {0x66, 0x83, 0xf8, 0x64}},
     {0x4420bc, "socket count", 4, {0x66, 0x83, 0xf8, 0x01}, {0x66, 0x83, 0xf8, 0x64}},
+    // unchanged, only compared: the call of the loader's copy
+    {0x58ae60, "loader's affix pick", 5, {0xe8, 0xcf, 0x01, 0x8a, 0x03}, {0xe8, 0xcf, 0x01, 0x8a, 0x03}},
     // cmp ax,r13w (1) -> cmp al,100: a failed set roll does not double the durability a second time
     {0x44345e, "failed set", 4, {0x66, 0x41, 0x3b, 0xc5}, {0x3c, 0x64, 0x90, 0x90}},
     // jne -> jmp: a superior item (quality 3) gets no sockets

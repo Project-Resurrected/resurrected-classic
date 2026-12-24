@@ -1,5 +1,6 @@
 // The monster AI parts: each whole think runs against recorders and scripted rolls, and the moves it made are compared.
 #include "ai_bat.cpp"
+#include "ai_brute.cpp"
 #include "ai_claw_viper.cpp"
 #include "ai_fallen_shaman.cpp"
 #include "ai_fetish.cpp"
@@ -417,6 +418,19 @@ void Fetish() {
     Check(g_event.type == 0 && m.c.Memory(0) == FetishRush, "once");
 }
 
+void Brute() {
+    Monster m(3, true);
+    m.Aips({75, 0, 0});
+    m.Run(BruteThink, {74, 0}, "attack4", "a brute strikes");
+    m.Run(BruteThink, {75, 0}, "idle15", "or waits, never circles");
+    m.c.contact = 0;
+    g_life = 60;
+    m.Run(BruteThink, {}, "speed40 run7", "hurt it runs faster");
+    g_life = 10;
+    m.Run(BruteThink, {}, "speed60 run7", "by 60 at most");
+    g_life = 100;
+}
+
 }  // namespace
 
 int main() {
@@ -432,5 +446,6 @@ int main() {
     ClawViper();
     Vampire();
     Fetish();
+    Brute();
     return g_failed;
 }

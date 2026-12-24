@@ -15,6 +15,7 @@ AI_PART(InstallAiPantherWoman);
 AI_PART(InstallAiClawViper);
 AI_PART(InstallAiVampire);
 AI_PART(InstallAiFetish);
+AI_PART(InstallAiBrute);
 #undef AI_PART
 
 #define AI_PARTS \
@@ -28,4 +29,5 @@ AI_PART(InstallAiFetish);
     {"ai-panther-woman", true, InstallAiPantherWoman}, \
     {"ai-claw-viper", true, InstallAiClawViper}, \
     {"ai-vampire", true, InstallAiVampire}, \
-    {"ai-fetish", true, InstallAiFetish},
+    {"ai-fetish", true, InstallAiFetish}, \
+    {"ai-brute", true, InstallAiBrute},

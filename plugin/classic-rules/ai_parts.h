@@ -25,6 +25,7 @@ AI_PART(InstallAiGreaterMummy);
 AI_PART(InstallAiZealot);
 AI_PART(InstallAiMaggotQueen);
 AI_PART(InstallAiWaterWatcher);
+AI_PART(InstallAiSkeletonMage);
 #undef AI_PART
 
 #define AI_PARTS \
@@ -48,4 +49,5 @@ AI_PART(InstallAiWaterWatcher);
     {"ai-greater-mummy", true, InstallAiGreaterMummy}, \
     {"ai-zealot", true, InstallAiZealot}, \
     {"ai-maggot-queen", true, InstallAiMaggotQueen}, \
-    {"ai-water-watcher", true, InstallAiWaterWatcher},
+    {"ai-water-watcher", true, InstallAiWaterWatcher}, \
+    {"ai-skeleton-mage", true, InstallAiSkeletonMage},

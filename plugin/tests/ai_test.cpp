@@ -14,6 +14,7 @@
 #include "ai_panther_woman.cpp"
 #include "ai_pet.cpp"
 #include "ai_sand_raider.cpp"
+#include "ai_skeleton_mage.cpp"
 #include "ai_spider.cpp"
 #include "ai_thorn_hulk.cpp"
 #include "ai_vampire.cpp"
@@ -575,6 +576,24 @@ void WaterWatcher() {
     g_nearDist = -1;
 }
 
+void SkeletonMage() {
+    Monster m(10, false);
+    m.Aips({35});
+    g_nearDist = 10;
+    g_targetDist = 10;
+    m.Run(SkeletonMageThink, {29}, "speed10 close10", "a mage comes closer from 10");
+    m.Run(SkeletonMageThink, {30, 34}, "attack4", "or shoots");
+    m.Run(SkeletonMageThink, {30, 35, 19}, "circle4", "or circles");
+    g_targetDist = 5;
+    m.Run(SkeletonMageThink, {0, 34}, "attack4", "on Normal it never steps back");
+    m.c.difficulty = 2;
+    m.Run(SkeletonMageThink, {49}, "speed25 flee5", "on Hell half the time");
+    g_blocked = true;
+    m.Run(SkeletonMageThink, {49}, "speed25 flee5 attack4", "or shoots when it cannot");
+    g_targetDist = 0;
+    g_nearDist = -1;
+}
+
 }  // namespace
 
 int main() {
@@ -600,5 +619,6 @@ int main() {
     Zealot();
     MaggotQueen();
     WaterWatcher();
+    SkeletonMage();
     return g_failed;
 }

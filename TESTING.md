@@ -326,7 +326,7 @@ the 1st, 100th and 10,000th time it thinks; the byte patches (`ai-greater-mummy`
 | Corrupt Archer beyond 20 tiles | Runs in 9 tiles at a time, in Normal too |
 | Crow nest (Stony Field, Black Marsh, Far Oasis), within 20 | One bird every 100 frames; dies after 6, 8 and 10 |
 | Mummy sarcophagus (Act II tombs), within 25 | One mummy every 125 frames in every difficulty; dies after 17 |
-| Corpulent beside a corpse | Eats it, spits once, then runs 16 |
+| Corpulent with several corpses in its room, some many steps away | Goes to one at random, not the nearest; eats it if one walk gets it there, spits once, then runs 16 |
 | Frog demon at 20 tiles | Stays up; it dives again only beyond 32 |
 | Zakarum priest in reach | Never casts; below 33% life teleports past you |
 | High Council at full life | No Hydra; below 99% Hydra or a heal; below 20% runs, five times at most |

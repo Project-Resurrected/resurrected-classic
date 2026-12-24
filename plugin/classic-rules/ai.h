@@ -76,6 +76,19 @@ using SearchFn = Unit* (*)(Game*, Unit* self, Unit* candidate, Search*) noexcept
 constexpr int32_t SearchNear = 1;        // every unit in the rooms around, through the callback
 constexpr int32_t SearchOwnCorpses = 8;  // dead members of the unit's own group: the last one within radius, and their count (1.06b's 9)
 
+// The engine's area search 0x3b2570 (1.06b D2Common 10396): it takes the units of every room that the square of half-width radius
+// around x, y touches. `keep` replaces the engine's own filter and with it the distance test, in both games.
+struct AreaSearch {
+    Unit** units = nullptr;  // what keep kept; the caller frees it, so a keep that collects for itself returns 0
+    uint64_t count = 0, capacity = 0;
+    void* room = nullptr;
+    int32_t (*keep)(uint8_t dataFlag, Unit* candidate, void* data) noexcept = nullptr;
+    void* data = nullptr;
+    int32_t flags = 0, x = 0, y = 0, radius = 0;
+};
+static_assert(offsetof(AreaSearch, room) == 0x18 && offsetof(AreaSearch, keep) == 0x20 && offsetof(AreaSearch, data) == 0x28);
+static_assert(offsetof(AreaSearch, x) == 0x34 && offsetof(AreaSearch, radius) == 0x3c && sizeof(AreaSearch) == 0x40);
+
 // What a monster tells the others of its group; they read it on their next think.
 struct GroupEvent {
     uint8_t pad00[0x10] {};
@@ -136,6 +149,8 @@ struct Moves {
     int32_t (*distance)(Unit*, Unit*) noexcept;                                                // 0x596720, 6fd36690
     int32_t (*baseClass)(Game*, Unit*) noexcept;                                               // monstats BaseId
     Unit* (*search)(Game*, Unit*, Search*, SearchFn, int32_t kind) noexcept;                   // 0x596340, 6fd37150
+    // How many corpses a Corpulent can eat lie in the rooms its area search takes; sets *corpse to number nth of them.
+    int32_t (*corpses)(Game*, Unit*, int32_t radius, int32_t nth, Unit** corpse) noexcept;     // 0x3b2570, D2Common 10396
     Unit* (*nearest)(Game*, Unit*, int32_t* dist, int32_t* contact) noexcept;                  // 0x595f80, 6fd37d80: target now
     Unit* (*unitById)(Game*, int32_t type, uint32_t id) noexcept;                              // 0x48fe80, 6fd19dc0
     GroupEvent* (*nextEvent)(Unit*) noexcept;                                                  // 0x4a4800, 6fd262c0
@@ -184,6 +199,31 @@ inline void Bind() noexcept {
     bind(move.targetable, 0x3500e0);
     bind(move.distance, 0x596720);
     bind(move.search, 0x596340);
+    move.corpses = [](Game* game, Unit* unit, int32_t radius, int32_t nth, Unit** corpse) noexcept -> int32_t {
+        struct Pick {
+            Game* game;
+            Unit* self;
+            int32_t nth, count;
+            Unit** corpse;
+        } pick {game, unit, nth, 0, corpse};
+        AreaSearch area;
+        area.room = d2r::Engine<void* (*)(Unit*) noexcept>(d2r::rva::UnitRoom)(unit);
+        area.keep = [](uint8_t, Unit* candidate, void* data) noexcept -> int32_t {
+            auto& p = *static_cast<Pick*>(data);
+            Search eatable;  // D2R's test of one corpse, 1.06b 0x6fd339d0; its distance limit stays open
+            d2r::Engine<SearchFn>(0x5baad0)(p.game, p.self, candidate, &eatable);
+            if (eatable.found != nullptr && p.count++ == p.nth) {
+                *p.corpse = candidate;
+            }
+            return 0;
+        };
+        area.data = &pick;
+        area.radius = radius;
+        if (move.position(unit, &area.x, &area.y)) {
+            d2r::Engine<void (*)(uint8_t, AreaSearch*) noexcept>(0x3b2570)(static_cast<uint8_t>(d2r::DataFlag(game)), &area);
+        }
+        return pick.count;
+    };
     bind(move.mode, 0x34ab60);
     bind(move.friendly, 0x2f32d0);
     bind(move.clearLine, 0x597470);

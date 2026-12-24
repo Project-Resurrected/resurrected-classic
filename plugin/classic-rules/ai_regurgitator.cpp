@@ -1,9 +1,9 @@
 // ai-regurgitator: Corpulents (AI Regurgitator, D2R think 0x5b3040) think as in 1.06b D2Game 0x6fd335d0.
 //
-// One eats a corpse it stands beside (one roll in five) or, on aip5, one within 24; it then spits at its target and runs. In
-// 1.06b the corpse's id and the count of tries share one field, so it gives up when its first walk does not reach the corpse.
-// aip1, aip3 and aip5 must be 1.06b's AIParam 1, 3 and 5. 1.06b picks a corpse at random, the engine's search the nearest.
-// 1.09d is the same; the hook site and the corpse search are Resurrected 09's.
+// On one roll in five it goes to eat a random corpse of its room, or of one that starts within 2; on aip5, of any room within 24.
+// 1.06b's search (0x6fd33679, 0x6fd3376e) takes whole rooms: its own filter 0x6fd339d0 tests no distance. A Corpulent that has
+// eaten spits at its target and runs. In 1.06b the corpse's id and the count of tries share one field, so it gives up when its first walk does not reach the corpse.
+// aip1, aip3 and aip5 must be 1.06b's AIParam 1, 3 and 5. 1.09d is the same; the hook site is Resurrected 09's.
 #include "ai.h"
 
 namespace {
@@ -12,11 +12,12 @@ using namespace ai;
 
 Think g_regurgitator = nullptr;
 
-auto CorpseWithin(Game* game, Unit* unit, int32_t radius) noexcept -> Unit* {
-    Search corpse;
-    corpse.dist = radius * radius;  // D2R's callback compares squares
-    move.search(game, unit, &corpse, d2r::Engine<SearchFn>(0x5baad0), SearchNear);
-    return corpse.found;
+auto RandomCorpse(Game* game, Unit* unit, int32_t radius) noexcept -> Unit* {
+    Unit* corpse = nullptr;
+    if (const int32_t count = move.corpses(game, unit, radius, -1, &corpse); count > 0) {
+        move.corpses(game, unit, radius, move.roll(unit, static_cast<uint32_t>(count)), &corpse);
+    }
+    return corpse;
 }
 
 void RegurgitatorThink(Game* game, Unit* unit, Context* c) noexcept {
@@ -39,14 +40,14 @@ void RegurgitatorThink(Game* game, Unit* unit, Context* c) noexcept {
         move.wander(game, unit, 8);
     };
     if (state == Free) {
-        Unit* corpse = CorpseWithin(game, unit, 2);
+        Unit* corpse = RandomCorpse(game, unit, 2);
         if (corpse != nullptr && Chance(unit, 20)) {
             walkTo(corpse);
             return;
         }
     }
     if (Chance(unit, c->Aip(5)) && state == Free) {
-        if (Unit* corpse = CorpseWithin(game, unit, 24); corpse != nullptr) {
+        if (Unit* corpse = RandomCorpse(game, unit, 24); corpse != nullptr) {
             walkTo(corpse);
         } else {
             giveUp();

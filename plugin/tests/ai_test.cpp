@@ -51,6 +51,11 @@ bool g_inMelee = false;
 int32_t g_level = 0;     // of any skill
 std::vector<int32_t> g_states;
 Search g_found;  // what a search finds
+struct Corpse {
+    Unit* unit;
+    int32_t radius;  // the smallest search that takes its room
+};
+std::vector<Corpse> g_corpses;
 int32_t g_class = 0;
 Unit* g_owner = nullptr;
 int32_t g_targetDist = 0;  // to any unit that is no group member
@@ -114,6 +119,15 @@ void Record() {
     move.search = [](Game*, Unit*, Search* out, SearchFn, int32_t) noexcept {
         *out = g_found;
         return g_found.found;
+    };
+    move.corpses = [](Game*, Unit*, int32_t radius, int32_t nth, Unit** corpse) noexcept {
+        int32_t count = 0;
+        for (const Corpse& c : g_corpses) {
+            if (c.radius <= radius && count++ == nth) {
+                *corpse = c.unit;
+            }
+        }
+        return count;
     };
     move.tellGroup = [](Game*, Unit*, GroupEvent* event) noexcept { Log("tell", event->type); };
     // a member's "unit" is its row in g_group; any other unit has the states of g_states
@@ -696,17 +710,24 @@ void Frog() {
 }
 
 void Regurgitator() {
-    alignas(8) uint8_t corpse[0x200] {};
+    alignas(8) uint8_t corpse[0x200] {}, other[0x200] {};
     *reinterpret_cast<int32_t*>(corpse + d2r::rva::UnitIdField) = 77;
+    *reinterpret_cast<int32_t*>(other + d2r::rva::UnitIdField) = 78;
     Monster m(9, false);
     m.Aips({70, 50, 40, 0, 3});
     m.Skills({214}, S1);
     m.Run(RegurgitatorThink, {3, 39}, "approach0", "no corpse: a Corpulent walks on");
     m.Run(RegurgitatorThink, {3, 40}, "idle8", "or waits");
     m.Run(RegurgitatorThink, {2}, "wander8", "a far search without a corpse");
-    g_found.found = reinterpret_cast<Unit*>(corpse);
-    m.Run(RegurgitatorThink, {20, 2}, "close1", "one in five eats beside it, aip5 looks further");
+    g_corpses = {{reinterpret_cast<Unit*>(corpse), 24}, {reinterpret_cast<Unit*>(other), 24}};
+    m.Run(RegurgitatorThink, {2, 0}, "close1", "aip5 looks in the rooms within 24");
     Check(m.c.Memory(0) == 2 && m.c.Memory(1) == 77, "it remembers the corpse");
+    m.c.Memory(0) = 0;
+    m.Run(RegurgitatorThink, {2, 1}, "close1", "for one at random");
+    Check(m.c.Memory(1) == 78, "the second");
+    m.c.Memory(0) = 0;
+    g_corpses = {{reinterpret_cast<Unit*>(corpse), 2}};
+    m.Run(RegurgitatorThink, {0, 20, 2, 0}, "close1", "one in five eats in its own room, aip5 looks further");
     g_targetDist = 2;
     m.Run(RegurgitatorThink, {99}, "idle8", "it has arrived");
     m.Run(RegurgitatorThink, {99}, "cast214/8", "it eats");
@@ -715,16 +736,16 @@ void Regurgitator() {
     m.c.contact = 0;
     m.Run(RegurgitatorThink, {99}, "attack5", "then spits");
     m.Run(RegurgitatorThink, {99}, "flee16", "and runs");
-    m.Run(RegurgitatorThink, {19}, "close1", "the corpse beside it");
+    m.Run(RegurgitatorThink, {0, 19}, "close1", "the corpse in its room");
     g_targetDist = 3;
     m.Run(RegurgitatorThink, {99}, "wander8", "not reached in one walk: it gives up");
-    m.Run(RegurgitatorThink, {19}, "close1", "again");
+    m.Run(RegurgitatorThink, {0, 19}, "close1", "again");
     g_targetDist = 2;
     m.Run(RegurgitatorThink, {99}, "idle8", "arrived");
     g_mode = 1;
     m.Run(RegurgitatorThink, {99}, "wander8", "the corpse is gone");
     g_mode = 12;
-    g_found = {};
+    g_corpses.clear();
     g_targetDist = 0;
     m.c.contact = 1;
     m.Run(RegurgitatorThink, {3, 69}, "attack4", "in reach it strikes");

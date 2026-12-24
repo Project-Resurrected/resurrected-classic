@@ -2,7 +2,9 @@
 //
 // One that fades in from afar always shoots lightning next. One that fades in beside its target always strikes, or shoots on aip1
 // if the target has walked off. In D2R a target that moved turns the blow into another roll and often into flight. Everything else
-// is the same code, their rare circle in formation too, so the hook only sets what D2R's think takes for the state and the reach.
+// is the same code, so the hook only sets what D2R's think takes for the state and the reach.
+// Their rare circle in formation needs exactly four Gloams in the rooms within 32. Both searches (0x6fd2e1c3, 0x5b9202) have their
+// own filter without a distance test (0x6fd2e8c0, 0x5badd0), so 32 means the same in both.
 // aip1-3 must be 1.06b's AIParam 1-3. 1.09d is the same.
 #include "ai.h"
 

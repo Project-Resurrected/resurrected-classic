@@ -31,6 +31,7 @@ AI_PART(InstallAiFingerMage);
 AI_PART(InstallAiFrog);
 AI_PART(InstallAiRegurgitator);
 AI_PART(InstallAiZakarumPriest);
+AI_PART(InstallAiHighCouncil);
 #undef AI_PART
 
 #define AI_PARTS \
@@ -60,4 +61,5 @@ AI_PART(InstallAiZakarumPriest);
     {"ai-finger-mage", true, InstallAiFingerMage}, \
     {"ai-frog", true, InstallAiFrog}, \
     {"ai-regurgitator", true, InstallAiRegurgitator}, \
-    {"ai-zakarum-priest", true, InstallAiZakarumPriest},
+    {"ai-zakarum-priest", true, InstallAiZakarumPriest}, \
+    {"ai-high-council", true, InstallAiHighCouncil},

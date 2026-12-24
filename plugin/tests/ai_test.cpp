@@ -9,6 +9,7 @@
 #include "ai_finger_mage.cpp"
 #include "ai_frog.cpp"
 #include "ai_greater_mummy.cpp"
+#include "ai_high_council.cpp"
 #include "ai_maggot_queen.cpp"
 #include "ai_maggot_young.cpp"
 #include "ai_mephisto.cpp"
@@ -733,6 +734,37 @@ void ZakarumPriest() {
     g_line = true;
 }
 
+void HighCouncil() {
+    Monster m(8, false);
+    m.Aips({65, 4, 30, 20});
+    m.Skills({62, 179}, S1);
+    m.Run(HighCouncilThink, {3}, "approach7", "a member at full life never casts");
+    g_life = 98;
+    m.Run(HighCouncilThink, {3}, "idle8", "a hurt one stops on aip2");
+    m.Run(HighCouncilThink, {39}, "cast62/8", "for a Hydra");
+    m.c.Memory(0) = 2;
+    m.Run(HighCouncilThink, {40}, "idle12", "with nobody to heal he waits");
+    m.c.Memory(0) = 2;
+    g_found.found = m.c.target;
+    m.Run(HighCouncilThink, {79}, "cast179/8", "or heals");
+    g_found = {};
+    m.c.Memory(0) = 2;
+    m.c.contact = 1;
+    m.Run(HighCouncilThink, {}, "flee6", "reached while casting he steps away");
+    m.c.Memory(0) = 0;
+    m.Run(HighCouncilThink, {64}, "attack4", "in reach he strikes");
+    m.Run(HighCouncilThink, {65, 29}, "attack8", "or shoots");
+    m.Run(HighCouncilThink, {65, 30, 4}, "idle12", "or waits");
+    m.Run(HighCouncilThink, {}, "attack8", "and then shoots for sure");
+    g_life = 19;
+    m.c.contact = 0;
+    for (int i = 0; i < 5; ++i) {
+        m.Run(HighCouncilThink, {4}, "flee6 delay32", "below 20% life he runs");
+    }
+    m.Run(HighCouncilThink, {4}, "wander12", "five times at most");
+    g_life = 100;
+}
+
 }  // namespace
 
 int main() {
@@ -764,5 +796,6 @@ int main() {
     Frog();
     Regurgitator();
     ZakarumPriest();
+    HighCouncil();
     return g_failed;
 }

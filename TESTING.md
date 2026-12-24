@@ -48,6 +48,12 @@ levels 1, 10 and 20 (merge/skill_damage.py). In game, look at the skill panel an
 | Charged Strike, level 1 and 20 | Three bolts at both, 2-4 and 40-42 |
 | Decoy | The Amazon's own maximum life, no resistances |
 | Valkyrie, level 2 | 20% more life and damage, 5% defense and attack rating; can be cast again at once |
+| Iron Maiden from an Oblivion Knight on the player, level 1 to 3 | 20%, 22% and 25% of the player's hit; monsters cursed by a Necromancer 200%, 225% and 250% |
+| Telekinesis and Blessed Hammer panels | "Magic Damage" and plain "Damage" |
+| Poison Javelin and Plague Javelin, level 1 and 20 | 9-14 and 98-103 poison damage over 3 seconds |
+| Poison Dagger, level 1 and 20 | 7-15 over 4 seconds and 168-217 over 23 |
+| Poison Explosion, level 1 and 20 | 25-50 over 4 seconds and 120-240 over 19 |
+| Poison Nova, level 1 and 20 | 50-75 over 8 seconds and 145-217 over 23 |
 | Raise Skeleton and Raise Skeletal Mage, level 5 | Five of each |
 | Skeletons with Skeleton Mastery 1 | 7 more life, 2 more damage; mages keep their life |
 | Iron Golem, level 1 and 2 | No thorns, then 150% |
@@ -59,4 +65,10 @@ levels 1, 10 and 20 (merge/skill_damage.py). In game, look at the skill panel an
 | Sword Mastery 1 and 20 | Swords only: +28% damage and attack rating, 2% critical hit; then +123%, +180%, 40% |
 | Berserk, level 1 | +56% damage and attack rating |
 | Whirlwind, level 1 | -50% damage |
+| Exploding Arrow | The blast reaches as far as Fire Ball's; Freezing Arrow's reaches farther |
+| Lightning spire, trap that casts Nova | 1-20 lightning damage at level 1, 7 more a level |
+| Vampire's meteor | The fire it leaves does Meteor's fire damage, 14-18 and 6 a level at a quarter point |
+| Megademon's breath | A Fetish Shaman's, 2-4 and 2 a level; the levels 2, 3, 4 come with #11 |
+| Countess's fire wall | The sides burn 3.6 seconds, the middle 40 |
+| Claw viper's charge | Double damage at level 1 and 25% more a level (levels 1 to 5 come with #11), at charge speed |
 | Monsters with missiles (Quill Rat, Skeleton Archer, Carver Shaman), all difficulties | They hurt: their missiles carry 1.06b's own damage |

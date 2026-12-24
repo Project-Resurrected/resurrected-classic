@@ -15,6 +15,9 @@ LEVELS = (1, 10, 20)
 BRACKETS = (8, 16, 22, 28)  # D2R's per-level cells: levels 2-8, 9-16, 17-22, 23-28, 29 on
 LENGTH_BRACKETS = (8, 16)
 FIRST_POINT = {93, 98, 205, 231, 232}  # 1.06b missiles whose lightning minimum is always 1 (D2Game 0x6fcce505)
+# D2R-only missile: the 1.06b row that does the same monster's damage
+SAME_DAMAGE = {643: ("skills", 48), 675: ("missiles", 144), 676: ("skills", 36), 677: ("skills", 15), 678: ("skills", 48),
+               681: ("missiles", 240)}
 IN_CODE = {45: (75, 5), 139: (30, 5), 194: (150, 0)}  # length from Param cells: Ice Blast, Stun, Diablo's cold
 
 
@@ -78,16 +81,31 @@ def skills(source: Table, built: Table) -> list[str]:
     return problems
 
 
+MISSILE_CELLS = ("mindamage", "maxdamage", "levdamage", "elevel", "elevellen")
+
+
 def missiles(source: Table, built: Table) -> list[str]:
     problems, new = [], by_id(built, "*id")
     for i, old in by_id(source, "id").items():
         if num(old["skill"]):  # does the skill's damage
             continue
         for level in LEVELS:
-            want = damage_106b(old, level, i in FIRST_POINT, ("mindamage", "maxdamage", "levdamage", "elevel", "elevellen"))
+            want = damage_106b(old, level, i in FIRST_POINT, MISSILE_CELLS)
             got = damage_d2r(new[i], level, ("mindamage", "maxdamage", "minelev", "maxelev"))
             if want != got:
                 problems.append(f"missiles.{old['missile']}: damage at level {level} is {got}, 1.06b {want}")
+    return problems
+
+
+def copies(reference: Reference, built: Table) -> list[str]:
+    problems, new = [], by_id(built, "*id")
+    for i, (name, same) in SAME_DAMAGE.items():
+        old = by_id(reference.table(name), "id")[same]
+        for level in LEVELS:
+            want = damage_106b(old, level, names=MISSILE_CELLS) if name == "missiles" else damage_106b(old, level)
+            got = damage_d2r(new[i], level, ("mindamage", "maxdamage", "minelev", "maxelev"))
+            if want != got:
+                problems.append(f"missiles.{new[i]['missile']}: damage at level {level} is {got}, 1.06b {want}")
     return problems
 
 
@@ -99,4 +117,6 @@ def check(reference: Reference, built) -> list[str]:
             if path.is_file():
                 table = Table.parse(name, path.read_text("latin-1"))
                 problems += [f"{bank}/{p}" for p in compare(reference.table(name), table)]
+                if name == "missiles":
+                    problems += [f"{bank}/{p}" for p in copies(reference, table)]
     return problems

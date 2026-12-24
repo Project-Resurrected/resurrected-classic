@@ -33,10 +33,10 @@ In game, not run yet. Use a Classic character in a locked slot:
 | `/filter status` in chat, then in the console | `ON`, `classic-default.json`, `rules=1`, `hide=0`, `text=1` |
 | Start a game without touching the label key | Ground labels are off |
 | With the default filter, drop yps and wms | Normal labels |
-| Copy companions/examples/hide-potions.json to the config/filter folder, set `selected_filter = "filter/hide-potions.json"`, `/filter reload` | `/filter status` shows `rules=1`, `hide=1` |
+| Close the game, copy companions/examples/hide-potions.json to the config/filter folder, set `selected_filter = "filter/hide-potions.json"`, start the game | `/filter status` shows `rules=1`, `hide=1` |
 | Drop an Antidote Potion (yps) and a Thawing Potion (wms) | No label, no model, a click does not pick them up |
 | Hold Ctrl | Both show and can be picked up |
 | `/filter off`, then `/filter on` | The potions show, then hide again |
-| Back on `filter/classic-default.json`, drop a Ruby (gsr) and a Perfect Skull (skz) | Violet name, RGB 200, 120, 255 |
+| Close the game, set `filter/classic-default.json` again, start it, drop a Ruby (gsr) and a Perfect Skull (skz) | Violet name, RGB 200, 120, 255 |
 | Drop a Ring, a Cap and gold | Normal labels; gold is picked up by walking over it |
 | 30 or more drops on one screen, 10 minutes | No crash, no flicker |

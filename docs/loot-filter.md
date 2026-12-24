@@ -10,7 +10,7 @@ If your own filter hides items, hold **Ctrl** to see and pick them up. Gold is a
 [hide-potions.json](../companions/examples/hide-potions.json) is a small example that hides two potions; it is not installed.
 
 **Your own filter:** put a `.json` file in `mods/ResurrectedClassic/d2rloader/config/filter/` and name it in
-`selected_filter` in `d2rloader/config/loot-filter.toml`. An edited filter reloads by itself, or with Ctrl+Shift+F9.
+`selected_filter` in `d2rloader/config/loot-filter.toml`, then restart the game. An edited filter reloads by itself, or with Ctrl+Shift+F9.
 Do not edit `classic-default.json`: installing the mod replaces it. Copy it instead.
 
 ```json

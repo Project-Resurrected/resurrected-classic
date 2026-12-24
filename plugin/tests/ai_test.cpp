@@ -16,6 +16,7 @@
 #include "ai_panther_javelin.cpp"
 #include "ai_panther_woman.cpp"
 #include "ai_pet.cpp"
+#include "ai_regurgitator.cpp"
 #include "ai_sand_raider.cpp"
 #include "ai_skeleton_mage.cpp"
 #include "ai_spider.cpp"
@@ -672,6 +673,41 @@ void Frog() {
     m.Run(FrogThink, {}, "d2r0", "under water D2R's code decides");
 }
 
+void Regurgitator() {
+    alignas(8) uint8_t corpse[0x200] {};
+    *reinterpret_cast<int32_t*>(corpse + d2r::rva::UnitIdField) = 77;
+    Monster m(9, false);
+    m.Aips({70, 50, 40, 0, 3});
+    m.Skills({214}, S1);
+    m.Run(RegurgitatorThink, {3, 39}, "approach0", "no corpse: a Corpulent walks on");
+    m.Run(RegurgitatorThink, {3, 40}, "idle8", "or waits");
+    m.Run(RegurgitatorThink, {2}, "wander8", "a far search without a corpse");
+    g_found.found = reinterpret_cast<Unit*>(corpse);
+    m.Run(RegurgitatorThink, {20, 2}, "close1", "one in five eats beside it, aip5 looks further");
+    Check(m.c.Memory(0) == 2 && m.c.Memory(1) == 77, "it remembers the corpse");
+    g_targetDist = 2;
+    m.Run(RegurgitatorThink, {99}, "idle8", "it has arrived");
+    m.Run(RegurgitatorThink, {99}, "cast214/8", "it eats");
+    m.c.contact = 1;
+    m.Run(RegurgitatorThink, {99}, "flee8", "full and in reach it backs off");
+    m.c.contact = 0;
+    m.Run(RegurgitatorThink, {99}, "attack5", "then spits");
+    m.Run(RegurgitatorThink, {99}, "flee16", "and runs");
+    m.Run(RegurgitatorThink, {19}, "close1", "the corpse beside it");
+    g_targetDist = 3;
+    m.Run(RegurgitatorThink, {99}, "wander8", "not reached in one walk: it gives up");
+    m.Run(RegurgitatorThink, {19}, "close1", "again");
+    g_targetDist = 2;
+    m.Run(RegurgitatorThink, {99}, "idle8", "arrived");
+    g_mode = 1;
+    m.Run(RegurgitatorThink, {99}, "wander8", "the corpse is gone");
+    g_mode = 12;
+    g_found = {};
+    g_targetDist = 0;
+    m.c.contact = 1;
+    m.Run(RegurgitatorThink, {3, 69}, "attack4", "in reach it strikes");
+}
+
 }  // namespace
 
 int main() {
@@ -701,5 +737,6 @@ int main() {
     PantherJavelin();
     FingerMage();
     Frog();
+    Regurgitator();
     return g_failed;
 }

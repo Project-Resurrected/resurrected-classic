@@ -9,3 +9,4 @@
 - A player's physical resistance caps at 95 percent, as in 1.06b. Monsters are not covered yet.
 - Skills and missiles from 1.06b: damage, mana, masteries and auras; no synergies, no casting delays. Lightning Mastery makes the skills of its tab cheaper.
 - The bolts of cantors, vampires, Mephisto and Doom Knights grow with the monster's level.
+- Freezing Arrow's blast carries the bow's damage, and Multiple Shots bosses fire 3 or 5 missiles, Lightning Enchanted bolts included. Fist of the Heavens can be cast without a target. Skeletal mages' missiles and the skeletons' speed follow 1.06b.

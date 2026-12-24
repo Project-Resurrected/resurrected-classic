@@ -35,6 +35,12 @@ Not run in game yet. Each line names the part's off word in classic-rules-off.tx
 | `monsterbolts`: Mephisto's ice bolt in Normal and Hell (level 26 and 76) | 87-93 and 237-243 cold damage, and 28-29 and 78-79 physical |
 | `monsterbolts`: a Doom Knight's fire bolt in Normal and Hell (level 27 and 77) | 57-63 and 157-163 |
 | `mercmaiden`: a mercenary cursed by an Oblivion Knight's Iron Maiden hits | The mercenary takes back 200% to 250% of the damage dealt, the player a tenth of that |
+| `freezearrow`: Freezing Arrow into a close group | Everyone in the blast takes the bow's damage and the cold, the struck monster once; Exploding Arrow gives the bow's damage only to the struck one |
+| `multishot`: several Multiple Shots bosses that shoot | Some always fire 3 missiles, the others always 5; every missile that hits is visible |
+| A boss with Multiple Shots and Lightning Enchanted, hit it | Its charged bolts are multiplied too, and all of them are visible |
+| Fist of the Heavens on empty ground | The cast plays, nothing falls and no mana is taken |
+| Skeletal mages with Skeleton Mastery 0 and 10 | Their missiles have level 1 and 11 |
+| Raise Skeleton, walk away | The skeletons keep up like the mages (speed 6) once 1.06b's monster speeds are in; without the port they crawl at 3 |
 | `ltngmastery`: the same with less mana than Nova's full cost | It cannot be cast: 1.06b asks for the full cost |
 
 ## Skill tables (#8)

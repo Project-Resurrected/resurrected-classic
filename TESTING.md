@@ -48,7 +48,7 @@ Not run:
 | `tools/tests` | Modkit builds and layers the project, the release command refuses what it must, every link in the documents works | Passed, 2026-12-24, Windows |
 | `merge/tests`, `merge/table_gate.py` | Every difference from 1.06b in a ported table is taken or has a reason | Passed, 2026-12-24 |
 | `plugin/build.ps1` | The plugins compile with the pinned SDK and toolkit; the C++ tests pass | Passed, 2026-12-24, toolkit 59af102, PluginSDK 0.4.0 |
-| `parts_test` | All 84 parts on by default, one word each, no two parts at the same bytes. With a game image as its argument it compares the bytes too | Passed, 2026-12-24, blank and on the loader 1.3.1 image |
+| `parts_test` | All 87 parts on by default, one word each, no two parts at the same bytes. With a game image as its argument it compares the bytes too | Passed, 2026-12-24, blank and on the loader 1.3.1 image |
 | `tools/release_candidate.py` on a clean commit | An archive, `manifest.json` and `SHA256SUMS` in `dist/<version>/`; refused with an untracked file | Passed, 2026-12-24, Windows |
 | `classic-plugins-loaded` (in the game) | The three classic-* plugins load and every part says "on" | Passed, 2026-12-24, early build |
 | `classic-create-a`, `-b`, `-hardcore` (in the game) | The five classes, and a Hardcore Barbarian, save as Classic (version byte 1) | Passed, 2026-12-24 |
@@ -201,6 +201,17 @@ Unit tests: plugin/tests/combat_test.cpp and sequences_test.cpp.
 | sequences | The skills above in both graphics modes | No jump in the animation; count the stabs HD draws for Jab | HD draws three stabs |
 | absorborder | Energy Shield, 75% fire resistance, one fire hit | Mana pays for a share of the resisted hit | About four times the mana |
 | (all) | Host and guest over TCP/IP, attack and cast with 100% speed on both; the guest uses Jab, Frenzy and Lightning | Both see the same animation speed and the hits on the same frame | - |
+
+## Movement and stash gold (#55)
+
+One session. `movespeed`, `charge` and `stashgold` are the off words. Without `movespeed` the table's 7 and 11 count in full.
+
+| Do | Expected |
+| --- | --- |
+| Without gear, walk and then run 20 tiles (100 subtiles) in a straight line; again with +30% faster run/walk; a guest watches | 12.2 and 6.9 seconds, with the item 8.7 and 5.6 (D2R: 10.7 and 7.1). No jumping back on either screen |
+| Paladin, Charge over 20 tiles; Barbarian, a far Leap | Charge is a third faster than running, not two and a half times. Leap is a little faster than running and lands on its target |
+| Level 25, deposit more than the stash takes | The stash shows a maximum of 150,000 and stops there |
+| Level 25 with 700,000 in the stash: save and reload, try to deposit, withdraw 10,000, buy something the carried gold does not pay | 700,000 after the reload, no deposit, 690,000, and then less by the rest of the price; never 0 |
 
 ## Monsters, drops and mercenaries (#11)
 

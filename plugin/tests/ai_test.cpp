@@ -1,4 +1,5 @@
 // The monster AI parts: each whole think runs against recorders and scripted rolls, and the moves it made are compared.
+#include "ai_bat.cpp"
 #include "ai_fetish_shaman.cpp"
 #include "ai_mephisto.cpp"
 #include "ai_oblivion_knight.cpp"
@@ -16,6 +17,7 @@ std::string g_log;
 std::vector<int32_t> g_rolls;
 int32_t g_life = 100;
 bool g_blocked = false;  // the next walking move cannot start
+bool g_inMelee = false;
 int32_t g_level = 0;     // of any skill
 std::vector<int32_t> g_states;
 Search g_found;  // what a search finds
@@ -45,11 +47,13 @@ void Record() {
     };
     move.lifePercent = [](Unit*) noexcept { return g_life; };
     move.idle = [](Game*, Unit*, int32_t frames) noexcept { Log("idle", frames); };
+    move.delay = [](Game*, Unit*, int32_t frames) noexcept { Log("delay", frames); };
     move.attack = [](Game*, Unit*, int32_t mode, Unit*) noexcept { Log("attack", mode); };
     move.speed = [](Unit*, int32_t, int32_t percent, uint8_t steps) noexcept { Log("speed", percent + steps); };
     move.approach = [](Game*, Unit*, Unit*, int32_t mode) noexcept { return Walk("approach", mode); };
     move.flee = [](Game*, Unit*, Unit*, uint8_t dist, int32_t) noexcept { return Walk("flee", dist); };
     move.circle = [](Game*, Unit*, Unit*, uint8_t dist, int32_t) noexcept { return Walk("circle", dist); };
+    move.wander = [](Game*, Unit*, uint8_t dist) noexcept { return Walk("wander", dist); };
     move.chase = [](Game*, Unit*, Unit*, uint8_t dist, int32_t) noexcept { return Walk("chase", dist); };
     move.cast = [](Game*, Unit*, uint8_t mode, int32_t skill, Unit*, int32_t, int32_t, uint8_t) noexcept {
         Log(("cast" + std::to_string(skill) + "/").c_str(), mode);
@@ -74,6 +78,7 @@ void Record() {
         return m != nullptr ? m->blessed : std::find(g_states.begin(), g_states.end(), state) != g_states.end();
     };
     move.dead = [](Unit* unit) noexcept -> int32_t { return member(unit)->dead; };
+    move.inMelee = [](Unit*) noexcept -> int32_t { return g_inMelee; };
     move.targetable = [](Unit*) noexcept { return 1; };
     move.distance = [](Unit*, Unit* to) noexcept { return member(to)->dist; };
     move.baseClass = [](Game*, Unit* unit) noexcept { return member(unit)->baseClass; };
@@ -211,6 +216,35 @@ void Pet() {
     Check(PetFollowMode({5, 6, 24, 2, false, true}) == WalkAside, "or walking along");
 }
 
+void Bat() {
+    Monster m(6, false);
+    m.Run(BatThink, {}, "attack10 delay8", "a bat rises");
+    m.Run(BatThink, {79}, "attack11 delay1", "hovers a frame");
+    g_life = 49;
+    m.Run(BatThink, {80}, "attack11 delay1", "also when weak and further than 5");
+    g_life = 50;
+    m.Run(BatThink, {80}, "attack9", "and comes in on 80");
+    g_life = 34;
+    m.Run(BatThink, {32}, "flee12", "below 35% life it flees");
+    m.Run(BatThink, {}, "attack10 delay8", "and rises again");
+    g_inMelee = true;
+    m.Run(BatThink, {}, "attack9", "in melee it needs no roll");
+    g_inMelee = false;
+    m.c.Memory(1) = 20;
+    m.Run(BatThink, {24}, "wander6", "it flees 20 times at most");
+    m.c.dist = 8;
+    m.Run(BatThink, {25}, "idle30", "from 8 on it waits");
+    m.c.dist = 7;
+    m.Run(BatThink, {25}, "approach0", "nearer it attacks");
+    m.Run(BatThink, {}, "approach0", "once in reach");
+    m.c.contact = 1;
+    m.Run(BatThink, {49}, "attack5", "with one blow");
+    m.Run(BatThink, {50, 33, 65}, "attack4", "or the other");
+    m.Run(BatThink, {50, 32}, "flee12", "or flees");
+    Check(m.c.Memory(0) == BatCircle, "to circle again");
+    g_life = 100;
+}
+
 }  // namespace
 
 int main() {
@@ -219,5 +253,6 @@ int main() {
     OblivionKnight();
     FetishShaman();
     Pet();
+    Bat();
     return g_failed;
 }

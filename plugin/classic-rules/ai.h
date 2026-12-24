@@ -85,11 +85,13 @@ struct Moves {
     int32_t (*roll)(Unit*, uint32_t below) noexcept;                                           // [0, below) from the unit's seed
     int32_t (*lifePercent)(Unit*) noexcept;                                                    // 0x34a220
     void (*idle)(Game*, Unit*, int32_t frames) noexcept;                                       // 0x4a6d10, 6fd26fd0
+    void (*delay)(Game*, Unit*, int32_t frames) noexcept;                                      // 0x4a6e50, 6fd27030: next think only
     void (*attack)(Game*, Unit*, int32_t mode, Unit* target) noexcept;                         // 0x4a78e0, 6fd26e20
     void (*speed)(Unit*, int32_t type, int32_t percent, uint8_t steps) noexcept;               // 0x4a7270, 6fd270d0
     int32_t (*approach)(Game*, Unit*, Unit* target, int32_t mode) noexcept;                    // 0x4a8740, 6fd27120
     int32_t (*flee)(Game*, Unit*, Unit* from, uint8_t dist, int32_t flag) noexcept;            // 0x4a7df0, 6fd273e0
     int32_t (*circle)(Game*, Unit*, Unit* around, uint8_t dist, int32_t flag) noexcept;        // 0x4a7f70, 6fd27770
+    int32_t (*wander)(Game*, Unit*, uint8_t dist) noexcept;                                    // 0x4a8320, 6fd27560
     int32_t (*chase)(Game*, Unit*, Unit* target, uint8_t dist, int32_t flag) noexcept;         // 0x4a8090, 6fd27610
     uint8_t (*cast)(Game*, Unit*, uint8_t mode, int32_t skill, Unit* target, int32_t x, int32_t y, uint8_t) noexcept;  // 0x4a7bc0, 6fd26f00
     void (*castSequence)(Game*, Unit*, int32_t skill, Unit* target, int32_t x, int32_t y) noexcept;     // 0x4a7cf0, 6fd26ea0
@@ -98,6 +100,7 @@ struct Moves {
     int32_t (*hasState)(Unit*, int32_t state) noexcept;                                        // 0x3351b0
     void (*setState)(Unit*, int32_t state, int32_t on) noexcept;                               // 0x3354c0
     int32_t (*dead)(Unit*) noexcept;                                                           // 0x3af150, 6fd1b4e0
+    int32_t (*inMelee)(Unit*) noexcept;                                                        // 0x597450, 6fd37ed0: another unit is
     int32_t (*targetable)(Unit*) noexcept;                                                     // 0x3500e0
     int32_t (*distance)(Unit*, Unit*) noexcept;                                                // 0x596720, 6fd36690
     int32_t (*baseClass)(Game*, Unit*) noexcept;                                               // monstats BaseId
@@ -114,11 +117,13 @@ inline void Bind() noexcept {
     const auto bind = [](auto& fn, uint64_t rva) noexcept { fn = d2r::Engine<std::remove_reference_t<decltype(fn)>>(rva); };
     bind(move.lifePercent, 0x34a220);
     bind(move.idle, 0x4a6d10);
+    bind(move.delay, 0x4a6e50);
     bind(move.attack, 0x4a78e0);
     bind(move.speed, 0x4a7270);
     bind(move.approach, 0x4a8740);
     bind(move.flee, 0x4a7df0);
     bind(move.circle, 0x4a7f70);
+    bind(move.wander, 0x4a8320);
     bind(move.chase, 0x4a8090);
     bind(move.cast, 0x4a7bc0);
     bind(move.castSequence, 0x4a7cf0);
@@ -126,6 +131,7 @@ inline void Bind() noexcept {
     bind(move.hasState, 0x3351b0);
     bind(move.setState, 0x3354c0);
     bind(move.dead, 0x3af150);
+    bind(move.inMelee, 0x597450);
     bind(move.targetable, 0x3500e0);
     bind(move.distance, 0x596720);
     bind(move.search, 0x596340);

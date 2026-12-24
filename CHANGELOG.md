@@ -9,3 +9,4 @@
 - A player's physical resistance caps at 95 percent, as in 1.06b. Monsters are not covered yet.
 - Monsters, champions, uniques, act bosses, their drops, experience above level 75 and mercenaries from 1.06b.
 - Monster thinks read 1.06b's numbers, bosses cast at 1.06b's skill levels, and only monsters with a shield, Diablo and the first Doom Knight block.
+- Monster hits, champions, enchanted uniques, their explosions, hit recovery and usable corpses follow 1.06b.

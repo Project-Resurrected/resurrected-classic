@@ -12,7 +12,7 @@ SAME = {
     **dict.fromkeys(("SandRaider", "PantherWoman", "ClawViper", "Vampire", "PinHead", "Tentacle", "TentacleHead", "PantherJavelin",
                      "SandMaggot", "SkeletonBow"), 5),
     **dict.fromkeys(("ThornHulk", "MaggotLarva", "FingerMage", "HighPriest", "SandLeaper", "FlyingScimitar"), 4),
-    **dict.fromkeys(("Brute", "FallenShaman", "ZakarumPriest", "WillOWisp", "GargoyleTrap"), 3),
+    **dict.fromkeys(("Brute", "FallenShaman", "ZakarumPriest", "WillOWisp"), 3),
     **dict.fromkeys(("FetishShaman", "MaggotEgg", "SandMaggotQueen"), 2),
     "SkeletonMage": 1,
 }
@@ -52,6 +52,8 @@ THINKS = {  # by AI; a row of its own comes first, by id
     "AbyssKnight": lambda p, d: (40, 80, 90, 10, 6, 1, 70, 32767),  # 0x6fd27e40
     "OblivionKnight": lambda p, d: (6, 25, 500, 50, 80, 30, 30, 9),  # 0x6fd27ff0
     "QuillMother": lambda p, d: (p[1], p[2], p[3], p[3]),  # 0x6fd2fde0
+    "GargoyleTrap": lambda p, d: (p[1], p[2], p[3], p[3]),
+    "FoulCrowNest": lambda p, d: (p[1], _, p[3]),
     "Sarcophagus": lambda p, d: (125, _, 16),  # 0x6fd31050
     "Megademon": lambda p, d: (0, 100 - p[1], 100, 80, 0, 0),  # 0x6fd2d440: 1.06b rolls for the blow, D2R for the fire
     "EvilHole": lambda p, d: (10, 25),  # 0x6fd331e0
@@ -70,7 +72,7 @@ THINKS = {  # by AI; a row of its own comes first, by id
 
 def think_cells(src, d2r, difficulty: int) -> tuple:
     """aip1, aip2 ... as numbers, None where D2R's cell stays."""
-    p = [0] + [int(src[f"aiparam{n}"] or 0) & 0xFF for n in range(1, 6)]  # 1.06b keeps one byte of each (Fog.dll 0x6ff69a1d)
+    p = [0] + [int(src[f"aiparam{n}"] or 0) for n in range(1, 6)]
     if same := SAME.get(d2r["ai"]):
         return tuple(p[1:same + 1])
     think = THINKS.get(d2r["id"]) or THINKS.get(d2r["ai"])

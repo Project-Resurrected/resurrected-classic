@@ -4,6 +4,7 @@
 (D2R 0x3a26c0). D2R reads those cells as signed 16-bit numbers, so a monster with a larger one stays without the flag: its
 cells are the nearest percents of monlvl.
 """
+from fnmatch import fnmatchcase
 from functools import lru_cache
 
 from ai_cells import AIP
@@ -60,8 +61,6 @@ def element(part: str, difficulty: str = ""):
             return ""
         if part in ("mind", "maxd"):
             return cell(src, number(src[f"el{part}"]), "DM", difficulty)
-        if part == "dur":
-            return number(src["eldur"]) & 0xFF  # 1.06b keeps one byte of it (D2Common 0x6fd9619b, read at D2Game 0x6fcd4b3a)
         return {"mode": mode, "type": ELEMENTS[src["eltype"]]}.get(part, src.get(f"el{part}"))
     return take
 
@@ -71,16 +70,38 @@ def skill_names() -> list[str]:
     return [r["skill"] for r in rows(d2r_table("skills"))]
 
 
+COPIES = {"SerpentCharge": "Charge", "MegademonInferno": "FetishInferno"}  # D2R's own rows, with 1.06b's values from ports/skills.py
+
+
 def skill_level(slot: int):
     """1.06b's level where D2R's slot has the same skill (the numbers of 1.06b's skills are D2R's row numbers)."""
     def take(src, d2r):
-        skill = number(src[f"skill{slot}"])
-        return src[f"skill{slot}lvl"] if skill and skill_names()[skill] == d2r[f"skill{slot}"] else d2r[f"sk{slot}lvl"]
+        skill, name = number(src[f"skill{slot}"]), d2r[f"skill{slot}"]
+        return src[f"skill{slot}lvl"] if skill and skill_names()[skill] == COPIES.get(name, name) else d2r[f"sk{slot}lvl"]
     return take
 
 
 def only(monster: str, column: str, value: str):
     return lambda src, d2r: value if d2r["id"] == monster else d2r[column.lower()]
+
+
+# 1.06b stores a cell in the width its loader gives the column (D2Common 0x6fd95710, Fog.dll 0x6ff69a0f): these monstats columns in
+# four bytes, every other number in one, of which only the low byte is left. In levels, superuniques and treasureclass
+# (0x6fd90e10, 0x6fd98e30, 0x6fd98730) no value is too large for its column.
+WIDE = ("a[12]*", "s1*", "m??hp*", "ac", "ac(*", "exp*", "miss*", "skill[1-5]", "velocity", "run", "damageregen", "baseid", "size[xy]",
+        "hittest*")
+
+
+def stored(column: str, value: str) -> str:
+    if value.isdigit() and int(value) > 0xFF and not any(fnmatchcase(column, wide) for wide in WIDE):
+        return str(int(value) & 0xFF)
+    return value
+
+
+def soft_source(reference):
+    """1.06b's `soft` by the id of the monster's row in monstats2."""
+    pairs = zip(rows(reference.table("monstats")), rows(d2r_table("monstats")))
+    return Table("monstats2", ["id", "soft"], [[new["monstatsex"], old["soft"]] for old, new in pairs])
 
 
 def monster_source(reference):
@@ -89,7 +110,7 @@ def monster_source(reference):
     cells = drops(reference)[1]
     names = [name for name in cells[0]]
     return Table(table.name, ["row"] + table.header + [f"tc {n}" for n in names],  # some 1.06b rows have no name: count them too
-                 [["x"] + row + [c[n] for n in names] for row, c in zip(table.records(), cells)])
+                 [["x"] + [stored(column.lower(), value) for column, value in zip(table.header, row)] + [c[n] for n in names] for row, c in zip(table.records(), cells)])
 
 
 RESISTANCES = {"ResDm": "damageresist", "ResMa": "magicresist", "ResFi": "fireresist", "ResLi": "lightresist",
@@ -99,7 +120,8 @@ MOVED = ("restore", "pixheight", "compositedeath", "shadow", "is*", "corpsesel",
          "sh", "s[1-8]", "overlayheight", "height", "size[xy]", "bloodlocal", "light", "nouniqueshift", "neversel", "nomap", "meleerng",
          "a1move", "s[1-4]move", "cmove", "hittest*", "nogfxhittest")
 AI = "1.06b has no such column; #17 read its thinks and names no other value"
-SKILLS = "the same skills, by name; D2R's own copies of some, which its thinks and skill code are built on"
+SKILLS = "the same skills, by name; D2R's own copies of some, which its thinks and skill code are built on (a bolt takes its level "\
+         "from the monster: #8's hook)"
 MISSILES = "the same missiles; traps have their own copies, megademons cast their fire as a skill"
 CLASSIC_OFF = "Terror Zones and Heralds, which D2R keeps out of Classic games"
 CODE = "1.06b has it in code; D2R's Classic value"
@@ -124,6 +146,8 @@ port({
             # A monster blocks with a shield in hand, Diablo and the first Doom Knight without one, the iron wolf never
             # (0x6fcd39e0). D2R tests the same (0x347df9, 1 and 2 in the second cell), so the others' chance does nothing.
             **{f"ToBlock{d}": "toblock" for d in DIFFICULTIES},
+            # Only Critical Strike and deadly strike double a hit (0x6fd1e0b0); D2R gives every monster 5% critical hits.
+            "Crit": always(""),
             "ShieldBlockOverride": lambda src, d2r: {DIABLO: "1", DOOM_KNIGHT: "1", IRON_WOLF: "2"}.get(int(src[ROW]), ""),
             "Velocity": "velocity", "Run": "run", "MinGrp": "mingrp", "MaxGrp": "maxgrp",
             **{f"Party{m}": (lambda c: lambda src, d2r: src[f"{c}grp"] if d2r["minion1"] == d2r["id"] else d2r[f"party{c}"])(m.lower())
@@ -157,7 +181,7 @@ port({
             ROW: "the row's number", "spawncomponents": CODING, "comment": "note", "killable": "differs only on rows neither game spawns",
             **dict.fromkeys(MOVED, "the same values in D2R's monstats2"),
             **dict.fromkeys(("hitclass", "bleed", "light[rgb]"), "sound or picture"),
-            "soft": "D2R clears it on 142 monsters; what 1.06b does with it has not been read",
+            "soft": "in monstats2, below",
             **dict.fromkeys(("deadcollision", "unflatdead", "a2move"), "differs only on turrets, town folk and rows never spawned"),
         },
         new={
@@ -169,12 +193,20 @@ port({
             "flying": CODING, "opendoors": CODING, "boss": CODING, "switchai": CODING,
             "primeevil": "the four act bosses, as 1.06b's code names them (0x6fd1be60)",
             "noaura": "Conviction and the like: not read in 1.06b", "nomultishot": "not read in 1.06b", "zoo": "development flag",
-            "crit": "5% critical hits: 1.06b has no such column and its code has not been read for one",
             "deathdmg": CODING, "cannotdesecrate": CLASSIC_OFF, "cannotherald": CLASSIC_OFF,
             "treasureclassdesecrated*": CLASSIC_OFF, "treasureclassherald*": CLASSIC_OFF,
             "tcquest*": "the quest that chooses TreasureClassQuest, which holds the same class here",
             "splclientend": CODING, "*armitemtype": "what a mercenary may hold: #16", "cannotusetwohandeditems": "what a mercenary may hold: #16",
         },
+    ),
+    "monstats2": Rule(
+        key=("id", "Id"),
+        source=soft_source,
+        # Whose corpse serves Find Potion and Grim Ward (D2Common 0x6fdce730, D2R 0x33a510) and feeds the Corpulents (0x6fd339d0).
+        # Every monster's in 1.06b; D2R leaves out 142: skeletons, wraiths, skeleton mages, Thorned Hulks and so on.
+        cols={"soft": "soft"},
+        new={"*": "looks, sizes and modes: 1.06b's monstats has the same values"},
+        new_rows={"*": "a look no 1.06b monster has"},
     ),
     "monlvl": Rule(
         key=("level", "level"),
@@ -184,7 +216,7 @@ port({
     ),
     "monumod": Rule(
         key=(ROW, ROW),
-        source=lambda reference: Table("monumod", ["row", "constants"], [[str(i), str(CONSTANTS.get(i, ""))] for i in range(22)]),
+        source=lambda reference: Table("monumod", ["row", "constants"], [[str(i), str(CONSTANTS.get(i, ""))] for i in range(32)]),
         cols={"constants": lambda src, d2r: src["constants"] or d2r["constants"]},
         kept={ROW: "the row's number"},
         new={"uniquemod": CODING, "id": CODING, "enabled": CODING, "xfer": CODE, "champion": CODE, "fpick": CODE, "exclude[12]": CODE,
@@ -212,8 +244,10 @@ port({
                for group in ("mon", "nmon", "umon") for i in range(1, 6)},
         },
         kept={
-            "m[0-9]*": "same monsters: D2R names the crow nests that 1.06b's crows bring", "u[0-9]*": "same monsters",
-            "s[0-9]*": "not used by 1.06b's spawn code (D2Common 0x6fdc36d0)", "c[0-9]*": CODING, "ca[0-9]": CODING, "cd[0-9]": CODING,
+            # 1.06b picks crows and puts a nest (the s column) in their place on 21 rolls in 100 (D2Game 0x6fcd4815). D2R names the
+            # nest and takes its `spawn` on the other 79 (0x419fdc), so the lists say the same.
+            "m[0-9]*": "same monsters; D2R names the crows' nests instead", "u[0-9]*": "same monsters",
+            "s[0-9]*": "the crows' nests, which D2R has in the mon and nmon columns", "c[0-9]*": CODING, "ca[0-9]": CODING, "cd[0-9]": CODING,
             "mtot": "both games pick 3 kinds of monster in an area (D2Common 0x6fdc36d0)", "utot": CODING, "monlvl[123]": CODING,
             "size[xy]": "map layout: Tristram and Upper Kurast's neighbour are drawn larger in D2R", ROW: "the row's number",
             "offsety": "where the cow level lies in the world: no difference in play", "monden": "the empty first Harem",
@@ -236,12 +270,14 @@ port({
         kept={ROW: "the row's number"},
         new={"druid": "not in Classic", "assassin": "not in Classic", "warlock": "not in Classic"},
     ),
-})
+}, patched={("monumod", modifier, "constants") for modifier in ("firespike_explode", "suicideminion_explode")})
 
 # Life in hundredths on top: minion x2, champion x4, unique x8 in every difficulty (0x6fcdb910). `strong` and `champion` double
-# attack rating and damage, not on minions (table 0x6fd5f478, 0x6fcdc250). D2R 0x495500 and 0x4961f0 read 10 to 15.
+# attack rating and damage, not on minions (table 0x6fd5f478, 0x6fcdc250). D2R 0x495500 and 0x4961f0 read 10 to 15; the part
+# `championdamage` keeps a champion's lowest damage. 16 to 21 and 28 to 33 (the last two in patches/110) are the shares of a level table that D2R adds for an
+# element: 1.06b adds the monster's own damage instead, in the part `enchanted`.
 CONSTANTS = {1: 100, 2: 100, 3: 100, 4: 300, 5: 300, 6: 300, 7: 700, 8: 700, 9: 700, 10: 100, 11: 100, 12: 0, 13: 100, 14: 0, 15: 100,
-             16: 0, 17: 0, 18: 0, 19: 0, 20: 0, 21: 0}
+             **dict.fromkeys((*range(16, 22), *range(28, 32)), 0)}
 
 
 def share(level: int) -> int:

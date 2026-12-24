@@ -43,6 +43,23 @@ in the three difficulties with 1.06b. Needs the hooks of #12 (`monelem`), #14 an
 | Chill | Cold hit on any monster, Hell | Half speed; a quarter of the Normal duration |
 | Hire list | Kashya, Greiz, Asheara, Normal | Levels 3 to 10, 9 to 17, 15 to 26; life 30 to 58, 120 to 184, 240 to 405; no auras. Greiz: plain, Jab Attack or Poison Resistant |
 | Shields | 50 melee hits each on Andariel, Duriel and Mephisto, then Diablo, any difficulty | The first three never block, Diablo about half the hits that would land |
-| Poison length | One poisoning hit from a Dried Corpse, Halls of the Dead, no resistance | 720 frames, 28.8 seconds, with the poison hook of #12 |
+| Poison | One poisoning hit from Radament (one in four), Normal, no resistance | 90 to 135 life over 46 seconds, with the poison hook of #12 |
 | Warped Fallen | Durance of Hate 1 and 2 | They appear, in groups |
 | Creation | A new Classic character enters each act in the three difficulties | No error about a table or treasure class |
+
+## Monster combat (#31)
+
+Not run in game yet. Run the first four rows twice, the second time with the part's word in `classic-rules-off.txt`: the last column
+is what D2R does then. The other rows are cells and have no word.
+
+| Part or check | How | Expected | With the word |
+| --- | --- | --- | --- |
+| championdamage | Champions in the Blood Moor, 30 hits without armour | The lowest hit of the plain monster, the highest twice its | The lowest doubles too |
+| enchanted | A fire, a lightning and a cold enchanted unique, 20 hits each | As much of the element as physical damage; cold chills for 1.6 seconds; it hits more often than a plain unique | No damage of the element |
+| fireburst | A fire enchanted unique killed beside a character with no resistance, Hell | 60 to 100% of half its plain life in Normal, once physical and once fire: under 5 each from a Zombie | From its life in Hell, many times that |
+| hitrecovery | A character with 120 life, no block | Every hit above 10 physical damage interrupts, none at or below it, no fire, cold or lightning alone; never while frozen or poisoned | Chance decides, elements count |
+| Critical hits | 200 hits of one plain monster | None above its highest damage | |
+| Corpses | Find Potion and Grim Ward on a skeleton, a wraith and a Thorned Hulk | They work | |
+| Corpulents | A Corpulent near a dead skeleton | It eats it | |
+| Crows' nests | Stony Field, ten new games | About one group of crows in five is a single nest | |
+| Mercenary stun | A mercenary stunned by Smite or Duriel | 10 seconds at most | |

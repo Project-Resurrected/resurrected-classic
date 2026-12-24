@@ -49,10 +49,14 @@ class AddedRowTests(unittest.TestCase):
 
 @unittest.skipIf(REFERENCE is None, f"no reference: {MISSING}")
 class MonsterTests(unittest.TestCase):
+    @staticmethod
+    def built(name):
+        return merge_106b.convert(rules.RULES[name], merge_106b.source_table(name, REFERENCE), reference.d2r_table(name))
+
     @classmethod
     def setUpClass(cls):
         def built(name):
-            return rows(merge_106b.convert(rules.RULES[name], merge_106b.source_table(name, REFERENCE), reference.d2r_table(name)))
+            return rows(cls.built(name))
         cls.old = rows(REFERENCE.table("monstats"))
         cls.new = built("monstats")[:len(cls.old)]
         cls.monlvl = {r["level"]: r for r in built("monlvl")}
@@ -98,6 +102,57 @@ class MonsterTests(unittest.TestCase):
         mummy = next(r for r in self.new if r["id"] == "mummy1")
         self.assertEqual([mummy[c] for c in ("el1mind", "el1maxd", "el1dur")], ["5", "10", "144"])  # 400 in the table
 
+    def test_cells_are_cut_to_the_width_106b_keeps(self):
+        stored = rows(merge_106b.source_table("monstats", REFERENCE))
+        cut = {(new["id"], column): (old[column], kept[column]) for old, kept, new in zip(self.old, stored, self.new)
+               for column in old if old[column] != kept[column]}
+        self.assertEqual({column for _, column in cut}, {"eldur", "toblock", "aiparam1", "aiparam2", "aiparam3", "aiparam4"})
+        self.assertEqual(cut["radament", "eldur"], ("1000", "232"))
+        self.assertEqual(cut["rogue1", "toblock"], ("499", "243"))  # changes nothing: she has no shield, and 75 is the most
+        self.assertTrue(all(int(was) % 256 == int(now) for was, now in cut.values()))
+        self.assertEqual(stored[156]["fireresist"], "-50")  # one byte too, read with its sign (0x6fcd33a6)
+
+    def test_crows_bring_their_nests_in_every_difficulty(self):
+        areas = {row["id"]: row for row in rows(self.built("levels"))}
+        found = {}
+        for old in rows(REFERENCE.table("levels")):
+            for i in range(1, 26):
+                if old[f"s{i}"] not in ("", "0"):
+                    crow, nest = self.new[int(old[f"m{i}"])], self.new[int(old[f"s{i}"])]
+                    found[old["id"]] = nest["id"]
+                    self.assertEqual((nest["spawn"], nest["placespawn"], nest["rarity"]), (crow["id"], "1", crow["rarity"]))
+                    for group in ("mon", "nmon"):
+                        self.assertIn(nest["id"], [areas[old["id"]][f"{group}{n}"] for n in range(1, 26)])
+        self.assertEqual(found, {"4": "crownest1", "6": "crownest2", "43": "crownest3"})
+
+    def test_rules_of_monster_combat(self):
+        self.assertEqual({row["crit"] for row in self.new}, {""})
+        constants = [row["constants"] for row in rows(self.built("monumod"))]
+        self.assertEqual({constants[i] for i in (*range(16, 22), *range(28, 32))}, {"0"})  # part `enchanted` adds the damage
+        looks = {row["id"].lower(): row["soft"] for row in rows(self.built("monstats2"))}
+        self.assertEqual({looks[row["monstatsex"].lower()] for row in self.new}, {"1"})
+        for row in rows(self.built("difficultylevels")):
+            self.assertEqual([row[c] for c in ("playerhitreactbuffervsplayer", "playerhitreactbuffervsmonster", "mercenarymaxstunlength",
+                                               "monstercedamagepercent", "monsterfireenchantexplosiondamagepercent")],
+                             ["0", "0", "250", "100", "200"])
+
+    def test_elite_classes_have_the_shape_the_hook_of_issue_14_reads(self):
+        # It takes a class with Magic 1024 for an elite's: item, then potion, then the boss's own item.
+        used = {row[f"treasureclassunique{d}".lower()] for row in self.new for d in DIFFICULTIES} - {""}
+        for name in used:
+            row = self.classes[name]
+            self.assertLess(int(row["picks"]), 0, name)
+            parts = [self.classes.get(row[f"item{i}"]) for i in range(1, 4)]
+            self.assertEqual(parts[0]["magic"], "1024", name)
+            self.assertFalse(parts[1] and parts[1]["magic"] == "1024", name)  # the potion
+            if row["item3"]:
+                self.assertEqual(parts[2]["magic"], "1024", name)
+        for name in {row[f"{kind}{d}".lower()] for row in self.new for kind in monsters.KINDS for d in DIFFICULTIES} - {""}:
+            row = self.classes[name]
+            self.assertIn(row["rare"], ("", "0"), name)
+            if int(row["nodrop"] or 0):
+                self.assertEqual(row["picks"], "1", name)
+
     def test_only_shields_diablo_and_the_first_doom_knight_block(self):
         self.assertEqual({r["id"]: r["shieldblockoverride"] for r in self.new if r["shieldblockoverride"]},
                          {"diablo": "1", "doomknight1": "1", "act3hire": "2"})
@@ -120,8 +175,9 @@ class MonsterTests(unittest.TestCase):
 
     def test_every_monster_with_a_think_of_its_own_gets_its_cells(self):
         d2r = rows(reference.d2r_table("monstats"))
-        counts = {}
+        counts, stored = {}, rows(merge_106b.source_table("monstats", REFERENCE))
         for number, (old, was, new) in enumerate(zip(self.old, d2r, self.new)):
+            old = stored[number]
             for d, name in enumerate(DIFFICULTIES):
                 cells = ai_cells.think_cells(old, new, d)
                 counts[new["ai"]] = len(cells)
@@ -147,7 +203,8 @@ class MonsterTests(unittest.TestCase):
         self.assertEqual([row["duriel"][c] for c in ("skill4", "sk4lvl", "sk4mode")], ["Holy Freeze", "5", "NU"])
         self.assertEqual([row["izual"][f"aidel{d}".lower()] for d in DIFFICULTIES], ["16"] * 3)
         self.assertEqual([row["mephisto"][f"sk{n}lvl"] for n in (1, 2)], ["35", "10"])
-        self.assertEqual(row["clawviper2"]["sk1lvl"], "1")  # D2R's own charge skill
+        self.assertEqual([row[f"clawviper{n}"]["sk1lvl"] for n in range(1, 6)], ["1", "2", "3", "4", "5"])  # D2R's copy of the skill
+        self.assertEqual([row[f"megademon{n}"]["sk1lvl"] for n in range(1, 4)], ["2", "3", "4"])
 
     def chances(self, name: str) -> tuple[Fraction, dict[str, Fraction]]:
         """The chance that a class drops anything at all, and how many of each code it drops on average."""

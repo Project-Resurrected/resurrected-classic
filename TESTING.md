@@ -73,7 +73,7 @@ raises the count, not the party.
 | Lower Resist on it | The full reduction counts from 100 | A fifth counts |
 | Skeleton level in Normal, Nightmare, Hell | 2, 27, 52 (table port, no hook) | - |
 | Hit by a monster with an elemental attack | Elemental damage taken | None |
-| Radament's poison in Normal, once the table holds 232 (1000 cut to a byte) as its length | 90 to 135 life over 46 seconds, before resistance | None; with D2R's own factors four times that in 19 seconds |
+| Radament's poison in Normal, length 232 (1000 cut to a byte) | 90 to 135 life over 46 seconds, before resistance | None; with D2R's own factors four times that in 19 seconds |
 | Kill one of Rakanishu's Carvers | The experience of a plain Carver | Five times as much, 3 levels higher |
 | Kill Rakanishu; a champion | 5 times the experience of the plain monster; 3 times | The same |
 | Hell Skeleton life at 1, 2, 8 players | 321-445, 642-890, 2568-3560 | 50% more for each player |
@@ -192,6 +192,8 @@ in the three difficulties with 1.06b. The quality and number of drops need the p
 | Leech | Life leech on skeletons, Hell | The same share as in Normal |
 | Chill | Cold hit on any monster, Hell | Half speed; a quarter of the Normal duration |
 | Hire list | Kashya, Greiz, Asheara, Normal | Levels 3 to 10, 9 to 17, 15 to 26; life 30 to 58, 120 to 184, 240 to 405; no auras. Greiz: plain, Jab Attack or Poison Resistant |
+| Shields | 50 melee hits each on Andariel, Duriel and Mephisto, then Diablo, any difficulty | The first three never block, Diablo about half the hits that would land |
+| Poison | One poisoning hit from Radament (one in four), Normal, no resistance | 90 to 135 life over 46 seconds, with the poison hook of #12 |
 | Warped Fallen | Durance of Hate 1 and 2 | They appear, in groups |
 | Creation | A new Classic character enters each act in the three difficulties | No error about a table or treasure class |
 
@@ -268,9 +270,9 @@ levels 1, 10 and 20 (merge/skill_damage.py). In game, look at the skill panel an
 | Exploding Arrow | The blast reaches as far as Fire Ball's; Freezing Arrow's reaches farther |
 | Lightning spire, trap that casts Nova | 1-20 lightning damage at level 1, 7 more a level |
 | Vampire's meteor | The fire it leaves does Meteor's fire damage, 14-18 and 6 a level at a quarter point |
-| Megademon's breath | A Fetish Shaman's, 2-4 and 2 a level; levels 6, 7, 8 (D2R's) until the skill levels of #17 are in, then 2, 3, 4 |
+| Megademon's breath | A Fetish Shaman's, 2-4 and 2 a level; levels 2, 3, 4 |
 | Countess's fire wall | The sides burn 3.6 seconds, the middle 40 |
-| Claw viper's charge | Double damage at level 1 and 25% more a level (all five are level 1 in D2R's rows), at charge speed |
+| Claw viper's charge | Double damage at level 1 and 25% more a level (levels 1 to 5), at charge speed |
 | Monsters with missiles (Quill Rat, Skeleton Archer, Carver Shaman), all difficulties | They hurt: their missiles carry 1.06b's own damage |
 
 ## Item generation (#14)
@@ -354,3 +356,24 @@ Not run in game. A new game for each round, one player.
 | Khalim's chests | The quest item, 5 to 9 piles of gold and one more drop: magic 35% to 37% of the time, nothing 4% of the time |
 | Nightmare and Hell chests | Normal and, 10% and 20% of the time, exceptional items; no affix above level 66 |
 | The chest of Hell's Act 4 (object 397) | As in D2R: 2% unique, 4% set, 6% rare first tries |
+
+## Monster combat (#31)
+
+Not run in game yet. Run the first four rows twice, the second time with the part's word in `classic-rules-off.txt`: the last column
+is what D2R does then. The other rows are cells and have no word.
+
+| Part or check | How | Expected | With the word |
+| --- | --- | --- | --- |
+| championdamage | Champions in the Blood Moor, 30 hits without armour | The lowest hit of the plain monster, the highest twice its | The lowest doubles too |
+| enchanted | A fire, a lightning and a cold enchanted unique, 20 hits each | As much of the element as physical damage; cold chills for 1.6 seconds; it hits more often than a plain unique | No damage of the element |
+| enchanted, spectral hit | Corpsefire (Den of Evil), 40 hits; then a unique with Spectral Hit and Fire Enchanted | Every hit has one of fire, lightning, magic, cold or poison, as much as its physical damage (poison far less, but it lingers); the second one's hits always burn too | No damage of the element |
+| fireburst | A fire enchanted unique killed beside a character with no resistance, Hell | 60 to 100% of half its plain life in Normal, once physical and once fire: under 5 each from a Zombie | From its life in Hell, many times that |
+| hitrecovery | A character with 120 life, no block | Every hit above 10 physical damage interrupts, none at or below it, no fire, cold or lightning alone; never while frozen or poisoned | Chance decides, elements count |
+| Critical hits | 200 hits of one plain monster, then 200 arrows of a Dark Archer | About ten of each do double damage | |
+| Undead dolls | A Bone Fetish killed beside a character with no resistance, Hell | It bursts for 60 to 100% of an eighth of its life | |
+| Summoner | His fire wall, Arcane Sanctuary | The damage and length of the sorceress's Fire Wall at level 3 | |
+| Corpses | Find Potion and Grim Ward on a skeleton, a wraith and a Thorned Hulk; Find Potion on a Sand Maggot Queen | They work | |
+| Corpulents | A Corpulent near a dead skeleton | It eats it | |
+| Crows' nests | Stony Field, ten new games | About one group of crows in five is a single nest | |
+| Mercenary stun | A mercenary stunned by Smite or Duriel | 10 seconds at most | |
+| Falling meteors | The meteors of Act 4, Normal and Hell, two minutes each | As many in Hell as in Normal | |

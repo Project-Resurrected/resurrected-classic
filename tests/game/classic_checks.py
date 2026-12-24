@@ -16,7 +16,8 @@ RULES = ("drcap", "monresist", "monelem", "monplayers", "minions", "noplayers", 
          "ai-maggot-young", "ai-spider", "ai-vulture", "ai-greater-mummy", "ai-zealot", "ai-maggot-queen",
          "ai-water-watcher", "ai-skeleton-mage", "ai-panther-javelin", "ai-finger-mage", "ai-frog", "ai-regurgitator",
          "ai-zakarum-priest", "ai-high-council", "ai-summoner", "ai-arrow-trap", "ai-evil-hole", "ai-fallen", "ai-gloam",
-         "ai-corrupt-archer", "ai-diablo", "chests")
+         "ai-corrupt-archer", "ai-diablo", "chests",
+         "championdamage", "enchanted", "fireburst", "hitrecovery")
 PLUGINS = {
     "classic-rules": tuple(f"{part} on" for part in RULES),
     "classic-maps": ("cowlock on", "portals on", "atma on"),

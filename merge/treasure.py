@@ -9,7 +9,8 @@ all equally likely (0x6fcc9f70).
   * A champion, 40 times in 100, and a unique or act boss always drop a magic item from Magic Weapons, Armor or Misc of the
     act; what cannot be magic falls too and brings another pick (0x6fcd5ac0). The other champions drop five times the gold
     and what a plain monster drops. All of them add a healing potion of the act (0x6fccda70).
-  * An act boss adds a magic item from its own class (0x6fcd5fe0).
+  * The seven monsters of BOSSES add an item from their own class (0x6fcd5fe0). It is magic, but Blood Raven's only while her
+    quest is open: superior on later kills (0x6fd5ee50, 0x6fcd610d), which part `itemquality` decides.
 The quality, the exceptional versions and the bonus for more players are the game's part (issue #14): it takes a class with
 Magic 1024 for an elite's.
 """
@@ -25,7 +26,7 @@ from reference import Reference, Table, d2r_table
 COLUMNS = ["Treasure Class", "Picks", "Magic", "NoDrop"] + [f"{part}{i}" for i in range(1, 11) for part in ("Item", "Prob")]
 DIFFICULTIES = ("", "(N)", "(H)")
 GOOD, HARD_GOOD, MAGIC = 64, 69, 36  # rows of 1.06b's treasureclass: MonsterGood of Act n is 64 + n, the magic lists 36 + 3 per act
-BOSSES = {156: (1, 58), 267: (1, 59), 211: (2, 61), 250: (2, 60), 242: (3, 62), 256: (4, 63), 243: (4, 64)}  # act, own class
+BOSSES = {156: (1, 58), 267: (1, 59), 211: (2, 61), 250: (2, 60), 242: (3, 62), 256: (4, 63), 243: (4, 64)}  # act, own class (0x6fd5ee50)
 ACTS = {"Andarielq": 1, "Griswold": 1, "Smith": 1, "Countess": 1, "Cow": 1, "Cow King": 1, "Radament": 2, "Summoner": 2,
         "Flying Scimitar": 2, "Council": 3, "Haphesto": 4, "Trapped Soul": 4, "ROP": 4}
 

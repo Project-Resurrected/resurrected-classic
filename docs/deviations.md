@@ -20,10 +20,10 @@ still plays like D2R's Classic mode; what is not ported yet is not a deviation a
 | Attack rating against demons and undead | The class factor also applies to these flat bonuses | It does not | One hook for the roll and the screen; the bonus is off by at most a fifth |
 | Two Conviction auras of different level | A monster keeps the one that pulsed last | It keeps the higher one | D2R's own rule for equal auras; only a party with two of them can see it |
 | Andariel, Duriel, Mephisto, Diablo, Izual, Hephasto | Exact life, defence, attack rating, experience | Up to 1.1% off, life up to 0.3% | Some values are over 32,767, the most a D2R monster cell holds; theirs are whole percents of another table |
-| Champion damage | Only the highest damage doubles | The lowest doubles too | D2R has one number for both |
-| Fire, cold and lightning enchanted | Adds the monster's own damage | D2R's share of a level table | D2R has no such mode |
+| Enchanted uniques' missiles with damage of their own | The missile's damage is added once more as the element, for Spectral Hit a random one | Only the shooter's damage is | Few uniques shoot one; it needs a hook on every missile hit |
+| Hit recovery during Concentrate and Smite | A hard hit interrupts them (D2Game 0x6fced6d0) | It never does | D2R asks the skill's `interrupt` cell, which is 0 for both; 1.06b has the same cell but asks only for the kind of move |
 | Claw viper cold | On its charge only | On its bite | D2R gives the charge the bite's element |
-| Drops by act | The act of the area where the monster dies | The first act that spawns the monster | A D2R monster has one treasure class for a difficulty |
+| Drops of the Preserved Dead in Act 3 (sewers, dungeon) | Act 3's | Act 2's, where they live too | A D2R monster has one treasure class for a difficulty; every other kind lives in one act |
 | Mercenary stats | Life, defence, weapon and skill drawn apart | They rise together with the level, between the same ends | D2R has one gain per level |
 | Mercenary cost | A sum of the traits | Right in the middle of the range; 40% high for the cheapest rogue, 12% low for the dearest | D2R adds 15% a level |
 | Mercenary kinds | One rogue in three has no skill; half of the iron wolves cast faster | Every rogue has an arrow, no fast casters; a rogue's arrow is level 1 in Normal, not 0 | D2R's list has a fixed kind per number, and no skill level 0 |

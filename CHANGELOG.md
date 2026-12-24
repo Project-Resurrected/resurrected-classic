@@ -32,3 +32,5 @@
 - Chests, barrels, corpses and other objects drop one item of 1.06b's lists at a time, and their gold ignores gold find.
 - Unique and set items cost what 1.06b asks for them at average rolls. An item with gems costs twice its base price plus a
   tenth of each gem, a low-quality item a quarter.
+- Monster thinks read 1.06b's numbers, bosses cast at 1.06b's skill levels, and only monsters with a shield, Diablo and the first Doom Knight block.
+- Monster hits, champions, enchanted uniques, their explosions, hit recovery and usable corpses follow 1.06b.

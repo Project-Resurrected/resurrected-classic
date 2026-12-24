@@ -6,6 +6,7 @@
 #include "ai_fallen_shaman.cpp"
 #include "ai_fetish.cpp"
 #include "ai_fetish_shaman.cpp"
+#include "ai_finger_mage.cpp"
 #include "ai_greater_mummy.cpp"
 #include "ai_maggot_queen.cpp"
 #include "ai_maggot_young.cpp"
@@ -612,6 +613,29 @@ void PantherJavelin() {
     g_nearDist = -1;
 }
 
+void FingerMage() {
+    Monster m(6, false);
+    m.Aips({40, 40, 50, 30});
+    m.Skills({196}, 8);
+    m.Run(FingerMageThink, {}, "approach7", "a groper walks up to 6");
+    m.c.dist = 5;
+    m.Run(FingerMageThink, {39}, "cast196/8", "and throws");
+    m.Run(FingerMageThink, {40}, "idle12", "or waits");
+    g_states = {0x54};
+    m.Run(FingerMageThink, {40}, "approach0", "it comes to a caught target");
+    g_states.clear();
+    g_life = 29;
+    m.Run(FingerMageThink, {}, "flee9", "weak it runs");
+    for (int i = 0; i < 5; ++i) {
+        m.Run(FingerMageThink, {25}, "speed0 flee14", "five steps");
+    }
+    m.Run(FingerMageThink, {25}, "idle15", "and no more");
+    g_life = 100;
+    g_inMelee = true;
+    m.Run(FingerMageThink, {}, "cast196/8", "in melee it throws at once");
+    g_inMelee = false;
+}
+
 }  // namespace
 
 int main() {
@@ -639,5 +663,6 @@ int main() {
     WaterWatcher();
     SkeletonMage();
     PantherJavelin();
+    FingerMage();
     return g_failed;
 }

@@ -1,0 +1,23 @@
+{
+ "about": "1.06b asks for no quest at a town portal, except Terror's End for the cow level (D2Game 0x6fce5fb0). D2R asks for the quest in QuestFlag, so it is cleared on every Classic level but the cow level (26). plugin classic-maps part portals relies on it.",
+ "ops": [
+  {"op": "set", "table": "levels", "bank": "base", "key": "Act 2 - Valley of the Kings", "set": {"QuestFlag": 0}},
+  {"op": "set", "table": "levels", "bank": "base", "key": "Act 2 - Harem", "set": {"QuestFlag": 0}},
+  {"op": "set", "table": "levels", "bank": "base", "key": "Act 2 - Corrupt Harem 1", "set": {"QuestFlag": 0}},
+  {"op": "set", "table": "levels", "bank": "base", "key": "Act 2 - Basement 1", "set": {"QuestFlag": 0}},
+  {"op": "set", "table": "levels", "bank": "base", "key": "Act 2 - Basement 2", "set": {"QuestFlag": 0}},
+  {"op": "set", "table": "levels", "bank": "base", "key": "Act 2 - Basement 3", "set": {"QuestFlag": 0}},
+  {"op": "set", "table": "levels", "bank": "base", "key": "Act 2 - Tomb Tal 1", "set": {"QuestFlag": 0}},
+  {"op": "set", "table": "levels", "bank": "base", "key": "Act 2 - Tomb Tal 2", "set": {"QuestFlag": 0}},
+  {"op": "set", "table": "levels", "bank": "base", "key": "Act 2 - Tomb Tal 3", "set": {"QuestFlag": 0}},
+  {"op": "set", "table": "levels", "bank": "base", "key": "Act 2 - Tomb Tal 4", "set": {"QuestFlag": 0}},
+  {"op": "set", "table": "levels", "bank": "base", "key": "Act 2 - Tomb Tal 5", "set": {"QuestFlag": 0}},
+  {"op": "set", "table": "levels", "bank": "base", "key": "Act 2 - Tomb Tal 6", "set": {"QuestFlag": 0}},
+  {"op": "set", "table": "levels", "bank": "base", "key": "Act 2 - Tomb Tal 7", "set": {"QuestFlag": 0}},
+  {"op": "set", "table": "levels", "bank": "base", "key": "Act 2 - Duriel's Lair", "set": {"QuestFlag": 0}},
+  {"op": "set", "table": "levels", "bank": "base", "key": "Act 2 - Arcane", "set": {"QuestFlag": 0}},
+  {"op": "set", "table": "levels", "bank": "base", "key": "Act 3 - Mephisto 1", "set": {"QuestFlag": 0}},
+  {"op": "set", "table": "levels", "bank": "base", "key": "Act 3 - Mephisto 2", "set": {"QuestFlag": 0}},
+  {"op": "set", "table": "levels", "bank": "base", "key": "Act 3 - Mephisto 3", "set": {"QuestFlag": 0}}
+ ]
+}

@@ -7,7 +7,8 @@ import lod_checks
 from game_checks import check
 
 MOD = "ResurrectedClassic"
-PLUGINS = {"classic-rules": ("drcap on",), "classic-maps": (), "classic-ui": ("classicmode on",)}
+PLUGINS = {"classic-rules": ("drcap on", "merclevel on"), "classic-maps": ("cowlock on", "portals on", "atma on"),
+           "classic-ui": ("classicmode on", "respec on")}
 VERSION_BYTE, CLASS_BYTE, STATUS_BYTE = 0xF8, 0x18, 0x14
 CLASSIC, HARDCORE = 1, 0x04
 # class -> (the save's class byte, its portrait on the 1920x1080 create screen that patches/010 lays out)

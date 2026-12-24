@@ -1,0 +1,12 @@
+{
+  "name": "Hide potions example",
+  "version": 3,
+  "rules": [
+    {
+      "hide": {
+        "ruleName": "Antidote and Thawing Potions",
+        "conditions": { "itemType": ["Antidote Potion", "Thawing Potion"] }
+      }
+    }
+  ]
+}

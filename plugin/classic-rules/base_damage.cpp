@@ -1,0 +1,108 @@
+// basedamage: enhanced damage also adds one point to the weapon's own minimum and maximum damage, as in 1.06b.
+//
+// 1.06b D2Common 0x6fdb9460, which rolls every item mod: when enhanced damage (0x6fdb9b50) calls it, it also writes the
+// table's damage + 1 on the item, the maximum (stat 22) with stat 17 and the minimum (stat 21) with stat 18. Plain
+// "+ to minimum damage" (0x6fdb9420) does not ask for that. It writes the point, it does not add it, so two mods still
+// give one. A thrown weapon's pair (stats 159, 160) gets neither the point nor the percentage (patches/021).
+//
+// Not ported, the owner decides: 1.06b multiplies the one-hand pair only. A two-handed grip then adds the plain
+// difference of the two table pairs (D2Game 0x6fd1e157, screen 0x6fbb50af, tooltip 0x6fb93513), so a Great Sword with
+// 100% does 39-62. D2R multiplies the two-hand pair, 52-86 with the point.
+//
+// D2R 0x3d0720 writes the table's damage without the point. The damage is not in the save: the item decoder (0x378860,
+// saves and network) writes the table's again. So the point is set after both, from the mods the item holds. An
+// ethereal weapon would lose it on a reload, but a drop is only ethereal from item version 100 (0x4432b3); Classic makes 2.
+// D2R 0x3d0c50 also turns a percentage worth less than one point into "+1 to maximum damage"; 1.06b keeps the percentage.
+#include "base_damage.h"
+#include "byte_patch.h"
+#include "d2r.h"
+
+#include <utility>
+
+namespace {
+namespace rva = d2r::rva;
+using d2r::At;
+using d2r::Engine;
+using d2r::Unit;
+
+constexpr int32_t Weapon = 0x2d;  // itemtypes row
+constexpr int32_t MagicList = 0x40;
+constexpr uint64_t ApplyProperty = 0x3d4620;
+constexpr uint64_t DecodeItem = 0x378860;
+
+struct Side {
+    int32_t percent, stat, table, twoHandStat, twoHandTable;
+};
+constexpr Side Sides[] = {{18, 21, 0x10f, 23, 0x113}, {17, 22, 0x110, 24, 0x114}};  // minimum, maximum
+
+constexpr byte_patch::Patch Patches[] = {
+    // jg -> jmp: the percentage stays a percentage
+    {0x3d0c50, "small percentage", 5, {0x7f, 0x5c, 0x48, 0x8b, 0x85}, {0xeb, 0x5c, 0x48, 0x8b, 0x85}},
+};
+// mov rax,rsp / push rbx / push rsi / push r12 / push r13 / push r15 / sub rsp,0x60
+constexpr uint8_t ApplyEntry[] = {0x48, 0x8b, 0xc4, 0x53, 0x56, 0x41, 0x54, 0x41, 0x55, 0x41, 0x57, 0x48, 0x83, 0xec, 0x60};
+// mov [rsp+8],rbx / mov [rsp+0x18],r8d / push rbp / push rsi / push rdi / push r12
+constexpr uint8_t DecodeEntry[] = {0x48, 0x89, 0x5c, 0x24, 0x08, 0x44, 0x89, 0x44, 0x24, 0x18, 0x55, 0x56, 0x57, 0x41, 0x54};
+
+using ApplyFn = uint64_t (*)(uint32_t, void*, Unit*, void*, int32_t, int32_t, void*, int32_t, int32_t, void*) noexcept;
+using DecodeFn = int32_t (*)(Unit*, void*, int32_t, uint32_t, int32_t*, uint32_t) noexcept;
+ApplyFn g_apply = nullptr;
+DecodeFn g_decode = nullptr;
+bool g_on = false;  // both hooks or neither: a point that a reload takes away is worse than none
+
+void SetPoint(Unit* item) noexcept {
+    if (!g_on || item == nullptr || At<int32_t>(item, rva::UnitType) != 4 ||
+        Engine<int32_t (*)(Unit*, int32_t) noexcept>(rva::ItemIsType)(item, Weapon) == 0) {
+        return;
+    }
+    void* mods = Engine<void* (*)(Unit*, int32_t, int32_t) noexcept>(rva::UnitFlagList)(item, 0, MagicList);
+    const uint32_t flag = Engine<uint8_t (*)(Unit*) noexcept>(rva::UnitDataFlag)(item);
+    const uint8_t* record =
+        Engine<const uint8_t* (*)(uint32_t, int32_t) noexcept>(rva::ItemRecord)(flag, At<int32_t>(item, rva::UnitClassId));
+    if (mods == nullptr || record == nullptr) {
+        return;
+    }
+    for (const Side& side : Sides) {
+        const int32_t percent = Engine<int32_t (*)(uint32_t, void*, int32_t, int32_t) noexcept>(rva::ListStatValue)(
+            flag, mods, side.percent, 0);
+        for (const auto& [stat, column] : {std::pair {side.stat, side.table}, std::pair {side.twoHandStat, side.twoHandTable}}) {
+            const int32_t now = Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(rva::UnitBaseStat)(item, stat, 0);
+            const int32_t want = base_damage::WithPoint(now, record[column], percent);
+            if (want != now) {
+                Engine<void (*)(Unit*, int32_t, int32_t, int32_t) noexcept>(rva::SetUnitStat)(item, stat, want, 0);
+            }
+        }
+    }
+}
+
+auto OnApply(uint32_t type, void* unit, Unit* item, void* mods, int32_t index, int32_t set, void* property, int32_t state,
+             int32_t flags, void* last) noexcept -> uint64_t {
+    const uint64_t result = g_apply(type, unit, item, mods, index, set, property, state, flags, last);
+    SetPoint(item);
+    return result;
+}
+
+auto OnDecode(Unit* item, void* bits, int32_t full, uint32_t version, int32_t* sockets, uint32_t format) noexcept -> int32_t {
+    const int32_t result = g_decode(item, bits, full, version, sockets, format);
+    SetPoint(item);
+    return result;
+}
+}  // namespace
+
+void InstallBaseDamage(const D2RL::PluginContext* context, char* report, size_t size) noexcept {
+    if (!context->CheckExpectedBytes(ApplyProperty, ApplyEntry, sizeof(ApplyEntry)) ||
+        !context->CheckExpectedBytes(DecodeItem, DecodeEntry, sizeof(DecodeEntry))) {
+        std::snprintf(report, size, "failed: a hook site is not the expected code; nothing patched");
+        return;
+    }
+    if (!byte_patch::Apply(*context, Patches, report, size)) {
+        return;
+    }
+    if (!context->InstallInlineHook(ApplyProperty, ApplyEntry, sizeof(ApplyEntry), OnApply, &g_apply) ||
+        !context->InstallInlineHook(DecodeItem, DecodeEntry, sizeof(DecodeEntry), OnDecode, &g_decode)) {
+        std::snprintf(report, size, "failed: a hook could not be installed; weapons keep the table's damage");
+        return;
+    }
+    g_on = true;
+    std::snprintf(report, size, "on: enhanced damage raises a weapon's own damage by one");
+}

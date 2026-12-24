@@ -7,7 +7,23 @@ import lod_checks
 from game_checks import check
 
 MOD = "ResurrectedClassic"
-PLUGINS = {"classic-rules": ("drcap on",), "classic-maps": (), "classic-ui": ("classicmode on",)}
+RULES = ("drcap", "monbase", "monresist", "monelem", "monplayers", "minions", "noplayers", "partyexp", "lowexp", "corpseexp",
+         "merclevel", "speed", "dualwield", "attackrating", "block", "crushblow", "openwounds", "coldmastery", "absorborder",
+         "conviction", "blocklock", "whirlwind", "sequences", "basedamage", "gambling", "vendorstock", "wornprice",
+         "itemrolls", "itemquality", "dropchance",
+         "ai-mephisto", "ai-oblivion-knight", "ai-fetish-shaman", "ai-pet", "ai-bat", "ai-sand-raider", "ai-fallen-shaman",
+         "ai-panther-woman", "ai-claw-viper", "ai-vampire", "ai-fetish", "ai-brute", "ai-thorn-hulk", "ai-blunderbore",
+         "ai-maggot-young", "ai-spider", "ai-vulture", "ai-greater-mummy", "ai-zealot", "ai-maggot-queen",
+         "ai-water-watcher", "ai-skeleton-mage", "ai-panther-javelin", "ai-finger-mage", "ai-frog", "ai-regurgitator",
+         "ai-zakarum-priest", "ai-high-council", "ai-summoner", "ai-arrow-trap", "ai-evil-hole", "ai-fallen", "ai-gloam",
+         "ai-corrupt-archer", "ai-diablo", "chests",
+         "championdamage", "enchanted", "fireburst", "dollburst", "bossdeath", "hitrecovery",
+         "ltngmastery", "mercmaiden", "monsterbolts", "freezearrow", "multishot")
+PLUGINS = {
+    "classic-rules": tuple(f"{part} on" for part in RULES),
+    "classic-maps": ("cowlock on", "portals on", "atma on"),
+    "classic-ui": ("classicmode on", "respec on"),
+}
 VERSION_BYTE, CLASS_BYTE, STATUS_BYTE = 0xF8, 0x18, 0x14
 CLASSIC, HARDCORE = 1, 0x04
 # class -> (the save's class byte, its portrait on the 1920x1080 create screen that patches/010 lays out)

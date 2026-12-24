@@ -1,5 +1,12 @@
 """Armor, shield, glove, boot and belt bases."""
-from rules import CODING, ITEM_KEPT, ITEM_NEW, PICTURE, Rule, absent, drops, levelreq, port, stock
+from rules import CODING, ITEM_KEPT, ITEM_NEW, PICTURE, Rule, absent, drops, gamble_cost, levelreq, port, stock
+
+
+def cost(src, d2r):
+    """1.06b's price is for the least defense the base can have (D2Common 0x6fdbe010), D2R's for the most (0x36f6aa)."""
+    least = int(src["minac"] or 0)
+    return int(src["cost"] or 0) * int(src["maxac"] or 0) // least if least else src["cost"]
+
 
 port({
     "armor": Rule(
@@ -7,7 +14,8 @@ port({
         cols={
             "levelreq": levelreq, "magic lvl": absent, "PermStoreItem": absent,  # as in weapons.py
             "level": drops("level"),
-            **{c: c for c in ("minac", "maxac", "mindam", "maxdam", "block", "reqstr", "durability", "nodurability", "cost",
+            "cost": cost, "gamble cost": gamble_cost(share=2),
+            **{c: c for c in ("minac", "maxac", "mindam", "maxdam", "block", "reqstr", "durability", "nodurability",
                               "hasinv", "gemsockets", "NightmareUpgrade", "HellUpgrade")},
             **stock(HratliMagicLvl=absent),
         },

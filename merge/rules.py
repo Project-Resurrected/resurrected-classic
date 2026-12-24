@@ -9,6 +9,7 @@ none of them. Rows are dicts with lower-case column names.
 """
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass, field
 from importlib import import_module
 from pathlib import Path
@@ -54,6 +55,11 @@ def levelreq(src: Row, d2r: Row) -> str:
     return "25" if src["ubercode"] == "0" and src["quest"] in ("", "0") and src["type"] != "38" else ""
 
 
+def gamble_cost(share: int = 1):
+    """1.06b's price in a gamble window (D2Common 0x6fdbe190); D2R reads it here with the gambling hooks on."""
+    return lambda src, d2r: min(800000, (int(src["cost"] or 0) * 5 + 600) * 5 // share)
+
+
 def drops(column: str):
     """D2R's own value stays on items that never drop: quest items, and the rows only Act 5 uses."""
     return lambda src, d2r: src[column] if d2r["spawnable"] == "1" else d2r[column]
@@ -88,7 +94,6 @@ ITEM_KEPT = {  # the same answer in weapons, armor and misc
 ITEM_NEW = {
     "namestr": CODING, "normcode": CODING, "ultracode": CODING, "usesound": CODING, "dropsound": CODING,
     "dropsfxframe": CODING, "type2": CODING, "gemapplytype": CODING, "questdiffcheck": CODING, "setinvfile": PICTURE,
-    "gamble cost": "D2R prices a gamble in code (0x376b10) and reads this column only for items from old saves",
     "larzuk*": ACT5, "anya*": ACT5, "malah*": ACT5, "nameable": ACT5,
 }
 
@@ -103,6 +108,12 @@ def port(rules: dict[str, Rule], patched: set[tuple[str, str, str]] = frozenset(
         raise ValueError(f"ported twice: {sorted(twice)}")
     RULES.update(rules)
     PATCHED.update(patched)
+
+
+def patched(name: str) -> set[tuple[str, str, str]]:
+    """The cells a file in patches/ sets, for PATCHED."""
+    ops = json.loads((Path(__file__).parents[1] / "patches" / name).read_text("utf-8"))["ops"]
+    return {(op["table"], op["set"].get("description", op["key"]), column) for op in ops for column in op["set"]}
 
 
 def load() -> None:

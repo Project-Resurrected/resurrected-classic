@@ -1,5 +1,6 @@
 """Weapon bases: damage, requirements, sockets and vendor stock."""
-from rules import CODING, ITEM_KEPT, ITEM_NEW, NOT_ITEMS, Rule, absent, drops, levelreq, one_hand, port, stock, thrown, two_hand
+from rules import (CODING, ITEM_KEPT, ITEM_NEW, NOT_ITEMS, Rule, absent, drops, gamble_cost, levelreq, one_hand, port, stock, thrown,
+                   two_hand)
 
 
 def bonus(column):
@@ -10,6 +11,11 @@ def bonus(column):
 def minstack(src, d2r):
     """1.06b makes one throwing potion at a time (D2Common 0x6fccbbe0); D2R rolls from here up to nearly maxstack."""
     return "1" if src["type"] == "38" else src["minstack"]
+
+
+def cost(src, d2r):
+    """1.06b adds twice the price to a scepter, wand or staff, whatever skills it has (D2Common 0x6fdbe190)."""
+    return int(src["cost"] or 0) * (3 if src["type"] in ("24", "25", "26") else 1)
 
 
 port({
@@ -26,7 +32,8 @@ port({
             "PermStoreItem": absent,  # nor an endless supply of throwing potions
             "minstack": minstack,
             "level": drops("level"),
-            **{c: c for c in ("reqstr", "reqdex", "durability", "nodurability", "hasinv", "gemsockets", "cost", "maxstack",
+            "cost": cost, "gamble cost": gamble_cost(),
+            **{c: c for c in ("reqstr", "reqdex", "durability", "nodurability", "hasinv", "gemsockets", "maxstack",
                               "NightmareUpgrade", "HellUpgrade")},
             **stock(HratliMagicLvl=absent),  # misspelt, so 1.06b never reads its value
         },

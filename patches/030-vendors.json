@@ -1,0 +1,27 @@
+{
+ "about": "Vendors pay a quarter of an item's price and at most 25,000 gold in Nightmare and Hell (1.06b D2Common 0x6fdbe190). 1.06b's gamble list has no throwing weapons: their rows name an expansion item instead, which D2R skips in a Classic game (0x541a1b). An empty or unknown code would crash the table loader.",
+ "ops": [
+  {"op": "set", "table": "npc", "key": "gheed", "set": {"buy mult": "256", "max buy (N)": "25000", "max buy (H)": "25000"}},
+  {"op": "set", "table": "npc", "key": "charsi", "set": {"buy mult": "256", "max buy (N)": "25000", "max buy (H)": "25000"}},
+  {"op": "set", "table": "npc", "key": "akara", "set": {"buy mult": "256", "max buy (N)": "25000", "max buy (H)": "25000"}},
+  {"op": "set", "table": "npc", "key": "lysander", "set": {"buy mult": "256", "max buy (N)": "25000", "max buy (H)": "25000"}},
+  {"op": "set", "table": "npc", "key": "drognan", "set": {"buy mult": "256", "max buy (N)": "25000", "max buy (H)": "25000"}},
+  {"op": "set", "table": "npc", "key": "elzix", "set": {"buy mult": "256", "max buy (N)": "25000", "max buy (H)": "25000"}},
+  {"op": "set", "table": "npc", "key": "fara", "set": {"buy mult": "256", "max buy (N)": "25000", "max buy (H)": "25000"}},
+  {"op": "set", "table": "npc", "key": "hratli", "set": {"buy mult": "256", "max buy (N)": "25000", "max buy (H)": "25000"}},
+  {"op": "set", "table": "npc", "key": "alkor", "set": {"buy mult": "256", "max buy (N)": "25000", "max buy (H)": "25000"}},
+  {"op": "set", "table": "npc", "key": "ormus", "set": {"buy mult": "256", "max buy (N)": "25000", "max buy (H)": "25000"}},
+  {"op": "set", "table": "npc", "key": "asheara", "set": {"buy mult": "256", "max buy (N)": "25000", "max buy (H)": "25000"}},
+  {"op": "set", "table": "npc", "key": "jamella", "set": {"buy mult": "256", "max buy (N)": "25000", "max buy (H)": "25000"}},
+  {"op": "set", "table": "npc", "key": "halbu", "set": {"buy mult": "256", "max buy (N)": "25000", "max buy (H)": "25000"}},
+  {"op": "set", "table": "gamble", "key": "Throwing Knife", "set": {"code": "ktr"}},
+  {"op": "set", "table": "gamble", "key": "Throwing Axe", "set": {"code": "ktr"}},
+  {"op": "set", "table": "gamble", "key": "Balanced Knife", "set": {"code": "ktr"}},
+  {"op": "set", "table": "gamble", "key": "Balanced Axe", "set": {"code": "ktr"}},
+  {"op": "set", "table": "gamble", "key": "Javelin", "set": {"code": "ktr"}},
+  {"op": "set", "table": "gamble", "key": "Pilum", "set": {"code": "ktr"}},
+  {"op": "set", "table": "gamble", "key": "Short Spear", "set": {"code": "ktr"}},
+  {"op": "set", "table": "gamble", "key": "Glaive", "set": {"code": "ktr"}},
+  {"op": "set", "table": "gamble", "key": "Throwing Spear", "set": {"code": "ktr"}}
+ ]
+}

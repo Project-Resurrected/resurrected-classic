@@ -1,5 +1,5 @@
 """Potions, scrolls, books, quivers, keys, jewelry and gems as items."""
-from rules import CODING, ITEM_KEPT, ITEM_NEW, Rule, absent, port, stock
+from rules import CODING, ITEM_KEPT, ITEM_NEW, Rule, absent, gamble_cost, port, stock
 
 # 1.06b has these amounts in code (D2Game 0x6fd3c9f0 healing, 0x6fd3cba0 mana), always spread over 128 frames.
 POTIONS = {f"{kind}{size}": str(20 * size) for kind in ("hp", "mp") for size in range(1, 6)}
@@ -7,6 +7,9 @@ POTIONS = {f"{kind}{size}": str(20 * size) for kind in ("hp", "mp") for size in 
 # D2R refills stamina only while the bonus is above 0 (0x57fd80) and wants a duration, so both become the smallest there is.
 CURES = {"yps": "", "wms": "", "vps": "1"}
 BOOKS = ("tbk", "ibk")
+# 1.06b prices these from books.txt or by the arrow and never reads their cost (D2Common 0x6fdbe190). D2R's cost cells are
+# the same prices: BaseCost for a book, two charges for a scroll, 256 / 1024 gold an arrow.
+PRICED_IN_CODE = BOOKS + ("tsc", "isc", "aqv", "cqv")
 
 
 def amount(column):
@@ -29,10 +32,12 @@ port({
             "calc1": amount("calc1"), "len": duration,
             "calc2": lambda src, d2r: "" if src["code"] in CURES else d2r["calc2"],
             "spelldesccalc": lambda src, d2r: POTIONS.get(src["code"], d2r["spelldesccalc"]),
+            "cost": lambda src, d2r: d2r["cost"] if src["code"] in PRICED_IN_CODE else src["cost"],
+            "gamble cost": lambda src, d2r: gamble_cost()(src, d2r) if d2r["gamble cost"] else "",
             "levelreq": absent,  # 1.06b's gems have no level requirement
             "minstack": unless_book("minstack", lambda src, d2r: src["minstack"]),
             "spawnstack": unless_book("spawnstack", absent),
-            **{c: c for c in ("cost", "maxstack", "autobelt", "PermStoreItem", "NightmareUpgrade", "HellUpgrade")},
+            **{c: c for c in ("maxstack", "autobelt", "PermStoreItem", "NightmareUpgrade", "HellUpgrade")},
             **stock(),
         },
         kept=ITEM_KEPT | {

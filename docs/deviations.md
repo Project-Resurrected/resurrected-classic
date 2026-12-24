@@ -58,3 +58,4 @@ Player-visible differences from 1.06b that this mod keeps on purpose.
 | Fetish Shaman's aura | Reaches 21 to 35 subtiles at levels 1 to 5 (D2Game 0x6fd3f770) | 24 to 32 | D2R's code adds 2 a level |
 | Second target of Double Swing, Frenzy and Leap Attack | Within 5 subtiles, whatever the weapon (D2Game 0x6fd3a040) | In melee reach and within 4 subtiles plus the weapon's reach | D2R's code asks for both; the difference is about a subtile |
 | Charge, next target when the first is gone | In melee reach and within 5 subtiles (D2Game 0x6fd4af20) | In melee reach and within 3 | One register holds the radius and the target filter in D2R's code (0x5622c0); melee reach is nearly the same limit |
+| How often an aura pulses | Every 75 frames (D2Game 0x6fd45860) | Prayer every 75, the others every 50 | Found with Prayer's cost. The others are one cell each, but Holy Fire, Holy Shock and Sanctuary would lose a third of their damage a second, so it needs a decision |

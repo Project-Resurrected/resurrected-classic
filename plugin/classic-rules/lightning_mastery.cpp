@@ -6,7 +6,7 @@
 // the full one, so D2R's checks stay.
 // D2R 0x33aa00 gives the cost without a unit. Three places have one: the server's charge 0x436830, the client's 0x2188b0 and
 // `usmc` in the description formulas (0x33b3b0), which every "Mana Cost" line of the tab uses.
-// The loader has replaced 0x436830 with its own function, so both calls of it (0x43b135 for a cast and an aura's pulse, 0x43b5b4
+// The loader has replaced 0x436830 with its own function, so both calls of it (0x43b135 for a cast, 0x43b5b4
 // for an attack) go to Charge, which lets it do its work and then gives the discount back.
 #include "byte_patch.h"
 #include "d2r.h"

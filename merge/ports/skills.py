@@ -113,7 +113,7 @@ SKILL: dict[str, dict[str, str]] = {
            "passivecalc2": "lvl*skill('Skeleton Mastery'.par1)*256"},  # 0x6fd42000: Revive's own level
     # Paladin
     "96": {"calc2": "par3"},
-    "99": {"aurastatcalc1": "ln34*256"},
+    "99": {"aurastatcalc1": "ln34*256", "perdelay": "75"},  # a pulse heals and costs every 75 frames (0x6fd45860)
     "100": NO_MAX_RESIST, "105": NO_MAX_RESIST, "110": NO_MAX_RESIST,
     "102": NO_ATTACK_BONUS, "114": NO_ATTACK_BONUS, "118": NO_ATTACK_BONUS,
     "103": blank("aurastat1", "aurastatcalc1"),
@@ -121,7 +121,8 @@ SKILL: dict[str, dict[str, str]] = {
     "108": blank("passivestat1", "passivecalc1"),
     "109": blank("aurastat2", "aurastatcalc2"), "120": blank("aurastat2", "aurastatcalc2"),
     "112": {"EType": "", "Param1": "8"},  # 0x6fccfb40: physical, all of Concentration (D2R counts eighths)
-    "119": NO_ATTACK_BONUS | blank("passivestat3", "passivecalc3", "Param7"),
+    # 1.06b has 1 mana in the row and never takes it: no charge for periodic skills (0x6fd4bb80), none in 0x6fd4a6b0
+    "119": NO_ATTACK_BONUS | blank("passivestat3", "passivecalc3", "Param7") | {"mana": "0"},
     "121": {"TargetableOnly": "", "Param3": "1", "Param4": "2", "Param5": "6", "Param6": "2"},  # Holy Bolt's healing, 0x6fccf3b0
     "122": blank("aurastat3", "aurastatcalc3", "passivestat1", "passivecalc1"),
     "123": {"aurastatcalc2": "-dm34", "aurastatcalc3": "-dm34", "aurastatcalc4": "-dm34"},
@@ -153,7 +154,7 @@ FORMULAS = ["calc1", "calc2", "calc3", "calc4", "calc5", "auralencalc", "auraran
             *(f"aurastatcalc{i}" for i in range(1, 7)), *(f"passivecalc{i}" for i in range(1, 7)),
             *(f"sumsk{i}calc" for i in range(1, 5))]
 WIRING = ["TargetableOnly", "seqtrans", "alwayshit", "auratargetstate", "passiveitype", "srvmissilea", "cltmissilea", "Param7", "Param8",
-          *(f"aurastat{i}" for i in range(1, 7)), *(f"passivestat{i}" for i in range(1, 7)), *(f"sumskill{i}" for i in range(1, 5))]
+          "perdelay", *(f"aurastat{i}" for i in range(1, 7)), *(f"passivestat{i}" for i in range(1, 7)), *(f"sumskill{i}" for i in range(1, 5))]
 
 
 def skill(column: str, otherwise):
@@ -196,8 +197,8 @@ SKILL_COLS = {
     "aurarangecalc": skill("aurarangecalc", aura_range),
     **{c: skill(c, lambda src, d2r, c=c.lower(): d2r[c]) for c in WIRING},
     **{c: skill(c, param(c.lower())) for c in (f"Param{i}" for i in range(1, 7))},
-    **{c: skill(c, lambda src, d2r, c=c.lower(): src[c]) for c in ("ToHit", "LevToHit", "ELen")},
-    **{c: c for c in ("manashift", "mana", "lvlmana", "interrupt", "InTown", "AttackNoMana", "UseAttackRate", "HitShift", "MinDam",
+    **{c: skill(c, lambda src, d2r, c=c.lower(): src[c]) for c in ("ToHit", "LevToHit", "ELen", "mana")},
+    **{c: c for c in ("manashift", "lvlmana", "interrupt", "InTown", "AttackNoMana", "UseAttackRate", "HitShift", "MinDam",
                       "MaxDam", "EMax")},
     **dict.fromkeys(("DmgSymPerCalc", "EDmgSymPerCalc", "ELenSymPerCalc", "localdelay", "globaldelay"), lambda src, d2r: ""),
     "EMin": lightning("emin", "1"), **spread("EMinLev", lightning("elev", "0")), **spread("EMaxLev", "ELev"),
@@ -284,7 +285,6 @@ def one_text(key: str) -> dict[str, str]:
 
 
 HOLY_FIRE = "(ln56 < 20) ? sklvl('Holy Fire'.ln56.{0}) : sklvl('Holy Fire'.par7.{0})"  # the golem's level is at most 20
-PULSE = "512"  # an aura's mana is charged once a pulse of 50 frames (D2R 0x437460, 0x43acb0, 0x436830): half of it a second
 DESC: dict[str, dict[str, str]] = {
     "7": always_hits(), "15": always_hits(), "16": always_hits(), "21": always_hits(), "25": always_hits(),
     "31": always_hits("dsc2line2"),
@@ -311,10 +311,11 @@ DESC: dict[str, dict[str, str]] = {
     "94": NO_MONSTER_STATS | {"desccalca2": HOLY_FIRE.format("edmn"), "desccalcb2": HOLY_FIRE.format("edmx"), "descline3": "",
                               "dsc2line1": "34", "dsc2texta1": "StrSkill4", "dsc2calca1": "", "dsc2calca3": GOLEM_LIFE},
     "95": {"dsc2calca3": SKILL["95"]["aurastatcalc1"], "dsc2calca4": "par1"},
-    "96": {"dsc2calca1": "par3"}, "99": {"desccalcb1": PULSE, "desccalca3": "ln34"}, "101": one_text("skillsd101"),
+    "96": {"dsc2calca1": "par3"}, "99": {"desctexta1": "StrSkill3", "desccalca3": "ln34"},  # both for one pulse
+    "101": one_text("skillsd101"),
     "100": blank("descline2", "descline3"), "105": blank("descline2", "descline3"), "110": blank("descline2", "descline3"),
     "102": one_text("skillsd102") | blank("descline3", "dsc2line1"), "118": one_text("skillld118") | blank("descline3", "dsc2line1"),
-    "119": {"descline3": "36", "desctexta3": "StrSkill34", "desccalca3": "usmc", "desccalcb3": PULSE, "dsc2line1": ""},
+    "119": {"descline3": "", "dsc2line1": ""},
     "103": {"descline2": ""}, "106": {"descline1": "", "desccalca3": "ln56"}, "108": {"descline2": "", "desctexta3": "StrSkill22"},
     "109": {"dsc2line1": ""}, "120": {"dsc2line1": ""}, "112": {"desctexta2": "StrSkill4", "desccalca2": "pnma", "desccalcb2": "pxma"},
     "114": one_text("skillsd114") | NO_COMMENT,

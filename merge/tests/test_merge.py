@@ -108,6 +108,10 @@ class MergeTests(unittest.TestCase):
                          ["(ln12*26+7)/15*2", "3", "ln34"])
         self.assertEqual(skills.DESC_COLS["desccalca1"](inferno, d2r), "ln12*2")
 
+    def test_every_skill_cell_is_taken(self):
+        for cells, columns in ((skills.SKILL, skills.SKILL_COLS), (skills.DESC, skills.DESC_COLS)):
+            self.assertEqual({c for row in cells.values() for c in row} - set(columns), set())
+
     def test_cry_panels_match_their_rings(self):
         def reach(vel, accel, frames, faster=0):
             """Missiles start at 75% of their speed (D2Game 0x6fccdf39, D2R 0x53752c). Every fifth frame the acceleration is

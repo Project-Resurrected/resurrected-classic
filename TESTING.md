@@ -326,7 +326,7 @@ Each line names the part's off word in classic-rules-off.txt.
 | Raise Skeleton, walk away | The skeletons keep up like the mages (speed 6) |
 | `ltngmastery`: the same with less mana than Nova's full cost | It cannot be cast: 1.06b asks for the full cost |
 | `ltngmastery`, after the fix of the server's charge: Nova level 1 with Lightning Mastery 0, 1 and 20, and Fire Ball | Nova takes 15, 13 and 6 mana on the server and the client, Fire Ball 5 each time; the globe does not jump back after a cast |
-| `ltngmastery` at 20: a Charged Bolt, Teleport, Thunder Storm and Telekinesis each; then Prayer or Sanctuary active, and a Double Throw | The first four take what their panel shows; the others take their full cost |
+| `ltngmastery` at 20: a Charged Bolt, Teleport, Thunder Storm and Telekinesis each; then Prayer active while hurt, and a Double Throw | The first four take what their panel shows; the others take their full cost |
 
 ## Area radii (#29)
 
@@ -357,7 +357,9 @@ tables and parts. Corrected texts are D2R's own in every language, except the si
 - Fire, Cold, Ice, Exploding, Immolation and Freezing Arrow, Poison and Plague Javelin: "Always Hits", no attack rating on the
   character screen's skill box, and no miss in 50 shots at a monster far above your level. Impale does show one, and can miss.
 - Double Swing takes 2 mana and Frenzy 3 for the whole swing, as their tooltips say; Double Throw takes 1 for each weapon.
-- Prayer and Sanctuary: the mana globe falls by half their cost a second (level 1: 0.5), as the tooltip says.
+- Prayer (`auramana`), level 1, alone: hurt, 2 life for 1 mana every 3 seconds, as "Mana Cost: 1" and "Heals: +2" say (level 20: 4.6
+  mana); at full life the mana globe does not move. With the word in `classic-rules-off.txt` it pays 1 at full life and 2 while it
+  heals. Sanctuary takes no mana and its tooltip names none.
 - Lightning Mastery shows "Mana Cost: -15%" at level 1; a Lightning skill's own mana line falls by as much.
 - Decrepify and Berserk show "Damage Taken: +50%". Blizzard shows both its cold damage and its plain damage.
 - Fire Golem: a damage line, and a Holy Fire line that stops growing at level 13 with the aura.

@@ -44,3 +44,10 @@ still plays like D2R's Classic mode; what is not ported yet is not a deviation a
 | Which unique ring or amulet drops | In table order: Nagelring, Manald Heal, Stone of Jordan; Nokozan Relic, Eye of Etlich, Mahim-Oak Curio. One that a player in the game carries counts as dropped | D2R's roll by rarity among all of them. If the one it picks has already dropped in the game, the item becomes rare | Players could carry the first two and force a Stone of Jordan; open question for the owner (#14) |
 | Exceptional item 3 or more levels above the monster, from the act's own list (1 drop in 20) | It stays at 3 levels, above that nothing drops | A random item of its type that the monster is high enough for, as from the monster's own lists | The drop code does not know which list an item came from |
 | Find Item | Only the monster's own lists | Also the act's list, 1 time in 20 | One treasure class holds both |
+| Corpulents (monster AI) | Pick a corpse in reach at random | Pick the nearest | D2R's corpse search; both walk to one corpse |
+| Oblivion Knight (monster AI) | Shields the last ally its search finds | Shields the nearest | D2R's own think, which is 1.06b's otherwise |
+| Pets without an owner (monster AI) | Stand still | Go to the last owner | D2R's code; seen only as the owner leaves |
+| Izual, fire towers (monster AI) | Fixed waits of 48 and shots every 32 frames | Within 10 frames of that | D2R's own thinks with 1.06b's numbers; no patch for a difference nobody sees |
+| Baboons (monster AI) | A hurt one runs for 1 to 5 moves, and always claws with its first attack when cornered | 2 to 6 moves, and either attack | D2R's own think with 1.06b's numbers; one move more is not seen |
+| Mummy sarcophagi (monster AI) | Look for a target every 20 frames | Every 25 | D2R's own think; the mummies come at 1.06b's pace of 125 frames |
+| Crow nests (monster AI) | Look for a target every 20 frames | Every 25, or 20 to 29 when no bird can come out | D2R's own think; the birds come at 1.06b's pace of 100 frames |

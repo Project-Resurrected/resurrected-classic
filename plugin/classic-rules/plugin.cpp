@@ -1,4 +1,5 @@
 // classic-rules: 1.06b rules the tables cannot carry. Shared: host and client must run the same one.
+#include "ai_parts.h"
 #include "parts.h"
 
 void InstallDrCap(const D2RL::PluginContext* context, char* report, size_t size) noexcept;  // dr_cap.cpp
@@ -63,6 +64,7 @@ parts::Part g_parts[] = {
     {"itemrolls", true, InstallItemRolls},
     {"itemquality", true, InstallItemQuality},
     {"dropchance", true, InstallDropChance},
+    AI_PARTS
 };
 }
 #include "entry.h"

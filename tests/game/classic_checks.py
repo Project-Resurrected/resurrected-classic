@@ -10,7 +10,13 @@ MOD = "ResurrectedClassic"
 RULES = ("drcap", "monresist", "monelem", "monplayers", "minions", "noplayers", "partyexp", "lowexp", "corpseexp",
          "merclevel", "speed", "dualwield", "attackrating", "block", "crushblow", "openwounds", "coldmastery", "absorborder",
          "conviction", "blocklock", "whirlwind", "sequences", "basedamage", "gambling", "vendorstock", "wornprice",
-         "itemrolls", "itemquality", "dropchance")
+         "itemrolls", "itemquality", "dropchance",
+         "ai-mephisto", "ai-oblivion-knight", "ai-fetish-shaman", "ai-pet", "ai-bat", "ai-sand-raider", "ai-fallen-shaman",
+         "ai-panther-woman", "ai-claw-viper", "ai-vampire", "ai-fetish", "ai-brute", "ai-thorn-hulk", "ai-blunderbore",
+         "ai-maggot-young", "ai-spider", "ai-vulture", "ai-greater-mummy", "ai-zealot", "ai-maggot-queen",
+         "ai-water-watcher", "ai-skeleton-mage", "ai-panther-javelin", "ai-finger-mage", "ai-frog", "ai-regurgitator",
+         "ai-zakarum-priest", "ai-high-council", "ai-summoner", "ai-arrow-trap", "ai-evil-hole", "ai-fallen", "ai-gloam",
+         "ai-corrupt-archer", "ai-diablo")
 PLUGINS = {
     "classic-rules": tuple(f"{part} on" for part in RULES),
     "classic-maps": ("cowlock on", "portals on", "atma on"),

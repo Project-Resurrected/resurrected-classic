@@ -5,6 +5,7 @@
 #include "ai_brute.cpp"
 #include "ai_claw_viper.cpp"
 #include "ai_evil_hole.cpp"
+#include "ai_fallen.cpp"
 #include "ai_fallen_shaman.cpp"
 #include "ai_fetish.cpp"
 #include "ai_fetish_shaman.cpp"
@@ -797,6 +798,10 @@ void EvilHole() {
     Check(EvilHoleOpens[0].expected[2] == 5 && EvilHoleOpens[0].bytes[2] == 10, "a hole opens at 10, not 5");
 }
 
+void Fallen() {
+    Check(FallenReach[0].expected[2] == 15 && FallenReach[0].bytes[2] == 20, "Fallen run from a death within 20, not 15");
+}
+
 }  // namespace
 
 int main() {
@@ -832,5 +837,6 @@ int main() {
     Summoner();
     ArrowTrap();
     EvilHole();
+    Fallen();
     return g_failed;
 }

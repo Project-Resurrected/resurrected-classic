@@ -27,6 +27,9 @@ void InstallBaseDamage(const D2RL::PluginContext* context, char* report, size_t 
 void InstallGambling(const D2RL::PluginContext* context, char* report, size_t size) noexcept;  // gambling.cpp
 void InstallVendorStock(const D2RL::PluginContext* context, char* report, size_t size) noexcept;  // vendor_stock.cpp
 void InstallWornPrice(const D2RL::PluginContext* context, char* report, size_t size) noexcept;  // worn_price.cpp
+void InstallItemRolls(const D2RL::PluginContext* context, char* report, size_t size) noexcept;  // item_rolls.cpp
+void InstallItemQuality(const D2RL::PluginContext* context, char* report, size_t size) noexcept;  // item_quality.cpp
+void InstallDropChance(const D2RL::PluginContext* context, char* report, size_t size) noexcept;  // drop_chance.cpp
 
 #define CLASSIC_PLUGIN_FLAGS D2RL::PluginFlags::Shared | D2RL::PluginFlags::ModScopedOnly | D2RL::PluginFlags::NativeHooks
 namespace {
@@ -57,6 +60,9 @@ parts::Part g_parts[] = {
     {"gambling", true, InstallGambling},
     {"vendorstock", true, InstallVendorStock},
     {"wornprice", true, InstallWornPrice},
+    {"itemrolls", true, InstallItemRolls},
+    {"itemquality", true, InstallItemQuality},
+    {"dropchance", true, InstallDropChance},
 };
 }
 #include "entry.h"

@@ -55,6 +55,30 @@ its word in the off switch.
 | Vendors at character level 25 or more | Still sell plain items |
 | Vendors in Nightmare and Hell | No exceptional items; healing potions are Greater in Nightmare and Super in Hell |
 
+## Item generation (#14)
+
+Not run in game. plugin/tests checks the odds; these check that the hooks reach the game.
+
+| Check | Expected |
+| --- | --- |
+| Plugin log | `itemrolls`, `itemquality` and `dropchance` say `on:`; each stays off with its word in the off switch |
+| 200 or more kills in one area with 1 player, then with 4 | Drops from about 20% of plain monsters, then about 80%; never above 90%, also for a Council Member alone |
+| 1,000 or more normal items from plain level 30 monsters, no magic find | Magic 3.4%, set 1.0%, rare 0.6%, unique 0.1% |
+| The same with 300% magic find on the killer | Magic 13.4%, set 4.0%, rare 2.3%, unique 0.4% |
+| Champions, uniques and act bosses, Acts 1 to 3 | The elite drop is always magic |
+| The same in Act 4 | Magic, about 1 in 8 rare; never set or unique |
+| Elites in Normal, Nightmare and Hell | Exceptional bases 0%, 20%, 40% of what has an exceptional version; never a unique or set one |
+| Plain monsters in Nightmare and Hell | Fewer than 10% and 20%: none whose item level is more than 2 above the monster's. A level 27 Skeleton never drops a Rune Sword |
+| Diablo and Izual, 20 kills each | The item that falls after the potion is always magic. The other one can be rare |
+| Blood Raven, 20 kills with her quest open and 20 with it done | The item after the potion is magic with the quest open, superior with it done (better at the odds of magic find; a ring is magic) |
+| Find Item on 30 corpses, with 300% magic find and without | At most one item for each success, never rare, set or unique, and no more magic items with magic find. Gold does not grow with gold find |
+| 100 or more plain normal items that can have sockets | 33% have them, always the base's maximum (at most 3, a helm 2). Superior items have none |
+| Rare items | 4 to 6 affixes, none with a level above the item's level + 2 |
+| Sets and uniques from low-level monsters | Can drop above the item's level; a second copy of a unique in one game never drops |
+| Durability | A unique has 5 times its base's, a set item 2 times, at most 255 |
+| Gambling in Nightmare and Hell | No exceptional items |
+| Chests with 1 and with 8 players | The same amount of loot |
+
 Copy modkit-testing.example.toml to ignored modkit-testing.toml in a Windows test environment and configure paths.
 Lock one of the slots the machine's slot registry gives resurrected-classic before using it.
 Use MODKIT_TESTING_CONFIG and MODKIT_RUN with toolkit testing/game_slots.py and slot_install.py.
@@ -179,7 +203,7 @@ what D2R does then. Unit tests: plugin/tests/combat_test.cpp and sequences_test.
 ## Monsters, drops and mercenaries (#11)
 
 Not run in game yet. merge/tests/test_monsters.py compares life, defence, attack rating, damage and experience of all 410 monsters
-in the three difficulties with 1.06b. Needs the hooks of #14, which are not in yet. Without the part
+in the three difficulties with 1.06b. The quality and number of drops need the parts of #14. Without the part
 `monelem` a monster's melee deals no elemental damage.
 
 | Check | How | Expected |
@@ -224,8 +248,8 @@ reference files. Not yet checked in a game; use a new Classic character in a loc
 | 100 magic items from one act | None has an affix 1.06b lacks: Maiden's, Valkyrie's, of Equilibrium, of the Wraith |
 | Save, leave and load with those items | Every name and number stays |
 
-The affix level (item level + 2), four to six affixes on rares, the fixed order of unique rings and the durability of
-unique and set items need the hooks of #14.
+The affix level (item level + 2), four to six affixes on rares and the durability of unique and set items need the part
+`itemrolls` (#14).
 
 ## Skill tables (#8)
 

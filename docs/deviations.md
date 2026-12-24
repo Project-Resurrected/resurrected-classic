@@ -23,9 +23,7 @@ still plays like D2R's Classic mode; what is not ported yet is not a deviation a
 | Champion damage | Only the highest damage doubles | The lowest doubles too | D2R has one number for both |
 | Fire, cold and lightning enchanted | Adds the monster's own damage | D2R's share of a level table | D2R has no such mode |
 | Claw viper cold | On its charge only | On its bite | D2R gives the charge the bite's element |
-| Act 4 bosses' extra item (Izual, Diablo) | Always magic | Rare one time in eight | #14's hook takes every elite class in Act 4 alike |
 | Drops by act | The act of the area where the monster dies | The first act that spawns the monster | A D2R monster has one treasure class for a difficulty |
-| Drops above the monster's level | An exceptional item can be swapped for a lower one too | Only normal bases are | The upgrade comes after the class |
 | Mercenary stats | Life, defence, weapon and skill drawn apart | They rise together with the level, between the same ends | D2R has one gain per level |
 | Mercenary cost | A sum of the traits | Right in the middle of the range; 40% high for the cheapest rogue, 12% low for the dearest | D2R adds 15% a level |
 | Mercenary kinds | One rogue in three has no skill; half of the iron wolves cast faster | Every rogue has an arrow, no fast casters; a rogue's arrow is level 1 in Normal, not 0 | D2R's list has a fixed kind per number, and no skill level 0 |
@@ -43,3 +41,6 @@ still plays like D2R's Classic mode; what is not ported yet is not a deviation a
 | Iron Maiden on a cursed mercenary | Returns the full percentage | A tenth, as for a player | D2R has one number for both |
 | Blessed Hammer | Takes the caster's whole damage bonus, Might and Fanaticism too (D2Game 0x6fccfb40) | Only Concentration's | D2R's hit function reads that one aura |
 | Fend | Strikes every monster in reach | At most 12 | D2R's own limit; more do not fit around a player |
+| Which unique ring or amulet drops | In table order: Nagelring, Manald Heal, Stone of Jordan; Nokozan Relic, Eye of Etlich, Mahim-Oak Curio. One that a player in the game carries counts as dropped | D2R's roll by rarity among all of them. If the one it picks has already dropped in the game, the item becomes rare | Players could carry the first two and force a Stone of Jordan; open question for the owner (#14) |
+| Exceptional item 3 or more levels above the monster, from the act's own list (1 drop in 20) | It stays at 3 levels, above that nothing drops | A random item of its type that the monster is high enough for, as from the monster's own lists | The drop code does not know which list an item came from |
+| Find Item | Only the monster's own lists | Also the act's list, 1 time in 20 | One treasure class holds both |

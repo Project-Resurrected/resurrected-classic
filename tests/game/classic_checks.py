@@ -9,7 +9,8 @@ from game_checks import check
 MOD = "ResurrectedClassic"
 RULES = ("drcap", "monresist", "monelem", "monplayers", "minions", "noplayers", "partyexp", "lowexp", "corpseexp",
          "merclevel", "speed", "dualwield", "attackrating", "block", "crushblow", "openwounds", "coldmastery", "absorborder",
-         "conviction", "blocklock", "whirlwind", "sequences", "basedamage", "gambling", "vendorstock", "wornprice")
+         "conviction", "blocklock", "whirlwind", "sequences", "basedamage", "gambling", "vendorstock", "wornprice",
+         "itemrolls", "itemquality", "dropchance")
 PLUGINS = {
     "classic-rules": tuple(f"{part} on" for part in RULES),
     "classic-maps": ("cowlock on", "portals on", "atma on"),

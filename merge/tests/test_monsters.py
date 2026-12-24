@@ -116,6 +116,22 @@ class MonsterTests(unittest.TestCase):
                         self.assertEqual(new[f"treasureclass{difficulty}".lower()], name)
                         self.assertEqual(self.classes[name]["picks"], "-3")
 
+    def test_the_drop_hooks_find_their_classes(self):
+        """What item_quality.cpp and drop_chance.cpp (#14) rely on."""
+        for name, row in self.classes.items():
+            if name.startswith("Classic "):
+                self.assertIn(row["magic"], ("", "1024"), name)  # 1024 marks an elite's class
+                self.assertEqual(row["rare"], "", name)  # the hook keeps its own mark there
+                if row["nodrop"]:
+                    self.assertEqual(row["picks"], "1", name)
+        for number in BOSSES:
+            for difficulty in DIFFICULTIES:
+                row = self.classes[self.new[number][f"treasureclass{difficulty}".lower()]]
+                elite, potion, extra = (row[f"item{i}"] for i in (1, 2, 3))
+                self.assertEqual([self.classes[name]["magic"] for name in (elite, extra)], ["1024", "1024"])
+                self.assertRegex(potion, r"^hp\d$")
+        self.assertEqual([self.new[n]["id"] for n in (243, 256, 267)], ["diablo", "izual", "bloodraven"])
+
     def test_every_class_is_defined_before_it_is_used(self):
         seen = set()
         for name, row in self.classes.items():

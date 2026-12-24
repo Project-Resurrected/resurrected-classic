@@ -26,3 +26,5 @@
   damage by one, as in 1.06b. It no longer raises throw damage.
 - Vendors, prices and the gamble window from 1.06b: vendors pay a quarter of the price, a gamble costs the same at any level.
 - Skills and missiles from 1.06b: damage, mana, masteries and auras; no synergies, no casting delays. Lightning Mastery's mana discount is not in yet.
+- Item quality, magic find, affixes, rares, sockets, set and unique level gates, exceptional upgrades and the drop chance per
+  extra player follow 1.06b.

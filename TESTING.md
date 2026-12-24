@@ -415,3 +415,17 @@ None of these has been looked at in the game yet.
 - `/help players` says the command has no effect. In another language than English these texts are translated too.
 
 Still not said: Revive's 7 life a level, Enchant's third for missiles (D2R never says it), and radii, which #8 is checking.
+
+## D2R's conveniences in a Classic game (#43)
+
+Read in the code of build 0x6ab3782c and the tables; the in-game column has not been run. No patch, part or layout of this mod
+touches any of them, and none of the code read asks for the expansion.
+
+| Convenience | Read | In game |
+| --- | --- | --- |
+| Automatic gold pickup | 0x193010: only the setting, being on foot and the gold limit of 10,000 a level count; it clicks the gold like a player | Turn it on, walk past gold; full gold stays on the ground |
+| Quick purchase | 0x53d850: items marked `multibuy` that the vendor sells without end; the same price for each, none while gambling | Shift + right click a scroll, a potion and keys (they stop at 6) |
+| Fill the belt | A client command that moves potions from the bag. Picked up rejuvenation potions go to the bag, as in 1.06b (`autobelt` 0) | Hold the button on a controller |
+| Shift-click transfer | Bag, 6x4 stash and cube only; a Classic game has no shared stash | Move an item each way |
+| Quick cast, controller | Settings; both send the same skill commands, so mana, range and hit rolls stay the server's | One skill of each class with a target, on both |
+| Item comparison | Shows the same stat lines as the item | Hold Shift over a weapon and over a mercenary's |

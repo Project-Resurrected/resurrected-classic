@@ -1,8 +1,9 @@
 # Monster AI cells
 
-What D2R's `monstats.txt` must hold for monsters to think as in 1.06b. The `ai-*` parts of classic-rules rely on these cells.
-`P1`-`P5` are the row's 1.06b `AIParam1`-`AIParam5`, `d` is 0, 1, 2 for Normal, Nightmare, Hell. 1.06b has one value for all three,
-so `aipN`, `aipN(N)` and `aipN(H)` get the same one unless `d` appears. An `aip` not named here stays as D2R has it.
+What D2R's `monstats.txt` must hold for monsters to think as in 1.06b. The `ai-*` parts of classic-rules rely on these
+cells. `P1`-`P5` are the row's 1.06b `AIParam1`-`AIParam5`, `d` is 0, 1, 2 for Normal, Nightmare, Hell. 1.06b has one
+value for all three, so `aipN`, `aipN(N)` and `aipN(H)` get the same one unless `d` appears. An `aip` not named here
+stays as D2R has it.
 
 1.06b keeps one byte of an AIParam (Fog.dll `0x6ff69a1d`), so take the low byte: 270 is 14, 300 is 44, 600 is 88.
 
@@ -72,7 +73,8 @@ Other cells:
 - `diablo`: Sk4mode S1; D2R has S3 (1.06b `0x6fd33e60` casts skill 197 in mode 8). Sk7mode stays S3.
 - `duriel`: Skill4 Holy Freeze, Sk4mode NU (1.06b gives him skill 114 at level 5; D2R takes the level from aip1).
 - `mephisto`: Skill4 stays MephistoMissile (334), D2R's number for 1.06b's 183; `ai-mephisto` casts it by that id.
-- `summoner`: Skill4 Fire Wall (51), Sk4lvl 3; D2R has VampireFirewall (170), a far weaker wall. `ai-summoner` casts what the row holds.
+- `summoner`: Skill4 Fire Wall (51), Sk4lvl 3; D2R has VampireFirewall (170), a far weaker wall. `ai-summoner` casts
+  what the row holds.
 - `fetishshaman1`-`5`: Skill1-3 stay FetishInferno, FetishAura and Resurrect2 (327), D2R's number for 1.06b's 181.
 - `izual`: aidel 16 in all three difficulties.
 - `blunderbore1`-`4`: Sk1mode seq_pinheadsmite, as D2R has it.

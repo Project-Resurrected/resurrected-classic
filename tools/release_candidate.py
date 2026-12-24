@@ -8,6 +8,7 @@ manifest.json (commit, pins, size and SHA-256 of every file) and SHA256SUMS. See
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -27,6 +28,9 @@ STEPS = [  # each list runs side by side once the one before has passed
      [PYTHON, "-m", "unittest", "discover", "-s", "tools/tests"],
      ["powershell", "-ExecutionPolicy", "Bypass", "-File", "plugin/build.ps1"]],
 ]
+# What a player reads, at the paths the README links to. stage.py adds LICENSE and NOTICE.md itself.
+PLAYER_DOCS = ("README.md", "CHANGELOG.md", "docs/player-notes.md", "docs/deviations.md", "docs/loot-filter.md",
+               "docs/images/readme-banner.svg")
 
 
 class Refused(Exception):
@@ -59,6 +63,12 @@ def run_steps(steps, root: Path = ROOT) -> None:
             raise Refused("\n".join(failed))
 
 
+def check_loot_filter(dll: Path) -> None:
+    pin = json.loads((ROOT / "plugin/loot-filter/pin.json").read_text("utf-8"))
+    if hashlib.sha256(dll.read_bytes()).hexdigest() != pin["sha256"]:
+        raise Refused(f"{dll.name} is not the build plugin/loot-filter/pin.json names")
+
+
 def package(version: str, commit: str, toolkit: Path) -> Path:
     sys.path.insert(0, str(toolkit / "release"))
     import package_release
@@ -72,9 +82,12 @@ def package(version: str, commit: str, toolkit: Path) -> Path:
     shutil.rmtree(dist, ignore_errors=True)  # an earlier build of the same version
     work.mkdir(parents=True)
     mod = stage.stage(ROOT, work, release_config.load(config, required=True))
+    check_loot_filter(mod / "d2rloader/plugins/loot-filter.dll")
     shutil.copytree(ROOT / "companions/config/filter", mod / "d2rloader/config/filter")  # as tools/install.ps1 does
-    shutil.copy2(ROOT / "docs/player-notes.md", mod / "README.md")
-    for license_file in ("third_party/loot-filter/LICENSE", "third_party/PluginSDK/LICENSE"):  # where NOTICE.md links to
+    for doc in PLAYER_DOCS:
+        (mod / doc).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(ROOT / doc, mod / doc)
+    for license_file in ("third_party/loot-filter/LICENSE", "third_party/PluginSDK/LICENSE"):  # the ones NOTICE.md names
         (mod / license_file).parent.mkdir(parents=True)
         shutil.copy2(ROOT / license_file, mod / license_file)
     metadata = mod / "d2rloader/metadata.json"

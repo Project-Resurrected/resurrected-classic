@@ -9,10 +9,13 @@ over the base archive d2data.mpq. They stay on the developer's machine.
 
 **Classic bank**: D2R's `data/global/excel/base/` tables, version 0 rows: the ones a Classic character uses.
 
-**Classic mode**: D2R's native Classic game version (save version byte 1), with the expansion and Reign of the Warlock off.
+**Classic mode**: D2R's native Classic game version (save version byte 1), with the expansion and Reign of the Warlock
+off.
 
 **Deviation**: a player-visible difference from 1.06b that we keep on purpose, listed in docs/deviations.md.
 
 **Generated data**: reproducible output in generated/data/, excluded from git.
 
-**Plugins**: classic-rules (shared rules), classic-maps (shared area/event behavior), classic-ui (client presentation).
+**Part**: one hook or patch of a plugin, with its own off word in `<plugin>-off.txt`.
+
+**Plugins**: classic-rules (shared rules), classic-maps (shared area and world behaviour), classic-ui (client only).

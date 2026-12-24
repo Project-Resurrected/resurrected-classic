@@ -34,6 +34,15 @@ class ReleaseCandidateTests(unittest.TestCase):
                 rc.run_steps([[good, bad], [later]], Path(tmp))
             self.assertFalse((Path(tmp) / "ran").exists())
 
+    def test_another_loot_filter_is_refused(self):
+        dll = rc.ROOT / "plugin/loot-filter/loot-filter.dll"
+        rc.check_loot_filter(dll)
+        with tempfile.TemporaryDirectory() as tmp:
+            other = Path(tmp) / dll.name
+            other.write_bytes(dll.read_bytes() + b"x")
+            with self.assertRaisesRegex(rc.Refused, "pin.json"):
+                rc.check_loot_filter(other)
+
 
 if __name__ == "__main__":
     unittest.main()

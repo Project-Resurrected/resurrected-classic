@@ -13,6 +13,10 @@ if (Get-Process D2R, D2RLoader -ErrorAction SilentlyContinue | Where-Object { $_
 foreach ($dll in (Get-Content (Join-Path $root 'mod.json') -Raw | ConvertFrom-Json).plugins) {
     if (-not (Test-Path (Join-Path $root $dll))) { throw "Missing ${dll}: run plugin/build.ps1 first" }
 }
+$pin = (Get-Content (Join-Path $root 'plugin/loot-filter/pin.json') -Raw | ConvertFrom-Json).sha256
+if ((Get-FileHash (Join-Path $root 'plugin/build/Release/loot-filter.dll') -Algorithm SHA256).Hash -ne $pin) {
+    throw 'plugin/build has another loot-filter.dll than plugin/loot-filter/pin.json names: run plugin/build.ps1'
+}
 Push-Location $tk
 try {
     python (Join-Path $root 'merge/merge_106b.py')

@@ -1,58 +1,85 @@
 # Validation
 
-## In-game checks before a release candidate
+## The short list
 
-Only these are run. The sections below them are reference values for looking into a problem; they are not run as a plan.
+What is checked in the game before a release. The sections below it hold reference values for looking into a problem;
+they are not run as a plan. Results are from 2026-12-24, with D2RLoader 1.3.1-beta and game build 95032. Many situations
+were set up through the console: monsters, items, levels and most boss kills. The hits, casts and clicks that were
+measured were real.
 
-A. On the final build:
-- All parts say "on".
-- One Nightmare and one Hell monster: life, damage and experience; the shown hit chance in Hell.
-- What Nova costs at Lightning Mastery 0 and 20, and what Prayer costs.
-- A Corpulent eats a corpse in its room.
-- The reach of one skill, one aura and one fire enchanted corpse.
-- Monsters die with Andariel.
-- Leap Attack in a group.
-- A Fire Golem's death.
+"Early build" is commit `2b96421`. The release archives are the first of `e2c1d89`, the second of `dcfc6c6` and the
+third of `bfc76a7`.
 
-B. With the release archive on build 95032:
-- Install it, create a character, save and reload.
-- Die in softcore and in hardcore.
-- Each act boss with its quest and the way to the next act, up to Diablo in Hell; no portal to Act V.
-- The controller's convert button does nothing.
-- One fight with a host and a guest.
-- One skill tab in Chinese.
+| Check | Result |
+| --- | --- |
+| All parts say "on" | Passed, second and third archive: 84 of 84 |
+| One Nightmare and one Hell monster: life, damage, experience, shown hit chance | Passed, first archive |
+| Nova's cost at Lightning Mastery 0 and 20 | Passed, first archive |
+| Prayer's cost | Failed on the first archive (charged twice while healing), fixed in #48, passed on the second |
+| Aura pulses every 3 seconds and lingers, alone and with a guest | Passed, second archive |
+| A Corpulent eats a corpse in its room | Passed, first archive |
+| Reach of a skill, an aura and a fire enchanted corpse | Passed, first archive |
+| Monsters die with Andariel | Passed, first archive |
+| Leap Attack in a group; a Fire Golem's death | Passed, first archive |
+| Enhanced damage (#49): Great Sword in one and two hands, Great Maul, Hunter's Bow, War Bonnet; tooltip, character screen and real hits | Passed, third archive |
+| Enhanced damage after reloads: a Large Axe and a Two-Handed Sword bought from Charsi keep their numbers | Passed, third archive |
+| Install the archive, create a character, save and reload | Passed, first archive |
+| Death in softcore and in hardcore | Passed, first archive |
+| Every act boss, the way to the next act, Diablo in Hell, no portal to Act V | Passed, first archive; the bosses were killed through the console |
+| One fight with a host and a guest | Passed, first archive; both on one PC, by LAN |
+| One skill tab in Chinese | Passed with a limit, first archive: the texts were read in the English client |
+| The loot filter hides what a filter names | Passed, first archive |
+| Five classes, acts I to IV, class skills, prices, repair, gambling, cube, mercenary growth, cow lock, Akara, Atma | Passed, early build |
 
-C. On build 93847: start the game and load a character.
+Not run:
 
-## Automated checks and values by hand
+- **A normal playthrough from start to finish.**
+- The convert button with a real controller, and any other controller play. No controller was at hand.
+- Showing filtered items with Ctrl. The test tool cannot press the real key.
+- The game itself set to Chinese, with its own font.
+- Game build 93847: start the game and load a character.
+- Poison Dagger and the Amazon's other melee and javelin skills; only Jab was measured.
+- Attack speed with much speed gear on both players over TCP/IP.
+
+## Automated checks
 
 | Check | Expected | Status |
 | --- | --- | --- |
-| tools/tests unit/integration tests | Modkit consumes the scaffold, layering works, no-op patch changes no gameplay | Passed, 2026-12-24, Windows |
-| plugin/build.ps1 | Four x64 DLLs compile with the pinned SDK and toolkit; the C++ tests pass | Passed, 2026-12-24, toolkit 59af102, PluginSDK 0.4.0 |
-| plugin/tests/parts_test | All parts on by default, one word each, no two parts at the same bytes. With a game image as its argument it compares the bytes too | Passed, 2026-12-24, blank and on the loader 1.3.1 image |
-| merge/tests, merge/table_gate.py | Every difference from 1.06b in a ported table is taken or has a reason | Passed, 2026-12-24 |
-| classic-plugins-loaded | The three classic-* plugins load and every part says "on" | Passed, 2026-12-24, with `drcap` and `classicmode` only |
-| classic-create-a, -b, -hardcore | The five classes, and a Hardcore Barbarian, save as Classic (version byte 1) | Passed, 2026-12-24 |
+| `tools/tests` | Modkit builds and layers the project, the release command refuses what it must, every link in the documents works | Passed, 2026-12-24, Windows |
+| `merge/tests`, `merge/table_gate.py` | Every difference from 1.06b in a ported table is taken or has a reason | Passed, 2026-12-24 |
+| `plugin/build.ps1` | The plugins compile with the pinned SDK and toolkit; the C++ tests pass | Passed, 2026-12-24, toolkit 59af102, PluginSDK 0.4.0 |
+| `parts_test` | All 84 parts on by default, one word each, no two parts at the same bytes. With a game image as its argument it compares the bytes too | Passed, 2026-12-24, blank and on the loader 1.3.1 image |
+| `tools/release_candidate.py` on a clean commit | An archive, `manifest.json` and `SHA256SUMS` in `dist/<version>/`; refused with an untracked file | Passed, 2026-12-24, Windows |
+| `classic-plugins-loaded` (in the game) | The three classic-* plugins load and every part says "on" | Passed, 2026-12-24, early build |
+| `classic-create-a`, `-b`, `-hardcore` (in the game) | The five classes, and a Hardcore Barbarian, save as Classic (version byte 1) | Passed, 2026-12-24 |
 
-By hand, create screen: only the five classes and only "Classic" in the version list show; the same in legacy graphics (Toggle),
-with no Expansion box. A character that somehow is another class is refused, and no save is written.
-With a controller, character select: on a Classic character the convert button does nothing. No dialog opens, and select, delete,
-create and the tabs still work.
-On a profile that has not seen the tutorial, with no characters: its tips end after Delete, with none about converting.
-`drcap` has nothing to show alone: it covers players and mercenaries, and no 1.06b item grants physical resistance. With
-`monresist` its cap counts for monsters too; see the Stone Skin check below.
+To run the checks in the game, copy `modkit-testing.example.toml` to the ignored `modkit-testing.toml`, set its paths,
+and lock one of the slots your machine's registry gives this project. Use `MODKIT_TESTING_CONFIG` and `MODKIT_RUN` with
+the toolkit's `testing/game_slots.py` and `slot_install.py`. Then run `game_checks.py --path <absolute
+project>/tests/game --module classic_checks list`, and after that a tag. A slot on another drive must be reached through
+a junction on the drive the config names, or the game exits at start-up.
 
-By hand, the cube (#9), on new items in a new Classic game:
-- Cube: 3 healing + 3 mana potions give a Rejuvenation Potion, with any gem added a Full one. 3 perfect gems + a magic item reroll
-  it. 6 gems + a sword give a Long Sword with 3 sockets. 3 rings give a magic amulet, 3 amulets a magic ring. An extra item stops
-  every recipe. 3 Rejuvenation Potions, and recipes with a Stone of Jordan, do nothing.
-  Each recipe with a fixed affix gives the one in its name: Prismatic Amulet, Garnet, Cobalt, Coral and Viridian Ring, Small Shield
-  of Spikes, Long Sword of the Leech, Savage Bardiche.
-- Cube, throwing potions: ring + any ruby + one stack of exactly 4 Exploding Potions gives a Garnet Ring; a stack of 3 or 5, or two
-  stacks of 2, does nothing and stays. Healing potion + a single Rancid Gas Potion gives an Antidote; a stack of 2 does nothing.
+## Characters, cube and vendors
 
-By hand, vendors and gambling (#26). The plugin log must say `on:` for `gambling`, `vendorstock` and `wornprice`.
+Create screen: only the five classes and only "Classic" in the version list show; the same in legacy graphics (Toggle),
+with no Expansion box. A character that somehow is another class is refused, and no save is written. With a controller,
+character select: on a Classic character the convert button does nothing. No dialog opens, and select, delete, create
+and the tabs still work. On a profile that has not seen the tutorial, with no characters: its tips end after Delete,
+with none about converting. `drcap` has nothing to show alone: it covers players and mercenaries, and no 1.06b item
+grants physical resistance. With `monresist` its cap counts for monsters too; see the Stone Skin check below.
+
+The cube (#9), on new items in a new Classic game:
+
+- Cube: 3 healing + 3 mana potions give a Rejuvenation Potion, with any gem added a Full one. 3 perfect gems + a magic
+  item reroll it. 6 gems + a sword give a Long Sword with 3 sockets. 3 rings give a magic amulet, 3 amulets a magic
+  ring. An extra item stops every recipe. 3 Rejuvenation Potions, and recipes with a Stone of Jordan, do nothing. Each
+  recipe with a fixed affix gives the one in its name: Prismatic Amulet, Garnet, Cobalt, Coral and Viridian Ring, Small
+  Shield of Spikes, Long Sword of the Leech, Savage Bardiche.
+- Cube, throwing potions: ring + any ruby + one stack of exactly 4 Exploding Potions gives a Garnet Ring; a stack of 3
+  or 5, or two stacks of 2, does nothing and stays. Healing potion + a single Rancid Gas Potion gives an Antidote; a
+  stack of 2 does nothing.
+
+Vendors and gambling (#26). The plugin log must say `on:` for `gambling`, `vendorstock` and `wornprice`.
 
 | Check | Expected |
 | --- | --- |
@@ -64,21 +91,15 @@ By hand, vendors and gambling (#26). The plugin log must say `on:` for `gambling
 | Sell a unique and a set item | Bonesob 9,178, The Gnasher 8,869, Vidala's Snare 1,138, at any roll. In Act 1, Normal, no more than 5,000 |
 | Repair a plain Great Maul at half durability | About 201 gold: an eighth of its price for the missing half, at every smith |
 | A plain wand or staff without skills | Three times its base price: Wand 615 |
-| A Cap with 3 and one with 5 defense | 63 and 106 gold; Charsi asks 59 and 99 |
+| A Cap with 3 and one with 5 defence | 63 and 106 gold; Charsi asks 59 and 99 |
 | Vendors at character level 25 or more | Still sell plain items |
 | Vendors in Nightmare and Hell | No exceptional items; healing potions are Greater in Nightmare and Super in Hell |
 
-Copy modkit-testing.example.toml to ignored modkit-testing.toml in a Windows test environment and configure paths.
-Lock one of the slots the machine's slot registry gives resurrected-classic before using it.
-Use MODKIT_TESTING_CONFIG and MODKIT_RUN with toolkit testing/game_slots.py and slot_install.py.
-Run game_checks.py --path <absolute project>/tests/game --module classic_checks list first, then run a tag in a locked slot.
-A slot on another drive must be reached through a junction on the drive the config names, or the game exits at start-up.
-
 ## Monster and party rules (#12)
 
-classic-rules parts `monbase`, `monresist`, `monelem`, `monplayers`, `minions`, `noplayers`, `partyexp`, `lowexp`, `corpseexp`.
-Each one is off when its word is in classic-rules-off.txt. A tester alone leaves `noplayers` out and types `/players 8`; that
-raises the count, not the party.
+classic-rules parts `monbase`, `monresist`, `monelem`, `monplayers`, `minions`, `noplayers`, `partyexp`, `lowexp`,
+`corpseexp`. Each one is off when its word is in classic-rules-off.txt. A tester alone leaves `noplayers` out and types
+`/players 8`; that raises the count, not the party.
 
 | Check | Expected | With the part off |
 | --- | --- | --- |
@@ -132,9 +153,9 @@ What D2R adds and how it is off in a Classic game (read in the code and tables, 
 
 ## Loot filter
 
-Without the game (plugin/build.ps1): loot_filter_test loads two filters on made-up Classic tables. The shipped default
-colours a gem and hides nothing; companions/examples/hide-potions.json hides Antidote and Thawing Potions.
-A ring is untouched, version 100 rows do not count, an `elite` rule matches nothing. The filter's own three test programs run too.
+The filter's own tests, which also load the two filters in `companions/`, run in its private repository. Here
+`tools/tests` and `parts_test` check that the DLL is the pinned build, fits this loader and shares no address with a
+part, and that the two filters are the ones it was tested with.
 
 In game, with a Classic character in a locked slot:
 
@@ -251,9 +272,9 @@ plugin/tests checks the odds; these show that the hooks reach the game.
 
 ## Monster AI (#17)
 
-Reads the cells of [docs/ai-cells.md](docs/ai-cells.md). Each part has its own word in the off list and logs `ai: <monster> (n so far)`
-the 1st, 100th and 10,000th time it thinks; the byte patches (`ai-greater-mummy`, `ai-zealot`, `ai-maggot-queen`,
-`ai-arrow-trap`, `ai-evil-hole`, `ai-corrupt-archer`, `ai-diablo`) only report `on` at start.
+Reads the cells of [docs/ai-cells.md](docs/ai-cells.md). Each part has its own word in the off list and logs `ai:
+<monster> (n so far)` the 1st, 100th and 10,000th time it thinks; the byte patches (`ai-greater-mummy`, `ai-zealot`,
+`ai-maggot-queen`, `ai-arrow-trap`, `ai-evil-hole`, `ai-corrupt-archer`, `ai-diablo`) only report `on` at start.
 
 | Check | Expected |
 | --- | --- |
@@ -329,16 +350,16 @@ Each line names the part's off word in classic-rules-off.txt.
 | Skeletal mages with Skeleton Mastery 0 and 10 | Their missiles have level 1 and 11 |
 | Raise Skeleton, walk away | The skeletons keep up like the mages (speed 6) |
 | `ltngmastery`: the same with less mana than Nova's full cost | It cannot be cast: 1.06b asks for the full cost |
-| `ltngmastery`, after the fix of the server's charge: Nova level 1 with Lightning Mastery 0, 1 and 20, and Fire Ball | Nova takes 15, 13 and 6 mana on the server and the client, Fire Ball 5 each time; the globe does not jump back after a cast |
+| `ltngmastery`: Nova level 1 with Lightning Mastery 0, 1 and 20, and Fire Ball | Nova takes 15, 13 and 6 mana on the server and the client, Fire Ball 5 each time; the globe does not jump back after a cast |
 | `ltngmastery` at 20: a Charged Bolt, Teleport, Thunder Storm and Telekinesis each; then Prayer active while hurt, and a Double Throw | The first four take what their panel shows; the others take their full cost |
 | Holy Fire, then Holy Freeze and Conviction, a monster in reach for 15 seconds | Holy Fire hurts it once every 3 seconds. The other two never flicker: it stays slowed, and the aura stays on it, from pulse to pulse |
 | `auralength`: Holy Freeze on a monster, then change to Might | Your own Holy Freeze is gone at once; the monster stays slowed for 5 to 8 seconds more and then walks at its normal speed. With the word: at most 3 seconds |
 
 ## Area radii (#29)
 
-1.06b reaches 1.73 times the radius in its tables (D2Common 0x6fdd498e), D2R the radius itself, so ours
-are larger. A yard is 1.5 subtiles, and a floor tile is 5. Measure from the centre to the monster's position. 1.06b's own
-panels print the smaller table radius; ours print what the skill reaches, so a longer radius than in 1.06b's panel is right.
+1.06b reaches 1.73 times the radius in its tables (D2Common 0x6fdd498e), D2R the radius itself, so ours are larger. A
+yard is 1.5 subtiles, and a floor tile is 5. Measure from the centre to the monster's position. 1.06b's own panels print
+the smaller table radius; ours print what the skill reaches, so a longer radius than in 1.06b's panel is right.
 
 | Do | Expected |
 | --- | --- |
@@ -351,21 +372,23 @@ panels print the smaller table radius; ours print what the skill reaches, so a l
 | Howl, level 1, 6 and 20 | Reaches about 5, 11 and 16 subtiles, panel 3.3, 7.3 and 10.6 yards |
 | Battle Cry, War Cry; Shout, Battle Orders and Battle Command | About 5, 7 and 20 subtiles, panel 3.3, 4.6 and 12.6 yards, which are D2R's own numbers |
 | Grim Ward, level 1 | Monsters closer than 4 subtiles flee, panel 2.6 yards |
-| A Fire Golem dies | 100 physical and 100 fire damage, so 200 without resistances, to monsters up to 10 subtiles away; the first skill port left it without a blast |
+| A Fire Golem dies | 100 physical and 100 fire damage, so 200 without resistances, to monsters up to 10 subtiles away |
 | Vampire fireball beside the player or a pet | Only the one it strikes takes damage; Desert Mage fireballs reach 3 subtiles, vampire meteors 9 at level 1 |
 
 ## Tooltips (#43)
 
-Every line of the 150 class skills was rendered from the built tables at levels 1, 2 and 20 and compared with what the build
-does; item stat lines, gem texts, shrines, the character screen, NPC and quest texts were read against the
-tables and parts. Corrected texts are D2R's own in every language, except the six in patches/080-texts.json, which have all 13.
+Every line of the 150 class skills was rendered from the built tables at levels 1, 2 and 20 and compared with what the
+build does; item stat lines, gem texts, shrines, the character screen, NPC and quest texts were read against the tables
+and parts. Corrected texts are D2R's own in every language, except the six in patches/080-texts.json, which have all 13.
 
-- Fire, Cold, Ice, Exploding, Immolation and Freezing Arrow, Poison and Plague Javelin: "Always Hits", no attack rating on the
-  character screen's skill box, and no miss in 50 shots at a monster far above your level. Impale does show one, and can miss.
-- Double Swing takes 2 mana and Frenzy 3 for the whole swing, as their tooltips say; Double Throw takes 1 for each weapon.
-- Prayer (`auramana`), level 1, alone: hurt, 2 life for 1 mana every 3 seconds, as "Mana Cost: 1" and "Heals: +2" say (level 20: 4.6
-  mana); at full life the mana globe does not move. With the word in `classic-rules-off.txt` it pays 1 at full life and 2 while it
-  heals. Sanctuary takes no mana and its tooltip names none.
+- Fire, Cold, Ice, Exploding, Immolation and Freezing Arrow, Poison and Plague Javelin: "Always Hits", no attack rating
+  on the character screen's skill box, and no miss in 50 shots at a monster far above your level. Impale does show one,
+  and can miss.
+- Double Swing takes 2 mana and Frenzy 3 for the whole swing, as their tooltips say; Double Throw takes 1 for each
+  weapon.
+- Prayer (`auramana`), level 1, alone: hurt, 2 life for 1 mana every 3 seconds, as "Mana Cost: 1" and "Heals: +2" say
+  (level 20: 4.6 mana); at full life the mana globe does not move. With the word in `classic-rules-off.txt` it pays 1 at
+  full life and 2 while it heals. Sanctuary takes no mana and its tooltip names none.
 - Lightning Mastery shows "Mana Cost: -15%" at level 1; a Lightning skill's own mana line falls by as much.
 - Decrepify and Berserk show "Damage Taken: +50%". Blizzard shows both its cold damage and its plain damage.
 - Fire Golem: a damage line, and a Holy Fire line that stops growing at level 13 with the aura.
@@ -391,8 +414,9 @@ touches any of them, and none of the code read asks for the expansion.
 
 ## No respec (#43)
 
-D2R offers Akara's reset to a Classic character too. Part `respec` of classic-ui takes the entry out of every NPC's menu (see
-World rules). The other way in, the Token of Absolution, is an item and a recipe of version 100, which the checks below keep out.
+D2R offers Akara's reset to a Classic character too. Part `respec` of classic-ui takes the entry out of every NPC's menu
+(see World rules). The other way in, the Token of Absolution, is an item and a recipe of version 100, which the checks
+below keep out.
 
 ## No expansion access (#43)
 
@@ -409,14 +433,8 @@ Game + 0x106 is 1 in a Classic game. What is open to it, read in build 0x6ab3782
 | Items on a mercenary | Both commands that open its equipment panel stop in a Classic game (0x11bf74, 0x1e71d0) |
 | Terror Zones, Heralds, Sunder charms | See World rules |
 
-Not closed: a save file of an expansion character that the player copies into the mod's save folder still shows on the character
-screen and plays as an expansion character. Whether it can join a Classic game over TCP/IP has not been read.
+Not closed: a save file of an expansion character that the player copies into the mod's save folder still shows on the
+character screen and plays as an expansion character. Whether it can join a Classic game over TCP/IP has not been read.
 
-By hand: kill Diablo in Normal, Nightmare and Hell. The end screen shows and the next difficulty opens; no portal leads to Act V.
-
-## Release candidate (#43)
-
-| Check | Expected | Status |
-| --- | --- | --- |
-| tools/release_candidate.py on a clean commit | An archive, manifest.json and SHA256SUMS in dist/<version>/, from a build whose gates and tests passed | Passed, 2026-12-24, Windows |
-| The same with an untracked file | Refused, nothing built | Passed, 2026-12-24 |
+By hand: kill Diablo in Normal, Nightmare and Hell. The end screen shows and the next difficulty opens; no portal leads
+to Act V.

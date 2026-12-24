@@ -1,8 +1,8 @@
-# Companion plugins
+# Companion files
 
-No companions are selected or downloaded. Keep any future release/version/hash manifest here;
-reuse the toolkit's packaging approach. A companion is separate from this project's plugins.
+| Path | Purpose |
+| --- | --- |
+| `config/filter/` | The loot filter's default rules ([docs/loot-filter.md](../docs/loot-filter.md)). `tools/install.ps1` and `tools/release_candidate.py` copy them into the mod's `d2rloader/config/` |
+| `examples/` | A filter that hides two potions, for tests and as an example. It is not installed |
 
-config/filter/ holds the loot filter's default rules ([docs/loot-filter.md](../docs/loot-filter.md)). tools/install.ps1 copies it into
-the mod's d2rloader/config/; a release package must do the same. examples/ is not installed: it holds a filter that hides items.
-
+No plugin of another author is bundled besides the loot filter.

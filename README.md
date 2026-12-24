@@ -1,84 +1,120 @@
-# Resurrected Classic
+<p align="center">
+  <img src="docs/images/readme-banner.svg" alt="Resurrected Classic: Diablo II 1.06b. Five classes, four acts, before
+  the expansion." width="100%">
+</p>
 
-Diablo II **1.06b** (pre-expansion, five classes, four acts) recreated in Diablo II: Resurrected, using [d2rAI-toolkit](https://github.com/Project-Resurrected/d2rAI-toolkit)
-and the architecture of [pd2-resurrected](https://github.com/Project-Resurrected/pd2-resurrected).
+<h3 align="center">Diablo II as it was before the expansion, in Diablo II: Resurrected.</h3>
 
-**Status: before the first release candidate.** The 1.06b rules are ported: characters, skills, items, drops, prices, monsters,
-their behaviour, mercenaries and the world rules. What is left is playing it through ([validation](TESTING.md)) and the owner's
-decision on publication. Nothing has been released.
+<p align="center">
+  The rules of version 1.06b, with D2R's graphics and comforts.
+</p>
 
-For players: [what it is, how to install it, what differs](docs/player-notes.md). The rules are in the
-[ruleset](docs/adr/0003-ruleset.md), what stays different from 1.06b in [deviations](docs/deviations.md).
+<p align="center">
+  <img alt="Release: none yet"
+  src="https://img.shields.io/badge/release-none%20yet-B58A54?style=flat-square&amp;labelColor=252127"> <img alt="Co-op:
+  TCP/IP" src="https://img.shields.io/badge/co--op-TCP%2FIP-8E4B43?style=flat-square&amp;labelColor=252127"> <a
+  href="#install"><img alt="Platform: Windows"
+  src="https://img.shields.io/badge/platform-Windows-455F78?style=flat-square&amp;labelColor=252127"></a> <a
+  href="https://www.nexusmods.com/diablo2resurrected/mods/1119?tab=files"><img alt="D2RLoader 1.3.1-beta"
+  src="https://img.shields.io/badge/D2RLoader-1.3.1--beta-68636E?style=flat-square&amp;labelColor=252127"></a> <a
+  href="LICENSE"><img alt="License: MIT"
+  src="https://img.shields.io/badge/license-MIT-367C73?style=flat-square&amp;labelColor=252127"></a> <a
+  href="https://discord.com/invite/KWGqVxmpDR"><img alt="Discord"
+  src="https://img.shields.io/badge/-Discord-5865F2?style=flat&amp;logo=discord&amp;logoColor=white&amp;labelColor=222226"></a>
+</p>
 
-## Structure
+<p align="center">
+  <strong><a href="https://discord.com/invite/KWGqVxmpDR">Join Discord</a></strong>
+</p>
 
-| Path | Purpose |
+<p align="center">
+  <a href="#install">Installation</a> ·
+  <a href="docs/player-notes.md">Player notes</a> ·
+  <a href="CHANGELOG.md">Changelog</a> ·
+  <a href="docs/deviations.md">Known differences</a>
+</p>
+
+---
+
+> [!IMPORTANT]
+> **Release candidate.** The port is finished and was checked in the game piece by piece, but nobody has played it from
+> start to finish yet. There is no public download, and the mod is not in the launcher. Back up your characters.
+
+## What you can play
+
+- **The game before Lord of Destruction.** Amazon, Barbarian, Necromancer, Paladin and Sorceress, from the Rogue
+  Encampment to Diablo, in three difficulties. No runes, charms, jewels or Act V.
+- **Skills without synergies.** Damage, mana and auras have 1.06b's numbers, and there are no casting delays.
+- **Monsters with their old strength.** They move, choose their attacks and drop items as in 1.06b. None is immune, and
+  each extra player adds a full life bar.
+- **Loot, cube and vendors of the time.** 1.06b's magic, rare, set and unique items, cube recipes, vendor stock and
+  gambling odds.
+- **Alone or with friends.** Co-op uses D2RLoader's TCP/IP multiplayer. Everybody needs the same version of the mod.
+
+## Install
+
+These steps are for the release archive, `ResurrectedClassic-<version>.7z`. It cannot be downloaded yet.
+
+1. Install D2RLoader **1.3.1-beta** from
+   [Nexus Mods](https://www.nexusmods.com/diablo2resurrected/mods/1119?tab=files). Look under "Old files" if it is not
+   among the main files. Newer versions are not supported.
+2. Close the game and unpack the archive into the game's `mods` folder, so that
+   `mods\ResurrectedClassic\ResurrectedClassic.mpq\modinfo.json` exists.
+3. Start `D2RLoader.exe`. On the character screen open the gear, choose `ResurrectedClassic` as **Default Mod**, press
+   **Apply**, then close the game and start `D2RLoader.exe` again.
+4. Make a new character. It worked if only the five classes and only "Classic" are offered.
+
+<details>
+<summary>Game versions, updates and other mods</summary>
+
+- **Game version:** checked with Diablo II: Resurrected 3.4 (build 95032) on Windows. 3.3 (build 93847) should work, but
+  has not been tried.
+- **Updating:** save your own loot filter if you made one, delete `mods\ResurrectedClassic`, then unpack the new
+  archive. Your characters are in another folder and stay.
+- **Together with PD2 Resurrected:** that mod needs a newer D2RLoader. Use a separate copy of the game for each.
+- **Never play on Battle.net with a modified game.** It can cost you your account.
+</details>
+
+## Comforts that stay
+
+- **From D2R:** both graphics modes, automatic gold pickup, quick cast, item comparison, moving items with one click and
+  controller play. The mod changes none of them, but it has not been tried with a real controller yet.
+- **Loot filter:** the Project Resurrected loot filter colours gems and skulls and hides nothing by default. Type
+  `/filter` to turn it off, or [write your own](docs/loot-filter.md).
+- **Honest skill texts:** they say what a skill does in this mod, in every language of the game.
+
+## What will surprise you
+
+1.06b has rules that look like faults today. The ones players ask about first:
+
+- A mercenary loses the levels it gained when you leave the game.
+- Enhanced damage raises only the one-hand damage of a two-handed sword, and does almost nothing on armour.
+- Experience you lose by dying is gone, even if you pick up your corpse.
+
+The [player notes](docs/player-notes.md) explain them. The [known differences](docs/deviations.md) list where the mod
+departs from 1.06b on purpose, such as a cube that never destroys an extra item.
+
+## Roadmap
+
+| Step | Status |
 | --- | --- |
-| mod.json, patches/, assets/, files/data/ | Modkit project and authored inputs |
-| 106b-baseline.json | SHA-256 of every 1.06b reference file |
-| merge/ | The 1.06b table converter, its rules (merge/ports/) and the diff gate; generated data goes in ignored generated/data/ |
-| plugin/classic-rules/ | Rules plugin for host and guests: combat, drops, prices, experience, monster behaviour |
-| plugin/classic-maps/ | World plugin for host and guests: portals, cow level, Atma |
-| plugin/classic-ui/ | Client-only plugin: Classic characters only, no respec |
-| third_party/loot-filter/ | The shared loot filter, a client-only plugin of its own ([docs](docs/loot-filter.md), [credits](NOTICE.md)) |
-| plugin/common/ | Project lifecycle and project-only engine facts |
-| tools/ | Toolkit entry point, Windows build, install and release candidate helpers, portable tests |
-| tests/game/ | Opt-in toolkit game checks |
-| companions/ | Default loot filter |
-| docs/adr/, GLOSSARY.md, docs/deviations.md | Decisions, vocabulary and known gaps |
+| Rules, items, monsters and skills of 1.06b | Done |
+| Release candidate: a playthrough from start to finish | Now |
+| First release | No date yet |
+| Classic League | Not started |
 
-See [architecture](docs/adr/0001-project-architecture.md), [roadmap](docs/roadmap.md) and [validation](TESTING.md).
-Each gameplay hook is a part with its own off word (TESTING.md). There are no PD2 content imports.
+[Technical roadmap](https://github.com/Project-Resurrected/resurrected-classic/blob/main/docs/roadmap.md)
 
-## Developer environment
+## Help improve it
 
-Use Python 3.12+, Git, numpy/Pillow for modkit, and an external toolkit checkout at the exact commit in
-toolkit.version. Set D2R_TOOLKIT to that checkout, or put d2rAI-toolkit beside this repository.
-The three canonical finders are vendored from that pin to support worktrees; shared engine code stays in the toolkit.
-On Windows, native builds additionally need CMake 3.29+, Visual Studio C++ x64 and PluginSDK 0.4.0 (the submodule, plugin
-ABI 4: loader 1.3.1 refuses newer ones). The game is D2R 3.4 (build 95032) under D2RLoader 1.3.1, which runs its own
-3.3 image (build 93847, stamp 0x6ab3782c); that image is the engine-address target.
+[Report a bug](https://github.com/Project-Resurrected/resurrected-classic/issues/new/choose) ·
+[Build it or contribute](https://github.com/Project-Resurrected/resurrected-classic/blob/main/CONTRIBUTING.md)
 
-```powershell
-git submodule update --init third_party/PluginSDK
-python tools/project.py doctor
-python tools/project.py fetch
-python merge/merge_106b.py
-python tools/project.py build
-python merge/table_gate.py
-powershell -ExecutionPolicy Bypass -File plugin/build.ps1
-```
+The mod is built with [d2rAI-toolkit](https://github.com/Project-Resurrected/d2rAI-toolkit) and D2RLoader's
+[PluginSDK](https://github.com/D2RLoader/PluginSDK), and follows the architecture of
+[PD2 Resurrected](https://github.com/Project-Resurrected/pd2-resurrected). The loot filter includes work by PyreFly and
+Lukaszpg.
 
-fetch/build require a legitimate game install or the toolkit's local cache. Game files, archives, generated data,
-build artifacts and machine testing settings are excluded from git.
-
-## Tests and installation
-
-```text
-python -m unittest discover -s tools/tests -v
-python -m unittest discover -s merge/tests -v
-```
-
-These portable tests use temporary synthetic files with the real pinned modkit Build class; they do not run or
-install D2R. Native compilation and in-game behavior need separate Windows qualification (TESTING.md).
-
-To install, close the target game first and use tools/install.ps1 -Game <test-game-folder>.
-It builds the data and delegates configured test slots to slot_install.py; the four DLLs go into the mod's own folder.
-Slot locks are managed by the toolkit. Use a dedicated copy; slot numbers are machine settings and are not kept here.
-The mod has its own extended-save folder and requires D2RLoader. Do not reuse real characters.
-
-`python tools/release_candidate.py` builds a versioned archive with a manifest into `dist/` from the committed tree and uploads
-nothing: [docs/release-candidate.md](docs/release-candidate.md).
-
-CI is started by hand only, when a clean machine is the thing being tested; no PR or merge needs it (AGENTS.md).
-It runs portable checks only and installs dependencies inside its disposable GitHub runner.
-If the toolkit is private, configure TOOLKIT_READ_TOKEN with read access to it; the repository token alone may
-not read another private repository. No self-hosted PC or game runner is configured.
-
-## Provenance
-
-Architecture reference: pd2-resurrected 97489f680cc2d87c889f8f9938d845ccd9031add.
-Toolkit pin: 59af102997eb67cf47219e8ded316c1da8d2202b. SDK pin: 03a5af9e0feb3f95f95e148e330e01f6635950df.
-The toolkit's next commits move its plugin template to loader 1.4; this project stays on 1.3.1 (ADR 0003).
-Toolkit finder copies retain their upstream contents; update them deliberately when updating the pin.
-
+Our own code is [MIT-licensed](LICENSE). Game data, the loot filter and other third-party parts have separate terms; see
+[NOTICE.md](NOTICE.md). This is a free fan project, not affiliated with or endorsed by Blizzard Entertainment. You need
+your own copy of Diablo II: Resurrected.

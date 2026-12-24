@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Contributing guide (developers)
+    url: https://github.com/Project-Resurrected/resurrected-classic/blob/HEAD/CONTRIBUTING.md
+    about: How to set up, validate and submit changes.
+  - name: Report a security vulnerability
+    url: https://github.com/Project-Resurrected/resurrected-classic/security/advisories/new
+    about: Private reporting only; see SECURITY.md. Do not open a public issue.

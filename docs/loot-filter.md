@@ -1,17 +1,31 @@
 # Loot filter
 
-`loot-filter.dll` hides, colours and renames items on the ground. It changes only what you see: drops are the same for everyone.
-It is the shared Project-Resurrected filter by PyreFly and Lukaszpg, used by permission ([NOTICE.md](../NOTICE.md)).
+The Project Resurrected loot filter hides, colours and renames items on the ground. It changes only what you see: drops
+are the same for everyone. Credits and licence are in [NOTICE.md](../NOTICE.md).
 
-**The default filter** hides nothing. It writes the names of gems and skulls in violet.
-Ground labels stay off until you show them, as in 1.06b; `auto_show_items_on_join` in `loot-filter.toml` changes that.
+## The default filter
 
-If your own filter hides items, hold **Ctrl** to see and pick them up. Gold is always picked up.
-[hide-potions.json](../companions/examples/hide-potions.json) is a small example that hides two potions; it is not installed.
+It hides nothing and writes the names of gems and skulls in violet. Ground labels stay off until you show them, as in
+1.06b; `auto_show_items_on_join` in `loot-filter.toml` changes that. Gold is always picked up.
 
-**Your own filter:** put a `.json` file in `mods/ResurrectedClassic/d2rloader/config/filter/` and name it in
-`selected_filter` in `d2rloader/config/loot-filter.toml`, then restart the game. An edited filter reloads by itself, or with Ctrl+Shift+F9.
-Do not edit `classic-default.json`: installing the mod replaces it. Copy it instead.
+## Commands
+
+| Type in chat | What it does |
+| --- | --- |
+| `/filter` | Turns the filter on or off |
+| `/filter status` | Shows which filter is on and how many rules it has |
+| `/filter reload` | Reads the filter file again |
+
+If your filter hides items, hold **Ctrl** to see them and pick them up.
+
+## Your own filter
+
+1. Put a `.json` file in `mods\ResurrectedClassic\d2rloader\config\filter\`.
+2. Name it in `selected_filter` in `mods\ResurrectedClassic\d2rloader\config\loot-filter.toml`.
+3. Restart the game. After that, an edited filter reloads by itself, or with Ctrl+Shift+F9.
+
+Do not edit `classic-default.json`: installing the mod replaces it. Copy it instead. This example hides two kinds of
+armour and shows rings in gold:
 
 ```json
 {
@@ -25,12 +39,12 @@ Do not edit `classic-default.json`: installing the mod replaces it. Copy it inst
 ```
 
 - The first rule that matches an item decides. An item no rule matches looks as usual.
-- Conditions: `code`, `baseName` (weapons and armour), `itemType`, `tier` (`normal`, `exceptional`), `rarity`, `itemLevel`,
-  `sockets`, `quantity`, `identified`, `ethereal`, `sellPrice`.
-- Names come from the tables a Classic character uses (`excel/base/`, version 0). An unknown `baseName`, such as an expansion
-  item, is an error, and the last working filter stays on. An unknown `itemType` is only a warning. `elite` matches nothing.
+- Conditions: `code`, `baseName` (weapons and armour), `itemType`, `tier` (`normal`, `exceptional`), `rarity`,
+  `itemLevel`, `sockets`, `quantity`, `identified`, `ethereal`, `sellPrice`.
+- Use the names of the original game's items. An unknown `baseName`, such as an expansion item, is an error, and the
+  last working filter stays on. An unknown `itemType` is only a warning. `elite` matches nothing.
 
-**Commands:** `/filter` turns the filter on or off. `/filter status` and `/filter reload` do what they say.
+## Limits
 
-**Not available on loader 1.3.1:** light beams and glows. The mod has no settings page and no drop sounds of its own yet.
-Never load a second loot filter.
+There are no light beams or glows on D2RLoader 1.3.1, no settings page and no drop sounds. Never load a second loot
+filter.

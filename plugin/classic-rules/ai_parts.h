@@ -36,6 +36,7 @@ AI_PART(InstallAiSummoner);
 AI_PART(InstallAiArrowTrap);
 AI_PART(InstallAiEvilHole);
 AI_PART(InstallAiFallen);
+AI_PART(InstallAiGloam);
 #undef AI_PART
 
 #define AI_PARTS \
@@ -70,4 +71,5 @@ AI_PART(InstallAiFallen);
     {"ai-summoner", true, InstallAiSummoner}, \
     {"ai-arrow-trap", true, InstallAiArrowTrap}, \
     {"ai-evil-hole", true, InstallAiEvilHole}, \
-    {"ai-fallen", true, InstallAiFallen},
+    {"ai-fallen", true, InstallAiFallen}, \
+    {"ai-gloam", true, InstallAiGloam},

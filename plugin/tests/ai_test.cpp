@@ -11,6 +11,7 @@
 #include "ai_fetish_shaman.cpp"
 #include "ai_finger_mage.cpp"
 #include "ai_frog.cpp"
+#include "ai_gloam.cpp"
 #include "ai_greater_mummy.cpp"
 #include "ai_high_council.cpp"
 #include "ai_maggot_queen.cpp"
@@ -804,6 +805,23 @@ void Fallen() {
     Check(FallenDistance(13, 12) == 19 && FallenDistance(26, 26) == 19, "an even diagonal counts as y");
 }
 
+void Gloam() {
+    g_gloam = [](Game*, Unit*, Context* c) noexcept { Log("d2r", c->contact); };
+    Monster m(1, true);
+    m.Run(GloamThink, {}, "d2r1", "a Gloam that did not just appear keeps D2R's think");
+    m.c.Memory(0) = 2;
+    m.Run(GloamThink, {}, "d2r0", "one that appeared from afar shoots at a target now beside it");
+    Check(m.c.contact == 1, "the context is left as it was");
+    m.c.contact = 0;
+    m.c.Memory(0) = 3;
+    m.Aip(1, 40);
+    m.Run(GloamThink, {40}, "d2r1", "one that appeared beside its target strikes though it walked off");
+    m.Run(GloamThink, {39}, "d2r0", "or shoots on aip1");
+    Check(m.c.Memory(0) == 2, "D2R's think shoots without a roll in that state");
+    m.c.Memory(0) = 1;
+    m.Run(GloamThink, {}, "d2r0", "flying ones are D2R's again");
+}
+
 }  // namespace
 
 int main() {
@@ -840,5 +858,6 @@ int main() {
     ArrowTrap();
     EvilHole();
     Fallen();
+    Gloam();
     return g_failed;
 }

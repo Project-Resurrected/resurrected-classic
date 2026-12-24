@@ -5,6 +5,7 @@ from fractions import Fraction
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import ai_cells
 import merge_106b
 import reference
 import rules
@@ -81,6 +82,72 @@ class MonsterTests(unittest.TestCase):
         self.assertLess(max(errors)[0], 0.02, max(errors)[2])
         self.assertEqual(checked, 3 * (13 * 410 - 2))
         self.assertEqual(scaled, {"andariel", "duriel", "mephisto", "diablo", "izual", "navi", "mephistospirit", "hephasto"})
+
+    def test_poison_is_that_of_106b_with_the_hook_of_issue_12(self):
+        # The cells hold 1.06b's numbers: damage as it is, 5 frames for each unit of length, one byte long (0x6fcd4c01).
+        # D2R alone makes them x10 and x2 (0x5894bc). Lane #12's hook makes them x1 and x5: without it these monsters are wrong.
+        damage, frames = 1, 5
+        poisonous = [(old, new) for old, new in zip(self.old, self.new) if new["el1type"] == "pois"]
+        self.assertEqual(len(poisonous), 16)
+        for old, new in poisonous:
+            for d in DIFFICULTIES:
+                self.assertEqual(int(new[f"el1dur{d}".lower()]) * frames, int(old["eldur"]) % 256 * 5, new["id"])
+                for end in ("MinD", "MaxD"):
+                    got = d2r_reads(new, self.monlvl, f"El1{end}", d) * damage
+                    self.assertLessEqual(abs(got - int(old[f"el{end}".lower()])), 0 if new["noratio"] == "1" else 1, new["id"])
+        mummy = next(r for r in self.new if r["id"] == "mummy1")
+        self.assertEqual([mummy[c] for c in ("el1mind", "el1maxd", "el1dur")], ["5", "10", "144"])  # 400 in the table
+
+    def test_only_shields_diablo_and_the_first_doom_knight_block(self):
+        self.assertEqual({r["id"]: r["shieldblockoverride"] for r in self.new if r["shieldblockoverride"]},
+                         {"diablo": "1", "doomknight1": "1", "act3hire": "2"})
+        self.assertEqual([self.new[monsters.DIABLO][f"toblock{d}".lower()] for d in DIFFICULTIES], ["52"] * 3)
+
+    def aip(self, monster: str, difficulty: str = "") -> list[int]:
+        row = next(r for r in self.new if r["id"] == monster)
+        return [int(row[f"aip{n}{difficulty}".lower()] or 0) for n in range(1, 9)]
+
+    def test_thinks_read_the_numbers_of_106b(self):
+        self.assertEqual(self.aip("vampire1")[:5], [55, 20, 24, 0, 3])  # the parameters as they are, in every difficulty
+        self.assertEqual(self.aip("vampire1", "(H)"), self.aip("vampire1"))
+        self.assertEqual(self.aip("tentacle1")[:5], [70, 5, 600 & 255, 500 & 255, 20])  # one byte of each
+        self.assertEqual([self.aip("maggotqueen1")[1], self.aip("maggotqueen2")[1]], [44, 19])
+        self.assertEqual(self.aip("skeleton1")[:4], [60, 15, 75, 50])  # in another order
+        self.assertEqual([self.aip("zombie1", d)[:2] for d in DIFFICULTIES], [[70, 10], [80, 15], [90, 20]])  # by difficulty
+        self.assertEqual(self.aip("zombie4", "(H)")[:2], [100, 255])  # a row of its own
+        self.assertEqual(self.aip("doomknight3", "(H)"), [6, 25, 500, 50, 80, 30, 30, 9])  # numbers 1.06b has in code
+        self.assertEqual(self.aip("arach1")[1], 33)  # not named: D2R's
+
+    def test_every_monster_with_a_think_of_its_own_gets_its_cells(self):
+        d2r = rows(reference.d2r_table("monstats"))
+        counts = {}
+        for number, (old, was, new) in enumerate(zip(self.old, d2r, self.new)):
+            for d, name in enumerate(DIFFICULTIES):
+                cells = ai_cells.think_cells(old, new, d)
+                counts[new["ai"]] = len(cells)
+                for n in range(1, 9):
+                    column = f"aip{n}{name}".lower()
+                    want = cells[n - 1] if n <= len(cells) and cells[n - 1] is not None else was[column]
+                    self.assertEqual(int(new[column] or 0), int(want or 0), f"{new['id']} {column}")
+                    self.assertLessEqual(int(new[column] or 0), 32767, new["id"])
+        # What each `ai-*` part reads of its row (c->Aip(n) or a cell named in its file, plugin/classic-rules/ai_*.cpp)
+        parts = {"SandRaider": 5, "PantherWoman": 5, "ClawViper": 5, "Vampire": 5, "PinHead": 5, "Tentacle": 5, "TentacleHead": 5,
+                 "PantherJavelin": 5, "Arach": 5, "Regurgitator": 5, "Summoner": 5, "Vulture": 5, "GreaterMummy": 5, "ThornHulk": 4,
+                 "MaggotLarva": 4, "FingerMage": 4, "HighPriest": 4, "ZakarumZealot": 4, "Fallen": 4, "Trap-RightArrow": 4,
+                 "Trap-LeftArrow": 4, "WillOWisp": 3, "Brute": 3, "FallenShaman": 3, "ZakarumPriest": 3, "FetishShaman": 2, "SandMaggotQueen": 2,
+                 "EvilHole": 2, "SkeletonMage": 1, "FrogDemon": 8, "OblivionKnight": 8}
+        self.assertEqual({ai: counts.get(ai) for ai in parts}, parts)
+        self.assertEqual(set(ai_cells.SAME) - counts.keys(), set())  # no name of a think is misspelt
+        self.assertEqual(set(ai_cells.THINKS) - counts.keys(), {"zombie4", "firetower"})
+        self.assertLessEqual({"zombie4", "firetower"}, {row["id"] for row in self.new})
+
+    def test_bosses_cast_as_in_106b(self):
+        row = {r["id"]: r for r in self.new}
+        self.assertEqual((row["diablo"]["sk4mode"], row["diablo"]["sk7mode"]), ("S1", "S3"))
+        self.assertEqual([row["duriel"][c] for c in ("skill4", "sk4lvl", "sk4mode")], ["Holy Freeze", "5", "NU"])
+        self.assertEqual([row["izual"][f"aidel{d}".lower()] for d in DIFFICULTIES], ["16"] * 3)
+        self.assertEqual([row["mephisto"][f"sk{n}lvl"] for n in (1, 2)], ["35", "10"])
+        self.assertEqual(row["clawviper2"]["sk1lvl"], "1")  # D2R's own charge skill
 
     def chances(self, name: str) -> tuple[Fraction, dict[str, Fraction]]:
         """The chance that a class drops anything at all, and how many of each code it drops on average."""

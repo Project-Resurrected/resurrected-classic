@@ -6,6 +6,7 @@ cells are the nearest percents of monlvl.
 """
 from functools import lru_cache
 
+from ai_cells import AIP
 from reference import Table, d2r_table
 from rules import CODING, ROW, Rule, always, port
 from treasure import DIFFICULTIES, drops, rows
@@ -19,7 +20,7 @@ FIELDS = {  # D2R column: 1.06b column, monlvl column, factor
 ELEMENTS = {"1": "fire", "2": "ltng", "3": "mag", "4": "cold", "5": "pois", "6": "life", "7": "mana", "8": "stam", "9": "stun", "10": "rand"}
 MODES = {"4": "A1", "5": "A2", "14": "A1"}  # 14, a sequence: D2R gives the claw viper's charge its A1 element
 MAX_CELL = 32767
-DECOY, IRON_WOLF = 356, 359
+DIABLO, DOOM_KNIGHT, DECOY, IRON_WOLF = 243, 310, 356, 359
 
 
 @lru_cache(maxsize=1)
@@ -59,8 +60,27 @@ def element(part: str, difficulty: str = ""):
             return ""
         if part in ("mind", "maxd"):
             return cell(src, number(src[f"el{part}"]), "DM", difficulty)
+        if part == "dur":
+            return number(src["eldur"]) & 0xFF  # 1.06b keeps one byte of it (D2Common 0x6fd9619b, read at D2Game 0x6fcd4b3a)
         return {"mode": mode, "type": ELEMENTS[src["eltype"]]}.get(part, src.get(f"el{part}"))
     return take
+
+
+@lru_cache(maxsize=1)
+def skill_names() -> list[str]:
+    return [r["skill"] for r in rows(d2r_table("skills"))]
+
+
+def skill_level(slot: int):
+    """1.06b's level where D2R's slot has the same skill (the numbers of 1.06b's skills are D2R's row numbers)."""
+    def take(src, d2r):
+        skill = number(src[f"skill{slot}"])
+        return src[f"skill{slot}lvl"] if skill and skill_names()[skill] == d2r[f"skill{slot}"] else d2r[f"sk{slot}lvl"]
+    return take
+
+
+def only(monster: str, column: str, value: str):
+    return lambda src, d2r: value if d2r["id"] == monster else d2r[column.lower()]
 
 
 def monster_source(reference):
@@ -78,7 +98,9 @@ KINDS = ("TreasureClass", "TreasureClassChamp", "TreasureClassUnique", "Treasure
 MOVED = ("restore", "pixheight", "compositedeath", "shadow", "is*", "corpsesel", "mode*", "basew", "totalpieces", "hd", "tr", "lg", "[rl][ah]",
          "sh", "s[1-8]", "overlayheight", "height", "size[xy]", "bloodlocal", "light", "nouniqueshift", "neversel", "nomap", "meleerng",
          "a1move", "s[1-4]move", "cmove", "hittest*", "nogfxhittest")
-AI, SKILLS = "monster AI: #17", "monster skills and missiles: #8 and #17"
+AI = "1.06b has no such column; #17 read its thinks and names no other value"
+SKILLS = "the same skills, by name; D2R's own copies of some, which its thinks and skill code are built on"
+MISSILES = "the same missiles; traps have their own copies, megademons cast their fire as a skill"
 CLASSIC_OFF = "Terror Zones and Heralds, which D2R keeps out of Classic games"
 CODE = "1.06b has it in code; D2R's Classic value"
 
@@ -99,13 +121,22 @@ port({
             **{f"Drain{d}": always("100") for d in DIFFICULTIES},
             # Chill slows every monster by half in every difficulty (0x6fd1ca90).
             **{f"coldeffect{d}": always("-50") for d in DIFFICULTIES},
-            # Only a monster with a shield blocks in 1.06b (0x6fcd39e0); D2R leaves the cell of the others empty.
-            **{f"ToBlock{d}": lambda src, d2r: src["toblock"] if d2r["toblock"] else "" for d in DIFFICULTIES},
+            # A monster blocks with a shield in hand, Diablo and the first Doom Knight without one, the iron wolf never
+            # (0x6fcd39e0). D2R tests the same (0x347df9, 1 and 2 in the second cell), so the others' chance does nothing.
+            **{f"ToBlock{d}": "toblock" for d in DIFFICULTIES},
+            "ShieldBlockOverride": lambda src, d2r: {DIABLO: "1", DOOM_KNIGHT: "1", IRON_WOLF: "2"}.get(int(src[ROW]), ""),
             "Velocity": "velocity", "Run": "run", "MinGrp": "mingrp", "MaxGrp": "maxgrp",
             **{f"Party{m}": (lambda c: lambda src, d2r: src[f"{c}grp"] if d2r["minion1"] == d2r["id"] else d2r[f"party{c}"])(m.lower())
                for m in ("Min", "Max")},
             "DamageRegen": "damageregen", "lUndead": "elundead", "hUndead": "ehundead", "demon": "edemon",
             **{f"{kind}{d}": f"tc {kind}{d}" for kind in KINDS for d in DIFFICULTIES},
+            **AIP,
+            **{f"aidel{d}": only("izual", f"aidel{d}", "16") for d in DIFFICULTIES},  # 0x6fd35710
+            **{f"Sk{slot}lvl": skill_level(slot) for slot in (1, 2, 3, 5)},
+            "Sk4mode": only("diablo", "sk4mode", "S1"),  # his fire wall, in mode 8 (0x6fd33e60)
+            # Duriel's aura is the paladin's, skill 114 at level 5 (0x6fd30b00); D2R's monster has a skill of its own.
+            "Skill4": only("duriel", "skill4", "Holy Freeze"),
+            "Sk4lvl": lambda src, d2r: "5" if d2r["id"] == "duriel" else skill_level(4)(src, d2r),
         },
         kept={
             "elmode": CODING, "eltype": CODING, "elpct": CODING, "elmind": CODING, "elmaxd": CODING, "eldur": CODING,
@@ -117,7 +148,7 @@ port({
             "rarity": "D2R's Classic value is 1.06b's plus one, which is how 1.06b weighs it (D2Common 0x6fdc36d0)",
             "e[lh]undead": CODING, "edemon": CODING, "eflying": CODING, "eopendoors": CODING, "emagicusing": "not read by 1.06b's game code",
             "eboss": "D2R also counts Radament and Griswold as bosses", "esmall": CODING, "elarge": CODING, "espawncol": CODING,
-            "ai*": AI, "skill*": SKILLS, "miss*": SKILLS, "switch": CODING, "is*": CODING,
+            "aiparam*": "in aip1 to aip8: ai_cells.py", "skill*": SKILLS, "miss*": MISSILES, "switch": CODING, "is*": CODING,
             "opendoors": CODING, "nevercount": "one town rogue",
             "intown": "Andariel and Tyrael only: no difference in play", "align": "bone prison and wall: #8",
             "splgetmodechart": "Diablo's clone, which 1.06b never spawns", "level*": CODING,
@@ -133,13 +164,13 @@ port({
             "id": CODING, "baseid": CODING, "nextinclass": CODING, "translvl": CODING, "namestr": CODING, "monstatsex": CODING,
             "monprop": "no Classic monster has one that acts", "montype": CODING, "descstr": CODING, "enabled": CODING,
             "rangedtype": CODING, "placespawn": CODE, "spawn*": CODE, "minion[12]": CODE, "setboss": CODE, "bossxfer": CODE,
-            "monsound": "sound", "umonsound": "sound", "threat": AI, "aidel*": AI, "aidist*": AI, "aip*": AI, "ai": AI,
-            "miss*": SKILLS, "skill*": SKILLS, "sk[1-8]*": SKILLS, "isspawn": CODING, "npc": CODING, "inventory": CODING,
+            "monsound": "sound", "umonsound": "sound", "threat": AI, "aidist*": AI,
+            "ai": "the name of the think; 1.06b has the list in code (0x6fd6d6c8)", "skill*": SKILLS, "sk[1-8]*": SKILLS, "isspawn": CODING, "npc": CODING, "inventory": CODING,
             "flying": CODING, "opendoors": CODING, "boss": CODING, "switchai": CODING,
             "primeevil": "the four act bosses, as 1.06b's code names them (0x6fd1be60)",
             "noaura": "Conviction and the like: not read in 1.06b", "nomultishot": "not read in 1.06b", "zoo": "development flag",
             "crit": "5% critical hits: 1.06b has no such column and its code has not been read for one",
-            "deathdmg": CODING, "shieldblockoverride": CODE, "cannotdesecrate": CLASSIC_OFF, "cannotherald": CLASSIC_OFF,
+            "deathdmg": CODING, "cannotdesecrate": CLASSIC_OFF, "cannotherald": CLASSIC_OFF,
             "treasureclassdesecrated*": CLASSIC_OFF, "treasureclassherald*": CLASSIC_OFF,
             "tcquest*": "the quest that chooses TreasureClassQuest, which holds the same class here",
             "splclientend": CODING, "*armitemtype": "what a mercenary may hold: #16", "cannotusetwohandeditems": "what a mercenary may hold: #16",

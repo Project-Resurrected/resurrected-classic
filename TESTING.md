@@ -42,5 +42,7 @@ in the three difficulties with 1.06b. Needs the hooks of #12 (`monelem`), #14 an
 | Leech | Life leech on skeletons, Hell | The same share as in Normal |
 | Chill | Cold hit on any monster, Hell | Half speed; a quarter of the Normal duration |
 | Hire list | Kashya, Greiz, Asheara, Normal | Levels 3 to 10, 9 to 17, 15 to 26; life 30 to 58, 120 to 184, 240 to 405; no auras. Greiz: plain, Jab Attack or Poison Resistant |
+| Shields | 50 melee hits each on Andariel, Duriel and Mephisto, then Diablo, any difficulty | The first three never block, Diablo about half the hits that would land |
+| Poison length | One poisoning hit from a Dried Corpse, Halls of the Dead, no resistance | 720 frames, 28.8 seconds, with the poison hook of #12 |
 | Warped Fallen | Durance of Hate 1 and 2 | They appear, in groups |
 | Creation | A new Classic character enters each act in the three difficulties | No error about a table or treasure class |

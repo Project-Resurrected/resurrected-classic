@@ -375,7 +375,7 @@ OWN_MISSILES = {
     "678": NOVA,  # the trap casts Nova
     "681": element("fire", 2, 14, 18, 6),  # 0x6fcd00d0: the vampire's meteor leaves MeteorFire
 }
-BOLT = "casts a 1.06b missile, which is ported; its level is the monster's own in 1.06b (0x6fd3e9f0) and needs a hook: #29"
+BOLT = "casts a 1.06b missile, which is ported; the hook monsterbolts gives it the monster's level"
 EVENT = "Uber Diablo, whom 1.06b does not have"
 NEW_SKILLS = {
     "319": "missile 675 carries the damage", "327": "raises a corpse like Resurrect, no numbers", "33[2-6]": BOLT,

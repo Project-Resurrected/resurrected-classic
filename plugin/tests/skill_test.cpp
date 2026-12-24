@@ -1,5 +1,6 @@
 // The 1.06b skill formulas.
 #include "lightning_mastery.cpp"
+#include "monster_bolts.cpp"
 
 namespace {
 int g_failed = 0;
@@ -22,5 +23,7 @@ int main() {
     for (const auto& site : Sites) {
         Check((site.bytes[0] == 0x48 && site.bytes[1] == 0xb8) || (site.bytes[0] == 0x49 && site.bytes[1] == 0xba), "the call's target sits where the address goes");
     }
+    Check(monster_bolts::Level(334, 5, 26) == 26 && monster_bolts::Level(335, 3, 60) == 60, "the monster's level");
+    Check(monster_bolts::Level(185, 6, 26) == 6 && monster_bolts::Level(337, 4, 26) == 4, "other skills keep theirs, Hydra too");
     return g_failed == 0 ? 0 : 1;
 }

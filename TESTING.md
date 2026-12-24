@@ -31,6 +31,9 @@ Not run in game yet. Each line names the part's off word in classic-rules-off.tx
 | Do | Expected |
 | --- | --- |
 | `ltngmastery`: Lightning Mastery 1 and 20, look at Nova level 1 (15 mana) and cast it | The panel shows 13 and 6, and the cast takes the same; Fire Ball does not change |
+| `monsterbolts`: a cantor's lightning in Normal and Hell (monster level 22 and 72) | 23-26 and 73-76 damage before resistances |
+| `monsterbolts`: Mephisto's ice bolt in Normal and Hell (level 26 and 76) | 87-93 and 237-243 cold damage, and 28-29 and 78-79 physical |
+| `monsterbolts`: a Doom Knight's fire bolt in Normal and Hell (level 27 and 77) | 57-63 and 157-163 |
 | `ltngmastery`: the same with less mana than Nova's full cost | It cannot be cast: 1.06b asks for the full cost |
 
 ## Skill tables (#8)

@@ -51,7 +51,7 @@ Not run in game. A new game for each round, one player.
 | 100 barrels or urns | About 21 hold something, always one item |
 | The same chests with 300% gold find | The same piles as without |
 | Glowing chest | At least one magic item, 1 in 20 of these chests rare instead |
-| Countess, Blood Raven's and other quest rewards | The Countess's chest opens with three magic items, two healing and two mana potions |
+| The Countess's chest | Opens with three magic items, two healing and two mana potions |
 | Cube, staff and scroll chests, sun altar | The quest item only, no gold and no magic item |
 | Khalim's chests | The quest item, 5 to 9 piles of gold and one magic item, as in D2R |
 | Nightmare and Hell chests | Normal and, 10% and 20% of the time, exceptional items; no affix above level 66 |

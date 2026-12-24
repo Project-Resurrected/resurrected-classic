@@ -25,3 +25,4 @@
 - All resistances rolls each of the four separately, and enhanced damage also raises the weapon's own minimum and maximum
   damage by one, as in 1.06b. It no longer raises throw damage.
 - Vendors, prices and the gamble window from 1.06b: vendors pay a quarter of the price, a gamble costs the same at any level.
+- Skills and missiles from 1.06b: damage, mana, masteries and auras; no synergies, no casting delays. Lightning Mastery's mana discount is not in yet.

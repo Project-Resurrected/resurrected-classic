@@ -5,7 +5,7 @@
 // negative comes a little closer to 0, and no monster is spared at 100. A player loses the percent of the "maximum
 // resistance" stats instead, which only gear gives.
 // D2R 0x5616f0 puts the aura's stats on one target as flat values. This lets it do the armor and sets the three resistances
-// afterwards. The skill row must give the 1.06b percent (-dm34 over 20 and 65); until then the percent is D2R's.
+// afterwards. The skill row must give the 1.06b percent (-dm34 over 20 and 65), as merge/ports/skills.py does.
 #include <D2RLPlugin/api.h>
 
 #include "d2r.h"

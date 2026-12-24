@@ -159,8 +159,8 @@ what D2R does then. Unit tests: plugin/tests/combat_test.cpp and sequences_test.
 | crushblow | Barbarian, Leap Attack on a Zombie at full life | Loses only the hit; open wounds still work | No crushing blow at all |
 | openwounds | Level 30, 100% open wounds, one melee hit on a Zombie | Stat 74 is 20 lower for 160 frames (12 life in all) | No open wounds at all |
 | openwounds | The same on a unique, and with a bow | No wound | No wound |
-| coldmastery | Level 1, monster with 50% cold resistance (needs the skill row of #8: the stat must read 23) | Resistance 39 | 27 |
-| conviction | Level 20 (needs the skill row of #8: 57%), monster with 50% fire resistance, stat 39 | 22 | 50 less the row's number |
+| coldmastery | Level 1, monster with 50% cold resistance (stat 335 reads 23) | Resistance 39 | 27 |
+| conviction | Level 20 (57%), monster with 50% fire resistance, stat 39 | 22 | -7: 50 less the row's 57 |
 | conviction | The same after Lower Resist level 20, then Lower Resist cast inside the aura, two pulses later | Both the same, a little above the value without Conviction | Lower by the full number |
 | conviction | A hostile player with 75% resistance and no "maximum resistance" gear | No change | Lower |
 | blocklock | Paladin with a shield among melee monsters, 100 blocked hits | No block animation, attacks are not cut short | The animation plays between attacks |
@@ -170,7 +170,7 @@ what D2R does then. Unit tests: plugin/tests/combat_test.cpp and sequences_test.
 | sequences | Amazon, Impale with a javelin and with a spear | Hit after 10 and 12 frames; 22 and 25 in all | After 13 and 15; 21 and 24 |
 | sequences | Barbarian, Double Swing with a different weapon in each hand, two monsters in reach | First the target with the right hand, 8 frames later the other one with the left; 17 frames | 5 frames apart; 17 frames |
 | sequences | Barbarian, Frenzy | Two hits, 8 frames apart; 17 frames in all | 5 frames apart; 17 frames |
-| sequences | Sorceress, Lightning and Chain Lightning (needs the skill rows of #8) | Bolt after 9 frames; 23 in all | After 7; 19 in all |
+| sequences | Sorceress, Lightning and Chain Lightning | Bolt after 9 frames; 23 in all | After 7; 19 in all |
 | sequences | Barbarian, Leap Attack with a sword, a two-hander and a staff | One hit on landing, ready again as fast as with bare hands | Ready 3 to 6 frames later |
 | sequences | The skills above in both graphics modes | No jump in the animation; count the stabs HD draws for Jab | HD draws three stabs |
 | absorborder | Energy Shield, 75% fire resistance, one fire hit | Mana pays for a share of the resisted hit | About four times the mana |
@@ -179,8 +179,8 @@ what D2R does then. Unit tests: plugin/tests/combat_test.cpp and sequences_test.
 ## Monsters, drops and mercenaries (#11)
 
 Not run in game yet. merge/tests/test_monsters.py compares life, defence, attack rating, damage and experience of all 410 monsters
-in the three difficulties with 1.06b. Needs the hooks of #12 (`monelem`), #14 and #16 and the missile damage of #8: without
-`monelem` a monster's melee deals no elemental damage, without #8 archers, skeleton mages and wisps deal none or D2R's.
+in the three difficulties with 1.06b. Needs the hooks of #14, which are not in yet. Without the part
+`monelem` a monster's melee deals no elemental damage.
 
 | Check | How | Expected |
 | --- | --- | --- |
@@ -226,3 +226,52 @@ reference files. Not yet checked in a game; use a new Classic character in a loc
 
 The affix level (item level + 2), four to six affixes on rares, the fixed order of unique rings and the durability of
 unique and set items need the hooks of #14.
+
+## Skill tables (#8)
+
+Not run in game yet. merge/table_gate.py compares the damage of every skill and missile, and every mana cost, with 1.06b at
+levels 1, 10 and 20 (merge/skill_damage.py). In game, look at the skill panel and one hit, without gear or masteries.
+
+| Do | Expected |
+| --- | --- |
+| Fire Bolt, level 1 and 20 | 3-6 and 31-34 damage, 2.5 mana at both |
+| Lightning, level 20 | 1-192 damage, 17.5 mana; faster cast rate changes nothing |
+| Frozen Orb, level 1 and 20 | 32-35 and 146-149, no casting delay |
+| Any skill panel | No "receives bonuses from", no casting delay; points in another skill change no number |
+| Blizzard, Fire Wall, Meteor at level 20 | Cast twice at once; the Blizzard and the Fire Wall last longer than at level 1 |
+| Hydra | More than six at once; Fire Mastery does not raise their damage |
+| Fire Mastery, level 1 and 20 | +18% and +100% |
+| Cold Mastery, level 1 and 20 (stat 335) | 23 and 85 |
+| Lightning Mastery | No damage bonus. Its mana discount is not ported |
+| Energy Shield, level 1 | 15% of the damage, 2 mana for a point |
+| Inferno, held on one monster | Damage per second near the panel's: `LastCollide` is 1.06b's 0 |
+| Fire, Cold, Ice, Exploding, Immolation and Freezing Arrow, Poison and Plague Javelin | Always hit; Magic Arrow can miss |
+| Cold and Immolation Arrow | Half of the bow's damage |
+| Exploding and Freezing Arrow, two monsters close together | In 1.06b the second one also takes the bow's damage; write down what D2R does |
+| Charged Strike, level 1 and 20 | Three bolts at both, 2-4 and 40-42 |
+| Decoy | The Amazon's own maximum life, no resistances |
+| Valkyrie, level 2 | 20% more life and damage, 5% defense and attack rating; can be cast again at once |
+| Iron Maiden from an Oblivion Knight on the player, level 1 to 3 | 20%, 22% and 25% of the player's hit; monsters cursed by a Necromancer 200%, 225% and 250% |
+| Telekinesis and Blessed Hammer panels | "Magic Damage" and plain "Damage" |
+| Poison Javelin and Plague Javelin, level 1 and 20 | 9-14 and 98-103 poison damage over 3 seconds |
+| Poison Dagger, level 1 and 20 | 7-15 over 4 seconds and 168-217 over 23 |
+| Poison Explosion, level 1 and 20 | 25-50 over 4 seconds and 120-240 over 19 |
+| Poison Nova, level 1 and 20 | 50-75 over 8 seconds and 145-217 over 23 |
+| Raise Skeleton and Raise Skeletal Mage, level 5 | Five of each |
+| Skeletons with Skeleton Mastery 1 | 7 more life, 2 more damage; mages keep their life |
+| Iron Golem, level 1 and 2 | No thorns, then 150% |
+| Revive, level 1, no Skeleton Mastery | Three times the life and 7, damage +102% |
+| Prayer, level 1 | 2 life each pulse; Cleansing and Meditation do not heal |
+| Resist auras, level 1 | 54%, and no higher maximum |
+| Conviction, level 1 and 20 | Resistances -26 and -57 in the row; the part `conviction` takes that percent of the resistance |
+| Blessed Hammer with Concentration 1 | +60% damage; half as much again on undead, not on demons |
+| Sword Mastery 1 and 20 | Swords only: +28% damage and attack rating, 2% critical hit; then +123%, +180%, 40% |
+| Berserk, level 1 | +56% damage and attack rating |
+| Whirlwind, level 1 | -50% damage |
+| Exploding Arrow | The blast reaches as far as Fire Ball's; Freezing Arrow's reaches farther |
+| Lightning spire, trap that casts Nova | 1-20 lightning damage at level 1, 7 more a level |
+| Vampire's meteor | The fire it leaves does Meteor's fire damage, 14-18 and 6 a level at a quarter point |
+| Megademon's breath | A Fetish Shaman's, 2-4 and 2 a level; levels 6, 7, 8 (D2R's) until the skill levels of #17 are in, then 2, 3, 4 |
+| Countess's fire wall | The sides burn 3.6 seconds, the middle 40 |
+| Claw viper's charge | Double damage at level 1 and 25% more a level (all five are level 1 in D2R's rows), at charge speed |
+| Monsters with missiles (Quill Rat, Skeleton Archer, Carver Shaman), all difficulties | They hurt: their missiles carry 1.06b's own damage |

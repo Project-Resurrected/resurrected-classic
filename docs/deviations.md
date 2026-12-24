@@ -39,3 +39,7 @@ still plays like D2R's Classic mode; what is not ported yet is not a deviation a
 | Gamble window | Keeps its items until you leave town | New items each time it is opened | D2R ties the items to the open trade; keeping them needs a larger hook |
 | Price of magic properties | From each property and skill by 1.06b's formula, plus 100 gold when you buy | D2R's formula. A skill of the last tier at +3 adds about 322,000, in 1.06b about 131,000 | Another formula for each property and skill; what a vendor pays is capped at 25,000 |
 | Price of an item with gems | Twice the base price plus a tenth of each gem, whatever the gems do | The base price, a tenth of each gem, and D2R's price for the gems' properties | D2R adds the properties in many places before it looks at the gems |
+| Thorns and Iron Golem against players | Return a smaller share than against monsters | The same share | D2R has one number for both |
+| Iron Maiden on a cursed mercenary | Returns the full percentage | A tenth, as for a player | D2R has one number for both |
+| Blessed Hammer | Takes the caster's whole damage bonus, Might and Fanaticism too (D2Game 0x6fccfb40) | Only Concentration's | D2R's hit function reads that one aura |
+| Fend | Strikes every monster in reach | At most 12 | D2R's own limit; more do not fit around a player |

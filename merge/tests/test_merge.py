@@ -9,11 +9,15 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import merge_106b
 import reference
+import skill_damage
 import table_gate
+from ports import skills
+from reach import reachable
 from reference import Table
 from rules import ROW, Rule, gamble_cost, levelreq, one_hand, stock, two_hand
 
 RULE = Rule(key=("code", "code"), cols={"dam": "dam"}, kept={"co*": "price"}, new={"new": "D2R"})
+RULE_OWN = Rule(key=("code", "code"), cols={"dam": "dam"}, new_rows={"own": "D2R's copy"})
 
 
 def source(dam="5", speed="1"):
@@ -71,6 +75,29 @@ class MergeTests(unittest.TestCase):
     def test_a_reference_row_wider_than_its_header_is_refused(self):
         with self.assertRaisesRegex(reference.BaselineError, "more cells"):
             reference.clean(Table.parse("t", "name\tcode\nAxe\taxe\tx\n"))
+
+    def test_a_repeated_row_only_d2r_has_is_no_obstacle(self):
+        twice = d2r()
+        twice.rows += [["New", "new", "0", "1", "1", "1", ""], ["New", "new", "0", "1", "1", "1", ""]]
+        rule = Rule(RULE.key, RULE.cols, RULE.kept, RULE.new, new_rows={"n*": "D2R's"}, kept_rows={"bo*": "1.06b's"})
+        src = source()
+        src.rows.append(["Bow", "bow", "5", "1", "9"])
+        self.assertEqual(table_gate.gate("t", rule, src, twice, merge_106b.convert(rule, src, twice)), [])
+
+    def test_skill_overrides_name_ported_columns(self):
+        for table, cols in ((skills.SKILL, skills.SKILL_COLS), (skills.DESC, skills.DESC_COLS)):
+            self.assertEqual({c for row in table.values() for c in row} - set(cols), set())
+
+    def test_skill_formulas_lose_other_skills_only(self):
+        cell = "ln12+skill('Stun'.blvl)*par8+skill('Golem Mastery'.lvl)"
+        self.assertEqual(skills.no_synergy("calc1")({}, {"calc1": cell}), "ln12+0*par8+skill('Golem Mastery'.lvl)")
+
+    def test_level_growth_in_both_games(self):
+        self.assertEqual(skill_damage.bracketed(5, [1, 10, 100, 1000, 10000], 23, skill_damage.BRACKETS), 5 + 7 + 80 + 600 + 1000)
+        old = {"id": "7", "hitshift": "8", "mindam": "1", "maxdam": "2", "levdam": "3", "emin": "4", "emax": "5", "elev": "6",
+               "elen": "25", "elevlen": "2"}
+        self.assertEqual(skill_damage.damage_106b(old, 2), [4 * 256, 5 * 256, 10 * 256, 11 * 256, 27])
+        self.assertEqual(skill_damage.damage_106b(old, 2, first_point=True)[2], 256)
 
     def test_damage_pairs(self):
         src = {"2handed": "1", "mindam": "2", "2handmindam": "8"}
@@ -140,6 +167,46 @@ class MergeTests(unittest.TestCase):
         self.assertEqual(table_gate.gate("t", RULE, src, d2r(), built, reads=lambda column: False), [])
         problems = self.gate(d2r(), Table.parse("t", "name\tcode\tdam\n"))
         self.assertEqual(problems, ["t.axe: Classic row 1.06b does not have, no rule"])
+
+    def test_poison_total_and_duration(self):
+        """Both games: the cell is life per frame in 1/256 points, the length in frames, 25 a second, and nothing scales
+        them (1.06b D2Game 0x6fd46d90, 0x6fcd2a00, 0x6fd1c990; D2R 0x437d00, 0x465d60, 0x4518c0)."""
+        skills = {  # EMin, EMax, a level, hit shift, length, a level: (points, seconds) at level 1 and 20
+            "Poison Javelin": ((32, 48, 16, 0, 75, 0), (9, 14, 3), (98, 103, 3)),
+            "Plague Javelin": ((32, 48, 16, 0, 75, 0), (9, 14, 3), (98, 103, 3)),
+            "Poison Dagger": ((18, 40, 3, 0, 100, 25), (7, 15, 4), (168, 217, 23)),
+            "Poison Explosion": ((4, 8, 0, 4, 100, 20), (25, 50, 4), (120, 240, 19.2)),
+            "Poison Nova": ((4, 6, 0, 4, 200, 20), (50, 75, 8), (145, 217, 23.2)),
+            "Mummy1": ((9, 9, 3, 1, 100, 0), (7, 7, 4), (51, 51, 4)),
+            "AndyPoisonBolt": ((32, 64, 32, 0, 800, 0), (100, 200, 32), (2000, 2100, 32)),
+            "UndeadMissile1": ((4, 6, 1, 0, 350, 0), (5, 8, 14), (31, 34, 14)),
+        }
+        for name, ((low, high, step, shift, length, longer), *totals) in skills.items():
+            old = {"id": "0", "mindam": "", "maxdam": "", "levdam": "", "emin": str(low), "emax": str(high), "elev": str(step),
+                   "hitshift": str(shift), "elen": str(length), "elevlen": str(longer)}
+            new = {**dict.fromkeys(("mindam", "maxdam", *(f"m{m}levdam{i}" for m in ("in", "ax") for i in range(1, 6))), ""),
+                   **old, **{f"e{m}lev{i}": str(step) for m in ("min", "max") for i in range(1, 6)},
+                   **{f"elevlen{i}": str(longer) for i in range(1, 4)}}
+            for level, want in zip((1, 20), totals):
+                for *_, least, most, frames in (skill_damage.damage_106b(old, level), skill_damage.damage_d2r(new, level)):
+                    self.assertEqual((least * frames // 256, most * frames // 256, frames / 25), want, (name, level))
+
+    def test_reach_follows_a_monster_to_a_row_only_d2r_has(self):
+        tables = {"monstats": Table.parse("monstats", "Id\t*hcIdx\tMissA1\tSkill1\nimp\t0\t\tNewSkill\nguest\t9\tGuestShot\t\n"),
+                  "skills": Table.parse("skills", "skill\t*Id\tsrvmissilea\tsummon\nNewSkill\t300\tNewMaker\t\n"),
+                  "missiles": Table.parse("missiles", "Missile\t*ID\tSubMissile1\tSkill\nNewMaker\t600\tNewFire\t\n"
+                                                      "NewFire\t601\t\t\nGuestShot\t602\t\t\n")}
+        found = reachable(tables, {"monstats": {"0"}, "skills": {"1"}, "missiles": {"1"}})
+        self.assertEqual(set(found), {("skills", "300"), ("missiles", "600"), ("missiles", "601")})
+
+    def test_a_row_only_d2r_has_takes_its_values_and_the_gate_holds_them(self):
+        rule = Rule(key=("code", "code"), cols={"dam": "dam"}, kept={"co*": "price"}, new={"new": "D2R"},
+                    new_rows={"own": "D2R's copy"}, values={"own": {"dam": "5"}})
+        both = Table.parse("t", "name\tcode\tversion\tdam\tspeed\tcost\tnew\nAxe\taxe\t0\t7\t1\t3\tx\nOwn\town\t0\t9\t1\t3\tx\n")
+        built = merge_106b.convert(rule, source(), Table.parse("t", both.text()))
+        self.assertEqual(table_gate.gate("t", rule, source(), both, built), [])
+        self.assertEqual(table_gate.gate("t", rule, source(), both, merge_106b.convert(RULE_OWN, source(), Table.parse("t", both.text()))),
+                         ["t.own.dam: 1.06b '5', build '9'"])
 
     def test_gate_names_an_extra_cell(self):
         built = merge_106b.convert(RULE, source(), d2r())

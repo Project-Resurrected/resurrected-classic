@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass, field
+from fnmatch import fnmatchcase
 from importlib import import_module
 from pathlib import Path
 from typing import Callable, Union
@@ -25,12 +26,17 @@ class Rule:
     key: tuple[str, str]  # the row key's column in 1.06b and in D2R
     cols: dict[str, Union[str, Callable[[Row, Row], object]]]
     kept: dict[str, str] = field(default_factory=dict)
-    added: bool = False  # append the source rows D2R lacks
     new: dict[str, str] = field(default_factory=dict)
-    kept_rows: dict[str, str] = field(default_factory=dict)  # 1.06b rows D2R has no row for
-    new_rows: dict[str, str] = field(default_factory=dict)  # Classic rows 1.06b does not have
+    kept_rows: dict[str, str] = field(default_factory=dict)  # 1.06b rows D2R has no row for (patterns)
+    new_rows: dict[str, str] = field(default_factory=dict)  # Classic rows 1.06b does not have (patterns, the first one counts)
+    values: dict[str, dict[str, str]] = field(default_factory=dict)  # new row -> the cells that carry a 1.06b value
     source: Union[Callable, None] = None  # (Reference) -> Table, when 1.06b's table of that name is laid out differently
     off: dict[str, str] = field(default_factory=dict)  # cells for the version 1 rows, which Classic items roll too
+    added: bool = False  # append the source rows D2R lacks
+
+
+def decided(name: str, patterns: dict[str, str]) -> bool:
+    return any(fnmatchcase(name, pattern) for pattern in patterns)
 
 
 def absent(src: Row, d2r: Row) -> str:
@@ -104,6 +110,7 @@ CODING = "same meaning, written another way in D2R"
 ACT5 = "only used in Act 5"
 PICTURE = "picture"
 DROPS = "decides what drops: #14"
+UNREACHED = "no 1.06b monster, skill or missile leads to it"  # checked: reach.py
 NOT_ITEMS = "1.06b reads this column in another table"
 
 ITEM_KEPT = {  # the same answer in weapons, armor and misc

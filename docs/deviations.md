@@ -7,6 +7,5 @@ still plays like D2R's Classic mode; what is not ported yet is not a deviation a
 | --- | --- | --- | --- |
 | Horadric Cube | Accepts extra items and destroys them | Exact recipes only | Owner decision: it can eat a player's items |
 | Thorns and Iron Golem against players | Return a smaller share than against monsters | The same share | D2R has one number for both |
-| Iron Maiden on a cursed mercenary | Returns the full percentage | A tenth, as for a player | D2R has one number for both |
 | Blessed Hammer | Takes the caster's whole damage bonus, Might and Fanaticism too (D2Game 0x6fccfb40) | Only Concentration's | D2R's hit function reads that one aura |
 | Fend | Strikes every monster in reach | At most 12 | D2R's own limit; more do not fit around a player |

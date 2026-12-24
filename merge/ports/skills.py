@@ -79,7 +79,7 @@ SKILL: dict[str, dict[str, str]] = {
     "74": {"Param5": "50"},  # 0x6fd41730: half physical, half fire
     "75": golem("par2*(lvl-1)") | {"calc1": f"(100+(par1*(lvl-1)))*(100+{GOLEM_LIFE})/100-100", "Param8": "",
                                    **blank("aurastat1", "aurastatcalc1")},
-    "76": {"calc2": "ln56/10", "calc3": "ln56/10"},  # 0x6fd43c20: a tenth on a cursed player; D2R has one cell with mercenaries
+    "76": {"calc2": "ln56/10", "calc3": "ln56/10"},  # 0x6fd43c20: a tenth on a cursed player; mercenaries: iron_maiden_merc.cpp
     "80": {"petmax": "lvl", **blank("calc1", "aurastat1", "aurastatcalc1", "passivestat1", "passivecalc1")},
     "85": golem("par4*(lvl-1)"),
     "87": blank("aurastat4", "aurastatcalc4"),

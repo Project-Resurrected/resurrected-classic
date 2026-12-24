@@ -1,4 +1,5 @@
 // The 1.06b skill formulas.
+#include "iron_maiden_merc.cpp"
 #include "lightning_mastery.cpp"
 #include "monster_bolts.cpp"
 
@@ -25,5 +26,7 @@ int main() {
     }
     Check(monster_bolts::Level(334, 5, 26) == 26 && monster_bolts::Level(335, 3, 60) == 60, "the monster's level");
     Check(monster_bolts::Level(185, 6, 26) == 6 && monster_bolts::Level(337, 4, 26) == 4, "other skills keep theirs, Hydra too");
+    const auto& maiden = iron_maiden_merc::Sites[0];
+    Check(std::memcmp(maiden.expected, maiden.bytes, 10) == 0 && maiden.bytes[10] == 0x90 && maiden.bytes[11] == 0x90, "only the hireling jump goes");
     return g_failed == 0 ? 0 : 1;
 }

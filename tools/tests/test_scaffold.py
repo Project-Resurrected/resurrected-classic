@@ -73,7 +73,10 @@ class ScaffoldTests(unittest.TestCase):
         mod = json.loads((ROOT / "mod.json").read_text())
         self.assertEqual(mod["savepath"], "ResurrectedClassic/")
         self.assertTrue(mod["extendedSaves"])
-        self.assertEqual(mod["plugins"], [f"plugin/build/Release/classic-{p}.dll" for p in ("rules", "maps", "ui")])
+        self.assertEqual(mod["plugins"], [f"plugin/build/Release/{p}.dll" for p in
+                                          ("classic-rules", "classic-maps", "classic-ui", "loot-filter")])
+        self.assertIn("PluginFlags::ModScopedOnly",
+                      (ROOT / "third_party/loot-filter/plugins/pyre-lootfilter/src/plugin.cpp").read_text("utf-8"))
 
 if __name__ == "__main__":
     unittest.main()

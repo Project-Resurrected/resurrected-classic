@@ -34,3 +34,13 @@ foreach(source ${test_sources})
     set_property(TARGET ${name} PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded")
     add_test(NAME ${name} COMMAND ${name})
 endforeach()
+
+# The shared loot filter, a plugin of its own: third_party/loot-filter/README.md. Its own tests run with ours.
+set(PLUGIN_SDK "${PLUGIN_COMMON_SDK_DIR}" CACHE PATH "" FORCE)
+set(CMAKE_MSVC_RUNTIME_LIBRARY MultiThreaded)
+set(LOOT_FILTER_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../third_party/loot-filter/plugins/pyre-lootfilter")
+add_subdirectory("${LOOT_FILTER_DIR}" loot-filter)
+set_target_properties(loot-filter PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}")
+target_include_directories(loot_filter_test PRIVATE "${LOOT_FILTER_DIR}/src")
+target_compile_definitions(loot_filter_test PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN
+    CLASSIC_DEFAULT_FILTER="${CMAKE_CURRENT_SOURCE_DIR}/../companions/config/filter/classic-default.json")

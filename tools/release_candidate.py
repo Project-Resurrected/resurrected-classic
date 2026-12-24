@@ -8,6 +8,7 @@ manifest.json (commit, pins, size and SHA-256 of every file) and SHA256SUMS. See
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -59,6 +60,12 @@ def run_steps(steps, root: Path = ROOT) -> None:
             raise Refused("\n".join(failed))
 
 
+def check_loot_filter(dll: Path) -> None:
+    pin = json.loads((ROOT / "plugin/loot-filter/pin.json").read_text("utf-8"))
+    if hashlib.sha256(dll.read_bytes()).hexdigest() != pin["sha256"]:
+        raise Refused(f"{dll.name} is not the build plugin/loot-filter/pin.json names")
+
+
 def package(version: str, commit: str, toolkit: Path) -> Path:
     sys.path.insert(0, str(toolkit / "release"))
     import package_release
@@ -72,6 +79,7 @@ def package(version: str, commit: str, toolkit: Path) -> Path:
     shutil.rmtree(dist, ignore_errors=True)  # an earlier build of the same version
     work.mkdir(parents=True)
     mod = stage.stage(ROOT, work, release_config.load(config, required=True))
+    check_loot_filter(mod / "d2rloader/plugins/loot-filter.dll")
     shutil.copytree(ROOT / "companions/config/filter", mod / "d2rloader/config/filter")  # as tools/install.ps1 does
     shutil.copy2(ROOT / "docs/player-notes.md", mod / "README.md")
     for license_file in ("third_party/loot-filter/LICENSE", "third_party/PluginSDK/LICENSE"):  # where NOTICE.md links to

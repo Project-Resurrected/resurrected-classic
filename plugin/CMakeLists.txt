@@ -35,16 +35,14 @@ foreach(source ${test_sources})
     add_test(NAME ${name} COMMAND ${name})
 endforeach()
 
-# The shared loot filter, a plugin of its own: third_party/loot-filter/README.md. Its own tests run with ours.
-set(PLUGIN_SDK "${PLUGIN_COMMON_SDK_DIR}" CACHE PATH "" FORCE)
-set(CMAKE_MSVC_RUNTIME_LIBRARY MultiThreaded)
-set(LOOT_FILTER_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../third_party/loot-filter/plugins/pyre-lootfilter")
-add_subdirectory("${LOOT_FILTER_DIR}" loot-filter)
-set_target_properties(loot-filter PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}")
-foreach(name loot_filter_test parts_test)
-    target_include_directories(${name} PRIVATE "${LOOT_FILTER_DIR}/src")
-    target_compile_definitions(${name} PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
-endforeach()
-target_compile_definitions(loot_filter_test PRIVATE
-    CLASSIC_DEFAULT_FILTER="${CMAKE_CURRENT_SOURCE_DIR}/../companions/config/filter/classic-default.json"
-    CLASSIC_HIDE_EXAMPLE="${CMAKE_CURRENT_SOURCE_DIR}/../companions/examples/hide-potions.json")
+# The loot filter comes built (AGENTS.md); its source and tests are in the private repository pin.json names.
+set(LOOT_FILTER_DIR "${CMAKE_CURRENT_SOURCE_DIR}/loot-filter")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${LOOT_FILTER_DIR}/pin.json")
+file(READ "${LOOT_FILTER_DIR}/pin.json" pin_json)
+string(JSON pinned_sha256 GET "${pin_json}" sha256)
+file(SHA256 "${LOOT_FILTER_DIR}/loot-filter.dll" loot_filter_sha256)
+if(NOT loot_filter_sha256 STREQUAL pinned_sha256)
+    message(FATAL_ERROR "loot-filter.dll is not the build pin.json names: ${loot_filter_sha256}")
+endif()
+configure_file("${LOOT_FILTER_DIR}/loot-filter.dll" "${CMAKE_CURRENT_BINARY_DIR}/Release/loot-filter.dll" COPYONLY)
+target_compile_definitions(parts_test PRIVATE LOOT_FILTER_PIN="${LOOT_FILTER_DIR}/pin.json")

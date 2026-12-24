@@ -1,5 +1,6 @@
 // The monster AI parts: each whole think runs against recorders and scripted rolls, and the moves it made are compared.
 #include "ai_bat.cpp"
+#include "ai_blunderbore.cpp"
 #include "ai_brute.cpp"
 #include "ai_claw_viper.cpp"
 #include "ai_fallen_shaman.cpp"
@@ -448,6 +449,18 @@ void ThornHulk() {
     m.Run(ThornHulkThink, {80, 10}, "idle15", "or it waits");
 }
 
+void Blunderbore() {
+    Monster m(1, true);
+    m.Aips({75, 15, 60, 12, 40});
+    m.Skills({97}, 14);
+    m.Run(BlunderboreThink, {74, 39}, "cast97/14", "a blunderbore smites");
+    m.Run(BlunderboreThink, {74, 40}, "attack4", "or strikes");
+    m.Run(BlunderboreThink, {75}, "idle15", "and rolls for its first blow too");
+    m.c.contact = 0;
+    m.Run(BlunderboreThink, {59}, "approach7", "it walks in");
+    m.Run(BlunderboreThink, {60}, "idle12", "or waits");
+}
+
 }  // namespace
 
 int main() {
@@ -465,5 +478,6 @@ int main() {
     Fetish();
     Brute();
     ThornHulk();
+    Blunderbore();
     return g_failed;
 }

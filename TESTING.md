@@ -21,19 +21,22 @@ A slot on another drive must be reached through a junction on the drive the conf
 
 ## Monster and party rules (#12)
 
-classic-rules parts `monresist`, `monelem`, `monplayers`, `noplayers`, `partyexp`, `lowexp`, `corpseexp`. Not run in game yet. Each
-one is off when its word is in classic-rules-off.txt. A tester alone leaves `noplayers` out and types `/players 8`; that
+classic-rules parts `monresist`, `monelem`, `monplayers`, `minions`, `noplayers`, `partyexp`, `lowexp`, `corpseexp`. Not run in
+game yet. Each one is off when its word is in classic-rules-off.txt. A tester alone leaves `noplayers` out and types `/players 8`; that
 raises the count, not the party. Levels, life and experience are the 1.06b cells only once the monster tables are ported.
 
 | Check | Expected | With the part off |
 | --- | --- | --- |
-| Console: `classic-rules` | Eight parts say "on" | - |
+| Console: `classic-rules` | Nine parts say "on" | - |
 | Fire on a Hell Burning Dead (fire resist 100) | A quarter of the damage; no "Immune to Fire" under the name | No damage, and the text |
 | Weapon hit on a Hell Dark Shape (wraith, physical resist 80); the same with Stone Skin | 20% of the damage; 5%, never none | 20%; none at 100 or more |
 | Fire on Andariel (fire resist -50) under a Lower Resist of more than 50 | 150% plus the curse's percent, so over 200% | 200% |
 | Lower Resist on it | The full reduction counts from 100 | A fifth counts |
 | Skeleton level in Normal, Nightmare, Hell | 2, 27, 52 (table port, no hook) | - |
 | Hit by a monster with an elemental attack, after the table port | Elemental damage taken | None |
+| Radament's poison in Normal, once the table holds 232 (1000 cut to a byte) as its length | 90 to 135 life over 46 seconds, before resistance | None; with D2R's own factors four times that in 19 seconds |
+| Kill one of Rakanishu's Carvers | The experience of a plain Carver | Five times as much, 3 levels higher |
+| Kill Rakanishu; a champion | 5 times the experience of the plain monster; 3 times | The same |
 | Hell Skeleton life at 1, 2, 8 players | 321-445, 642-890, 2568-3560 | 50% more for each player |
 | Hell Skeleton experience stat at 1, 2, 8 players | 2442, about 4078, about 13846 | 50% more for each player |
 | Valkyrie or golem, summoned at 8 players | Eight times its life at 1 player; a mercenary's life does not change | No change |

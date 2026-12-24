@@ -5,6 +5,7 @@ void InstallDrCap(const D2RL::PluginContext* context, char* report, size_t size)
 void InstallMonsterResist(const D2RL::PluginContext* context, char* report, size_t size) noexcept;  // monster_resist.cpp
 void InstallMonsterElement(const D2RL::PluginContext* context, char* report, size_t size) noexcept;  // monster_element.cpp
 void InstallMonsterPlayers(const D2RL::PluginContext* context, char* report, size_t size) noexcept;  // monster_players.cpp
+void InstallMinions(const D2RL::PluginContext* context, char* report, size_t size) noexcept;  // minions.cpp
 void InstallNoPlayersCommand(const D2RL::PluginContext* context, char* report, size_t size) noexcept;  // no_players_command.cpp
 void InstallPartyExp(const D2RL::PluginContext* context, char* report, size_t size) noexcept;  // party_exp.cpp
 void InstallLowLevelExp(const D2RL::PluginContext* context, char* report, size_t size) noexcept;  // low_level_exp.cpp
@@ -17,6 +18,7 @@ parts::Part g_parts[] = {
     {"monresist", true, InstallMonsterResist},
     {"monelem", true, InstallMonsterElement},
     {"monplayers", true, InstallMonsterPlayers},
+    {"minions", true, InstallMinions},
     {"noplayers", true, InstallNoPlayersCommand},
     {"partyexp", true, InstallPartyExp},
     {"lowexp", true, InstallLowLevelExp},

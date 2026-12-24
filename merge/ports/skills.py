@@ -113,7 +113,7 @@ SKILL: dict[str, dict[str, str]] = {
            "passivecalc2": "lvl*skill('Skeleton Mastery'.par1)*256"},  # 0x6fd42000: Revive's own level
     # Paladin
     "96": {"calc2": "par3"},
-    "99": {"aurastatcalc1": "ln34*256", "perdelay": "75"},  # a pulse heals and costs every 75 frames (0x6fd45860)
+    "99": {"aurastatcalc1": "ln34*256"},
     "100": NO_MAX_RESIST, "105": NO_MAX_RESIST, "110": NO_MAX_RESIST,
     "102": NO_ATTACK_BONUS, "114": NO_ATTACK_BONUS, "118": NO_ATTACK_BONUS,
     "103": blank("aurastat1", "aurastatcalc1"),
@@ -154,11 +154,16 @@ FORMULAS = ["calc1", "calc2", "calc3", "calc4", "calc5", "auralencalc", "auraran
             *(f"aurastatcalc{i}" for i in range(1, 7)), *(f"passivecalc{i}" for i in range(1, 7)),
             *(f"sumsk{i}calc" for i in range(1, 5))]
 WIRING = ["TargetableOnly", "seqtrans", "alwayshit", "auratargetstate", "passiveitype", "srvmissilea", "cltmissilea", "Param7", "Param8",
-          "perdelay", *(f"aurastat{i}" for i in range(1, 7)), *(f"passivestat{i}" for i in range(1, 7)), *(f"sumskill{i}" for i in range(1, 5))]
+          *(f"aurastat{i}" for i in range(1, 7)), *(f"passivestat{i}" for i in range(1, 7)), *(f"sumskill{i}" for i in range(1, 5))]
 
 
 def skill(column: str, otherwise):
     return lambda src, d2r: SKILL.get(src["id"], {}).get(column, otherwise(src, d2r))
+
+
+def pulse(src: Row, d2r: Row) -> str:
+    """1.06b's auras pulse every 75 frames (0x6fd45860). D2R's effects last until the next pulse, so they follow (0x434cc0)."""
+    return "75" if src["periodic"] == "1" and d2r["perdelay"] else d2r["perdelay"]
 
 
 def no_synergy(column: str):
@@ -194,7 +199,7 @@ def spread(column: str, take, count: int = 5) -> dict:
 
 SKILL_COLS = {
     **{c: skill(c, no_synergy(c)) for c in FORMULAS},
-    "aurarangecalc": skill("aurarangecalc", aura_range),
+    "aurarangecalc": skill("aurarangecalc", aura_range), "perdelay": pulse,
     **{c: skill(c, lambda src, d2r, c=c.lower(): d2r[c]) for c in WIRING},
     **{c: skill(c, param(c.lower())) for c in (f"Param{i}" for i in range(1, 7))},
     **{c: skill(c, lambda src, d2r, c=c.lower(): src[c]) for c in ("ToHit", "LevToHit", "ELen", "mana")},
@@ -400,7 +405,7 @@ SKILL_KEPT = {
 SKILL_NEW = {
     **dict.fromkeys(("skilldesc", "srv*", "clt*", "prg*", "summon", "summode", "pettype", "aitype", "finishing", "immediate", "repeat",
                      "warp", "hitclass", "hitflags", "resultflags", "kick", "auraevent*", "aurafilter", "aurastate", "aura", "passivestate",
-                     "perdelay", "scroll", "usemanaondo", "startmana", "selectproc", "seqinput", "stsuccessonly", "decquant", "noammo",
+                     "scroll", "usemanaondo", "startmana", "selectproc", "seqinput", "stsuccessonly", "decquant", "noammo",
                      "weapsel", "tgtplacecheck"), ENGINE),
     **dict.fromkeys(("*overlay", "*overlay?", "*sound", "*sound ?", "stsoundclass", "stsounddelay", "weaponsnd"), LOOKS),
     **dict.fromkeys(("itypea?", "itypeb?", "etypea?", "leftskill", "rightskill", "searchenemynear", "targetcorpse", "targetitem"), SAME),

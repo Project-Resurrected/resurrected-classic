@@ -327,6 +327,7 @@ Each line names the part's off word in classic-rules-off.txt.
 | `ltngmastery`: the same with less mana than Nova's full cost | It cannot be cast: 1.06b asks for the full cost |
 | `ltngmastery`, after the fix of the server's charge: Nova level 1 with Lightning Mastery 0, 1 and 20, and Fire Ball | Nova takes 15, 13 and 6 mana on the server and the client, Fire Ball 5 each time; the globe does not jump back after a cast |
 | `ltngmastery` at 20: a Charged Bolt, Teleport, Thunder Storm and Telekinesis each; then Prayer active while hurt, and a Double Throw | The first four take what their panel shows; the others take their full cost |
+| Holy Fire, then Holy Freeze and Conviction, a monster in reach for 15 seconds | Holy Fire hurts it once every 3 seconds. The other two never flicker: it stays slowed, and the aura stays on it, from pulse to pulse |
 
 ## Area radii (#29)
 

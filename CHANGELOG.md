@@ -42,6 +42,7 @@
 - Leap Attack hits only its target. Howl's panel shows the radius it really has.
 - Skill tooltips say what the skills do here: arrows and javelins that always hit, the real mana of Double Swing, Frenzy and Prayer,
   the damage taken under Decrepify and Berserk, and no promises the build does not keep, in every language.
-- Prayer heals and costs mana every 3 seconds, only when somebody needs the healing, and once instead of twice. Sanctuary is free.
+- Auras pulse every 3 seconds instead of 2, Holy Fire, Holy Shock and Sanctuary with them. Prayer costs mana only for a pulse that
+  heals, and once instead of twice. Sanctuary is free.
 - Player notes, and one command that builds a release candidate archive.
 - Lightning Mastery's lower mana cost is now charged, not only shown. A part whose code the loader has replaced reports "failed" instead of "on".

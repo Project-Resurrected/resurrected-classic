@@ -421,8 +421,8 @@ panels print the smaller table radius; ours print what the skill reaches, so a l
 | Fist of the Heavens | Holy bolts seek undead up to 35 subtiles from the target |
 | Leap, level 1 | Knocks back to 7 subtiles from the landing |
 | Leap Attack into a group | Only the target takes damage and is knocked back; no ring runs out from the landing. The panel has no radius line and says "leaps and attacks target enemy" |
-| Howl, level 1 and 20 | Reaches about 7 and 8 subtiles, panel 4.6 and 5.3 yards |
-| Battle Cry, War Cry; Shout, Battle Orders and Battle Command | About 7, 10 and 26 subtiles, panel 4.6, 6.6 and 17.3 yards. The reach is as before, only the panel changed |
+| Howl, level 1, 6 and 20 | Reaches about 5, 11 and 16 subtiles, panel 3.3, 7.3 and 10.6 yards |
+| Battle Cry, War Cry; Shout, Battle Orders and Battle Command | About 5, 7 and 20 subtiles, panel 3.3, 4.6 and 12.6 yards, which are D2R's own numbers |
 | Grim Ward, level 1 | Monsters closer than 4 subtiles flee, panel 2.6 yards |
 | Oil, Explosive and Fulminating Potion | 3, 5 and 10 subtiles |
 | A Fire Golem dies | 100 physical and 100 fire damage, so 200 without resistances, to monsters up to 10 subtiles away; the first skill port left it without a blast |

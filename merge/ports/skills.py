@@ -329,11 +329,10 @@ DESC: dict[str, dict[str, str]] = {
 }
 
 
-# A cry is a ring of missiles in both games. It covers Vel/16 subtiles a frame and Accel/4096 less every fifth frame
-# (D2Common 0x6fdc99e0, D2R 0x3822d6), and strikes a monster one subtile further. Howl's ring stops after 16 frames.
+# A cry is a ring of missiles in both games, and a level of Howl makes its ring faster, not longer-lived (D2Game 0x6fd3a190,
+# D2R 0x553de1). test_cry_panels_match_their_rings follows the rings; D2R's numbers for the other cries fit within a subtile.
 for _id, _cells in {
-        "130": {"desccalca3": "min(6+lvl,8)*2"}, "138": {"desccalca3": "26*2"}, "146": {"desccalca4": "7*2"},
-        "149": {"desccalca5": "26*2"}, "154": {"desccalca4": "10*2"}, "155": {"desccalca4": "26*2"},
+        "130": {"desccalca3": "((lvl<6) ? 4+lvl : 11+((lvl-6)*3+4)/8)*2"},
         "143": {"descline4": "", "str long": "skillsd143"}, "150": {"desccalca2": "(ln12+1)*2"}}.items():
     DESC[_id] = DESC.get(_id, {}) | _cells
 

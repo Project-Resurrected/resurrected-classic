@@ -109,17 +109,30 @@ class MergeTests(unittest.TestCase):
         self.assertEqual(skills.DESC_COLS["desccalca1"](inferno, d2r), "ln12*2")
 
     def test_cry_panels_match_their_rings(self):
-        def reach(vel, accel, frames):
-            speed, travelled = vel * 256, 0
+        def reach(vel, accel, frames, faster=0):
+            """Missiles start at 75% of their speed (D2Game 0x6fccdf39, D2R 0x53752c). Every fifth frame the acceleration is
+            added; past the missile's own MaxVel it ends there (D2Common 0x6fdc99e0, D2R 0x3822d6)."""
+            speed, travelled = (vel + faster) * 256 * 75 // 100, 0
             for frame in range(1, frames + 1):
-                speed = max(0, speed + accel) if frame % 5 == 0 else speed
+                if frame % 5 == 0:
+                    speed = max(0, speed + accel)
+                    if speed > vel * 256:
+                        speed, accel = vel * 256, 0
                 travelled += speed / 4096
             return travelled + 1  # a monster's edge
 
-        howl = [int(eval(skills.DESC["130"]["desccalca3"].replace("lvl", str(level)))) / 2 for level in (1, 2, 20)]
-        for shown, ring in ((howl[0], (12, -1000, 12)), (howl[1], (12, -1000, 14)), (howl[2], (12, -1000, 50)),
-                            (26, (30, -500, 15)), (7, (12, -1000, 12)), (10, (12, -600, 16))):
+        for level, real in ((1, 5.1), (20, 16.4)):  # what D2R's own step function gave in the review
+            self.assertAlmostEqual(reach(12, -1000, 12, 2 * (level - 1)), real, delta=0.05)
+        shown = skills.DESC["130"]["desccalca3"]
+        self.assertEqual(shown, "((lvl<6) ? 4+lvl : 11+((lvl-6)*3+4)/8)*2")
+        for lvl in range(1, 21):
+            howl = 4 + lvl if lvl < 6 else 11 + ((lvl - 6) * 3 + 4) // 8
+            self.assertLess(abs(howl - reach(12, -1000, 12, 2 * (lvl - 1))), 1, lvl)
+        # D2R's panels: Shout, Battle Orders and Battle Command 19, Battle Cry 5, War Cry 7
+        for shown, ring in ((19, (30, -500, 15)), (5, (12, -1000, 12)), (7, (12, -600, 16))):
             self.assertLess(abs(shown - reach(*ring)), 1, ring)
+        self.assertFalse([i for i in ("138", "146", "149", "154", "155") for c in ("desccalca3", "desccalca4", "desccalca5")
+                          if skills.DESC.get(i, {}).get(c, "").endswith("*2")])
 
     def test_level_growth_in_both_games(self):
         self.assertEqual(skill_damage.bracketed(5, [1, 10, 100, 1000, 10000], 23, skill_damage.BRACKETS), 5 + 7 + 80 + 600 + 1000)

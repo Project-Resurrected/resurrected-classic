@@ -5,4 +5,6 @@ still plays like D2R's Classic mode; what is not ported yet is not a deviation a
 
 | Feature | 1.06b | Here | Reason |
 | --- | --- | --- | --- |
+| Attack rating on the character screen | Shown without the class factor (80 to 120%) that the hit roll applies | Shown with it | The screen should show the number that is rolled |
+| Attack rating against demons and undead | The class factor also applies to these flat bonuses | It does not | One hook for the roll and the screen; the bonus is off by at most a fifth |
 | Horadric Cube | Accepts extra items and destroys them | Exact recipes only | Owner decision: it can eat a player's items |

@@ -20,6 +20,8 @@ SAME_DAMAGE = {643: ("skills", 48), 675: ("missiles", 144), 676: ("skills", 36),
                681: ("missiles", 240)}
 IN_CODE = {45: (75, 5), 139: (30, 5), 194: (150, 0)}  # length from Param cells: Ice Blast, Stun, Diablo's cold
 
+FREE = {119}  # Sanctuary: 1.06b's row has a cost that its code never takes (D2Game 0x6fd4bb80, 0x6fd4a6b0)
+
 
 def num(cell: str) -> int:
     return int(cell.strip() or 0)
@@ -70,7 +72,7 @@ def skills(source: Table, built: Table) -> list[str]:
     for i, old in by_id(source, "id").items():
         for level in LEVELS:
             for what, want, got in (("damage", damage_106b(old, level, i in lightning), damage_d2r(new[i], level)),
-                                    ("mana", mana(old, level), mana(new[i], level))):
+                                    ("mana", 0 if i in FREE else mana(old, level), mana(new[i], level))):
                 if want != got:
                     problems.append(f"skills.{old['skill']}: {what} at level {level} is {got}, 1.06b {want}")
         if num(old["srcdam"]) in (1, 2) and num(new[i]["srcdam"]) not in (0, 64 * num(old["srcdam"])):

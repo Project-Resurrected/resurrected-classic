@@ -18,6 +18,7 @@ Player-visible differences from 1.06b that this mod keeps on purpose.
 | Attack rating on the character screen | Shown without the class factor (80 to 120%) that the hit roll applies | Shown with it | The screen should show the number that is rolled |
 | Attack rating against demons and undead | The class factor also applies to these flat bonuses | It does not | One hook for the roll and the screen; the bonus is off by at most a fifth |
 | Two Conviction auras of different level | A monster keeps the one that pulsed last | It keeps the higher one | D2R's own rule for equal auras; only a party with two of them can see it |
+| The same aura at a lower level than the one still on somebody (another Paladin, or gear taken off) | Replaces it on the next pulse (D2Game 0x6fd444b0) | Waits until the higher one runs out, at most 8 seconds after its last pulse | D2R's own rule for equal effects (0x433d20) |
 | Andariel, Duriel, Mephisto, Diablo, Izual, Hephasto | Exact life, defence, attack rating, experience | Up to 1.1% off, life up to 0.3% | Some values are over 32,767, the most a D2R monster cell holds; theirs are whole percents of another table |
 | Enchanted uniques' missiles with damage of their own | The missile's damage is added once more as the element, for Spectral Hit a random one | Only the shooter's damage is | Few uniques shoot one; it needs a hook on every missile hit |
 | Claw viper cold | On its charge only | On its bite | D2R gives the charge the bite's element |

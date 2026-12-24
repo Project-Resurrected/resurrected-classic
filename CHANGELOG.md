@@ -40,7 +40,10 @@
 - Freezing Arrow's blast carries the bow's damage, and Multiple Shots bosses fire 3 or 5 missiles, Lightning Enchanted bolts included. Fist of the Heavens can be cast without a target. Skeletal mages' missiles and the skeletons' speed follow 1.06b.
 - Blasts, curses, auras and chain skills reach as far as in 1.06b, about 1.7 times as far as before, and the skill panels show it. A dying Fire Golem explodes again.
 - Leap Attack hits only its target. Howl's panel shows the radius it really has.
-- Skill tooltips say what the skills do here: arrows and javelins that always hit, the real mana of Double Swing, Frenzy, Prayer and
-  Sanctuary, the damage taken under Decrepify and Berserk, and no promises the build does not keep, in every language.
+- Skill tooltips say what the skills do here: arrows and javelins that always hit, the real mana of Double Swing, Frenzy and Prayer,
+  the damage taken under Decrepify and Berserk, and no promises the build does not keep, in every language.
+- Auras pulse every 3 seconds instead of 2, Holy Fire, Holy Shock and Sanctuary with them, and their effects last 8 seconds from the
+  last pulse. Prayer costs mana only for a pulse that
+  heals, and once instead of twice. Sanctuary is free.
 - Player notes, and one command that builds a release candidate archive.
 - Lightning Mastery's lower mana cost is now charged, not only shown. A part whose code the loader has replaced reports "failed" instead of "on".

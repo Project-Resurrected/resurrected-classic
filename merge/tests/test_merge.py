@@ -108,6 +108,12 @@ class MergeTests(unittest.TestCase):
                          ["(ln12*26+7)/15*2", "3", "ln34"])
         self.assertEqual(skills.DESC_COLS["desccalca1"](inferno, d2r), "ln12*2")
 
+    def test_only_auras_pulse_every_75_frames(self):
+        pulse = skills.SKILL_COLS["perdelay"]
+        self.assertEqual(pulse({"id": "98", "periodic": "1"}, {"perdelay": "50"}), "75")
+        self.assertEqual(pulse({"id": "127", "periodic": "1"}, {"perdelay": ""}), "")  # a mastery
+        self.assertEqual(pulse({"id": "57", "periodic": "0"}, {"perdelay": "par3"}), "par3")  # Thunder Storm
+
     def test_cry_panels_match_their_rings(self):
         def reach(vel, accel, frames, faster=0):
             """Missiles start at 75% of their speed (D2Game 0x6fccdf39, D2R 0x53752c). Every fifth frame the acceleration is

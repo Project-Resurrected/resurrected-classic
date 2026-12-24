@@ -7,6 +7,8 @@ Never commit game data, saves, extracted archives, DLLs or generated output.
 Run tools/tests on the final head and list the command and result in the PR. A merge also needs an independent
 review of that head. GitHub Actions is started by hand only, when a clean machine is the thing being tested.
 Gameplay changes need a locked-slot game check and a TESTING.md entry.
-Do not install dependencies or the mod on the owner's PC as part of scaffolding.
-Do not invent a classic patch baseline, game-mode policy or gameplay requirements: those remain open.
+The baseline is Diablo II 1.06b (106b-baseline.json) and the rules in docs/adr/0003-ruleset.md. Port only differences
+a player notices. Never invent 1.06b behaviour: cite the table cell or the function address, and ask when it is unclear.
+The reference files and anything converted from them are Blizzard's: never commit, upload or quote them at length.
+Install only into this project's own test slots. Slot numbers and machine paths stay out of this repository.
 

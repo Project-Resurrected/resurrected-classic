@@ -1,7 +1,5 @@
 # Import inputs
 
-Keep future source mappings, stable ID lists and curated transforms here, like pd2-resurrected's merge/.
-No source patch/version is selected yet. Do not copy PD2 rules, IDs or extracted tables.
-A future generator writes ignored generated/data/; modkit layers files/data/, generated/data/, then patches/.
-Record a hash-pinned reference baseline and table-diff gate before importing gameplay data.
-
+Mappings, stable ID lists and curated transforms from the 1.06b tables (106b-baseline.json) to D2R's Classic bank.
+The converter writes ignored generated/data/; modkit layers files/data/, generated/data/, then patches/.
+Do not copy PD2 rules or IDs, and never commit an extracted or converted table.

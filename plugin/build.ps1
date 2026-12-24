@@ -10,6 +10,6 @@ if (-not (Test-Path (Join-Path $root 'third_party/PluginSDK/CMakeLists.txt'))) {
 }
 cmake -S $PSScriptRoot -B (Join-Path $PSScriptRoot 'build') -A x64 "-DD2R_TOOLKIT=$tk" -DD2R_TOOLKIT_STRICT=1
 if ($LASTEXITCODE -ne 0) { throw "CMake configure failed ($LASTEXITCODE)" }
-cmake --build (Join-Path $PSScriptRoot 'build') --config Release
+cmake --build (Join-Path $PSScriptRoot 'build') --config Release --parallel
 if ($LASTEXITCODE -ne 0) { throw "CMake build failed ($LASTEXITCODE)" }
 

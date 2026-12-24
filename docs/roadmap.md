@@ -1,11 +1,15 @@
 # Roadmap
 
-1. Define classic patch/ruleset, supported game modes and retained conveniences.
-2. Record the reference install's hashes and source permissions where applicable.
-3. Qualify the scaffold on Windows: compile DLLs, lock a dedicated game slot, install and run smoke checks.
-4. Add a generated-data import and source table-diff gate when there is a real baseline.
-5. Implement documented rules incrementally with targeted game evidence.
-6. Add release packaging and companion manifests after runtime qualification.
+| Milestone | Content |
+| --- | --- |
+| 1 | Read-only parity audit against 1.06b. Done |
+| 2 | Baseline, table converter and diff gate, runtime proofs |
+| 3 | Tables: skills, items, affixes, gems, uniques, sets, cube, mercenaries, monsters, elites, experience |
+| 4 | Monsters and progression: resist cap, life, level, player count, party experience, death |
+| 5 | Combat: speed bonuses, attack rating, crushing blow, leech, open wounds, damage reduction, block, dual wield |
+| 6 | Items: drops, quality and magic find, sockets, affixes, unique choice, exceptionals, prices |
+| 7 | World: mercenary growth, cow level, portals, monster AI |
+| 8 | Conveniences, loot filter, tooltips with 1.06b numbers, qualification, release candidate |
+| 9 | Classic League: separate, not started |
 
-No source imports, PD2 gameplay, publishing automation or personal-PC installation is part of scaffolding.
-
+Monster level (4) comes before items (6) because drops depend on it. The owner decides on publication.

@@ -21,6 +21,7 @@ AI_PART(InstallAiBlunderbore);
 AI_PART(InstallAiMaggotYoung);
 AI_PART(InstallAiSpider);
 AI_PART(InstallAiVulture);
+AI_PART(InstallAiGreaterMummy);
 #undef AI_PART
 
 #define AI_PARTS \
@@ -40,4 +41,5 @@ AI_PART(InstallAiVulture);
     {"ai-blunderbore", true, InstallAiBlunderbore}, \
     {"ai-maggot-young", true, InstallAiMaggotYoung}, \
     {"ai-spider", true, InstallAiSpider}, \
-    {"ai-vulture", true, InstallAiVulture},
+    {"ai-vulture", true, InstallAiVulture}, \
+    {"ai-greater-mummy", true, InstallAiGreaterMummy},

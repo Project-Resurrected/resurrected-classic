@@ -6,6 +6,7 @@
 #include "ai_fallen_shaman.cpp"
 #include "ai_fetish.cpp"
 #include "ai_fetish_shaman.cpp"
+#include "ai_greater_mummy.cpp"
 #include "ai_maggot_young.cpp"
 #include "ai_mephisto.cpp"
 #include "ai_oblivion_knight.cpp"
@@ -507,6 +508,11 @@ void Vulture() {
     g_level = 0;
 }
 
+void GreaterMummy() {
+    Check(std::memcmp(GreaterMummyCircles[0].expected, GreaterMummyCircles[0].bytes, 4) == 0 && GreaterMummyCircles[0].bytes[4] == 0x90,
+          "only the mummy's jump to waiting goes");
+}
+
 }  // namespace
 
 int main() {
@@ -528,5 +534,6 @@ int main() {
     MaggotYoung();
     Spider();
     Vulture();
+    GreaterMummy();
     return g_failed;
 }

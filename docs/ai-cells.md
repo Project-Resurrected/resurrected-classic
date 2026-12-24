@@ -51,7 +51,7 @@ D2R's think with 1.06b's numbers:
 | VileDog | 80 | 10 | 80 | | | | | | 0x6fd35d20 |
 | DoomKnight | 90 | 10 | 80 | 10 | | | | | 0x6fd27dd0 |
 | AbyssKnight | 40 | 80 | 90 | 10 | 6 | 1 | 70 | 32767 | 0x6fd27e40 |
-| OblivionKnight | 6 | 25 | 500 | 50 | 80 | 30 | 30 | 9 | D2R's Classic row, already right |
+| OblivionKnight | 6 | 25 | 500 | 50 | 80 | 30 | 30 | 9 | 0x6fd27ff0; D2R's row has these in Normal only |
 | QuillMother | P1 | P2 | P3 | P3 | | | | | 0x6fd2fde0 |
 | Megademon | 0 | 100-P1 | 100 | 80 | 0 | 0 | | | 0x6fd2d440 |
 | EvilHole | 10 | 25 | | | | | | | 0x6fd331e0 |

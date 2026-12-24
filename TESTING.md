@@ -37,6 +37,25 @@ drops also need 1.06b's treasure classes (#11).
 | Gambling in Nightmare and Hell | No exceptional items |
 | Chests with 1 and with 8 players | The same amount of loot |
 
+## Chests and other objects (#14)
+
+Not run in game. A new game for each round, one player.
+
+| Check | Expected |
+| --- | --- |
+| Plugin log | `chests` says `on:` |
+| 100 plain, unlocked small chests | About 25 empty, the others hold one item or pile of gold. A locked one is never empty and holds two |
+| 60 plain, unlocked large chests (Act 1, tombs, Kurast) | About a quarter empty, of the others half hold two items |
+| 100 caskets, corpses and stashes in the Den of Evil or the Cold Plains | One item each; about 3 in 10 gold, the rest potions, scrolls and plain Act 1 items |
+| 100 barrels or urns | About 21 hold something, always one item |
+| The same chests with 300% gold find | The same piles as without |
+| Glowing chest | At least one magic item, 1 in 20 of these chests rare instead |
+| Countess, Blood Raven's and other quest rewards | The Countess's chest opens with three magic items, two healing and two mana potions |
+| Cube, staff and scroll chests, sun altar | The quest item only, no gold and no magic item |
+| Khalim's chests | The quest item, 5 to 9 piles of gold and one magic item, as in D2R |
+| Nightmare and Hell chests | Normal and, 10% and 20% of the time, exceptional items; no affix above level 66 |
+| The chest of Hell's Act 4 (object 397) | As in D2R: 2% unique, 4% set, 6% rare first tries |
+
 Copy modkit-testing.example.toml to ignored modkit-testing.toml in a Windows test environment and configure paths.
 Lock one of the slots the machine's slot registry gives resurrected-classic before using it.
 Use MODKIT_TESTING_CONFIG and MODKIT_RUN with toolkit testing/game_slots.py and slot_install.py.

@@ -5,7 +5,8 @@ Start here when porting a table: run the gate, then place every column it names.
 `cols` maps a D2R column to its 1.06b column, or to a function (1.06b row, D2R row) -> value where the two tables do not
 mean the same thing. `kept` names every 1.06b column (fnmatch patterns) whose D2R cell stays although it differs or that
 D2R lacks, `new` every column only D2R has, both with the reason: the gate (table_gate.py) fails on anything that is in
-none of them. Rows are dicts with lower-case column names.
+none of them. Rows are dicts with lower-case column names. A key of ROW matches rows by number, for a table whose names
+repeat; a D2R row without a name is no match, because D2R blanked the rows it dropped.
 """
 from __future__ import annotations
 
@@ -15,6 +16,7 @@ from pathlib import Path
 from typing import Callable, Union
 
 Row = dict[str, str]
+ROW = "#"
 
 
 @dataclass
@@ -22,9 +24,12 @@ class Rule:
     key: tuple[str, str]  # the row key's column in 1.06b and in D2R
     cols: dict[str, Union[str, Callable[[Row, Row], object]]]
     kept: dict[str, str] = field(default_factory=dict)
+    added: bool = False  # append the source rows D2R lacks
     new: dict[str, str] = field(default_factory=dict)
     kept_rows: dict[str, str] = field(default_factory=dict)  # 1.06b rows D2R has no row for
     new_rows: dict[str, str] = field(default_factory=dict)  # Classic rows 1.06b does not have
+    source: Union[Callable, None] = None  # (Reference) -> Table, when 1.06b's table of that name is laid out differently
+    off: dict[str, str] = field(default_factory=dict)  # cells for the version 1 rows, which Classic items roll too
 
 
 def absent(src: Row, d2r: Row) -> str:
@@ -32,9 +37,26 @@ def absent(src: Row, d2r: Row) -> str:
     return ""
 
 
+def always(value: str):
+    return lambda src, d2r: value
+
+
+def requirement(column: str):
+    """The level an affix or set of this level asks for: three quarters of it, at least 1 (D2Common 0x6fdbd2c0)."""
+    return lambda src, d2r: str(max(1, int(src[column]) * 3 // 4))
+
+
 def one_hand(column: str):
     """1.06b fills both damage pairs on every weapon; D2R leaves the pair a weapon cannot use empty."""
     return lambda src, d2r: "" if src["2handed"] == "1" and d2r["1or2handed"] != "1" else src[column]
+
+
+def add_rows(rule: Rule, source, target) -> None:
+    if rule.added:
+        have = {target.get(row, rule.key[1]).lower() for row in target.records()}
+        for row in source.records():
+            if source.get(row, rule.key[0]).lower() not in have:
+                target.append({rule.key[1]: source.get(row, rule.key[0])})
 
 
 def two_hand(column: str, shot: str):

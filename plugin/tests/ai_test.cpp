@@ -17,6 +17,7 @@
 #include "ai_thorn_hulk.cpp"
 #include "ai_vampire.cpp"
 #include "ai_vulture.cpp"
+#include "ai_zealot.cpp"
 
 #include <algorithm>
 #include <cstring>
@@ -514,6 +515,10 @@ void GreaterMummy() {
           "only the mummy's jump to waiting goes");
 }
 
+void Zealot() {
+    Check(ZealotFlees[0].bytes[0] == 0x90 && ZealotFlees[1].bytes[1] == 0x90 && ZealotFlees[1].size == 2, "both gates go");
+}
+
 }  // namespace
 
 int main() {
@@ -536,5 +541,6 @@ int main() {
     Spider();
     Vulture();
     GreaterMummy();
+    Zealot();
     return g_failed;
 }

@@ -3,7 +3,7 @@
 // 1.06b D2Game 0x6fd1c000: a resist with no "maximum" stat takes 75 for it, adds the usual 75 and stops at 95, and stat 36
 // (damageresist) is the one with no maximum. No 1.06b item, affix or gem grants the stat, so this alone shows nowhere.
 // D2R 0x4523e0 loads 50 for stat 36 at 0x4524d0, but 0x45249c skips the cap when the target is a monster other than a
-// mercenary (set at 0x44dfb1). The monsters' cap is issue #12. Hook site from Resurrected 09, whose 1.09d value is 75.
+// mercenary (set at 0x44dfb1); monster_resist.cpp turns it on for them. Hook site from Resurrected 09, whose 1.09d value is 75.
 #include "byte_patch.h"
 
 namespace {

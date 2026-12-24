@@ -6,3 +6,5 @@ still plays like D2R's Classic mode; what is not ported yet is not a deviation a
 | Feature | 1.06b | Here | Reason |
 | --- | --- | --- | --- |
 | Horadric Cube | Accepts extra items and destroys them | Exact recipes only | Owner decision: it can eat a player's items |
+| Thorns and Iron Golem against players | Return a smaller share than against monsters | The same share | D2R has one number for both |
+| Fend | Strikes every monster in reach | At most 12 | D2R's own limit; more do not fit around a player |

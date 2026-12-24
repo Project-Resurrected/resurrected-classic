@@ -1,4 +1,4 @@
-// monbase: both of D2R's reductions are left before they change a number.
+// monbase: D2R's reductions, and the hover texts that repeat them, are left before they change a number.
 #include "monster_base.cpp"
 
 #include <cstring>
@@ -21,5 +21,14 @@ int main() {
     check(attack.expected[3] == 0x0f && attack.expected[4] == 0x84, "D2R skips the scaling in Normal");
     check(attack.bytes[3] == 0x90 && attack.bytes[4] == 0xe9, "here always");
     check(ours == stock && attack.rva + attack.size + ours == 0x589190, "to where Normal goes on");
+
+    const auto always = [](const byte_patch::Patch& patch, uint64_t target) {  // je -> jmp, to the same place
+        const uint32_t jump = patch.size - 2;
+        return patch.expected[jump] == 0x74 && patch.bytes[jump] == 0xeb &&
+               patch.bytes[jump + 1] == patch.expected[jump + 1] &&
+               patch.rva + patch.size + patch.bytes[jump + 1] == target;
+    };
+    check(always(Patches[2], 0x151489a), "the shown chance to hit takes the whole defence");
+    check(always(Patches[3], 0x1514c1f), "the shown chance to be hit takes the whole attack rating");
     return failed;
 }

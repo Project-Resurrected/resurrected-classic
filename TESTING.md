@@ -80,6 +80,7 @@ raises the count, not the party.
 | Hell Skeleton alone, server stats | Life 321-445, defence 305, attack rating 964, damage 25-57, experience 2442 | 160-222, 254, 642, 20-47, 939 (seen in game 2026-12-24, before the part) |
 | Nightmare Skeleton alone | Life 102-141, defence 147, attack rating 352, damage 11-25, experience 454 | 51-70, 122, 234, 9-20, 267 (seen likewise) |
 | Hell Hungry Dead (zombie2) alone | Life 367-662, experience 3147 | 183-331, 1210 (seen likewise) |
+| Character screen in Hell after fighting a Skeleton, your defence 500: hover Defense, then Attack Rating | It hits you 65.8% of the time at equal levels; your chance counts its defence as 305 | 56.2%; 254 |
 | Skeleton level in Normal, Nightmare, Hell | 2, 27, 52 (table port, no hook) | - |
 | Hit by a monster with an elemental attack | Elemental damage taken | None |
 | Radament's poison in Normal, length 232 (1000 cut to a byte) | 90 to 135 life over 46 seconds, before resistance | None; with D2R's own factors four times that in 19 seconds |

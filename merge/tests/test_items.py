@@ -204,6 +204,10 @@ class PriceTests(unittest.TestCase):
         # base + for each stat value * Add + base * Multiply / (4 * Divide)
         self.assertEqual(prices["Bonesob"], 1670 + 2 * (200 * 25 + 1252) + (40 * 500 + 626) + 2 * (30 * 11 + 626))
         self.assertEqual(prices["Vidala's Snare"], 2400 + (15 * 9 + 900) + (20 * 11 + 900))
+        # stamina regeneration 25 counts as 25 >> 4
+        self.assertEqual(prices["Steeldriver"], 3215 + (50 * 34 + 1205) + (30 * 25 + 1205) + (1 * 500 + 1205))
+        # 10 to all resistances and 20 to poison: one stat of 30, not two of 10 and 20
+        self.assertEqual(prices["The Chieftan"], 1262 + 2 * (100 * 25 + 946) + 3 * (10 * 11 + 473) + (30 * 11 + 473) + (10 * 25 + 473))
         # a buckler, 4 to 6 defense: a unique with plain defense starts at 7, plus 40. All of it times 47 / 4
         self.assertEqual(prices["Pelta Lunata"],
                          (68 + (40 * 300 + 25) + (10 * 9 + 25) + (2 * 100 + 25) + (10 * 9 + 25)) * 47 // 4)

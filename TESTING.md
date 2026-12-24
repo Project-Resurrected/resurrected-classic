@@ -50,6 +50,7 @@ its word in the off switch.
 | Repair with a throwing weapon that is not full | Neither the smith nor "repair all" refills it or charges for it |
 | A weapon with 3 Perfect Skulls, in Nightmare | It costs twice its base price plus 30,000: a plain Great Maul brings 9,107, and with half its durability a repair costs about 2,280 |
 | A low-quality Great Maul | Brings 200, a plain one 803 |
+| A low-quality Throwing Spear, 32 of 80 | Brings 192, a plain one 784 |
 | Sell a unique and a set item | Bonesob 9,178, The Gnasher 8,869, Vidala's Snare 1,138, at any roll. In Act 1, Normal, no more than 5,000 |
 | Repair a plain Great Maul at half durability | About 201 gold: an eighth of its price for the missing half, at every smith |
 | A plain wand or staff without skills | Three times its base price: Wand 615 |

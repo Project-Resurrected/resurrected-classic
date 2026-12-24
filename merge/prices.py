@@ -7,6 +7,7 @@ from merge_106b import as_dict
 # several stats (0x6fdb9b50 damage, 0x6fdb99d0 and 0x6fdb9a90 all resistances, 0x6fdb9bc0 all five classes' skills).
 STATS = {"ar08": (32,), "ar09": (33,), "dm02": (17, 18), "ra00": (39, 41, 43, 45), "ra01": (40, 42, 44, 46),
          "sk08": (83, 84, 85, 86, 87)}
+SCALED = {28: 16}  # stamina regeneration: `sar eax, cl` with cl 100, which shifts by 4 (0x6fdbe0ce, table 0x6fdfb1d0)
 STAVES = ("24", "25", "26")  # scepter, wand and staff: three times the price
 
 
@@ -26,14 +27,18 @@ class Prices:
         """(1.06b's price, the base price D2R starts from) of an identified item. roll: 0 the lowest values, 1 the highest."""
         item = self.items[code]
         cost = int(item["cost"] or 0)
-        price, bonus = cost, {}
+        price, bonus, values = cost, {}, {}
         for mod, least, most in mods:
             if not mod:
                 continue
             least, most = abs(int(least or 0)), abs(int(most or 0))
-            value = bonus[mod] = least + int(max(0, most - least - 1) * roll)  # 1.06b never rolls the listed maximum
-            for add, multiply, divide in (self.costs[stat] for stat in self.stats[mod] if value):
-                price += value * add + (cost * multiply // (4 * divide) if divide else 0)
+            bonus[mod] = least + int(max(0, most - least - 1) * roll)  # 1.06b never rolls the listed maximum
+            for stat in self.stats[mod]:
+                values[stat] = values.get(stat, 0) + bonus[mod]  # two mods on one stat add up
+        for stat, value in values.items():
+            add, multiply, divide = self.costs[stat]
+            if value:
+                price += value // SCALED.get(stat, 1) * add + (cost * multiply // (4 * divide) if divide else 0)
         if item["type"] in STAVES:
             return 3 * price, 3 * cost
         least, most = int(item.get("minac") or 0), int(item.get("maxac") or 0)

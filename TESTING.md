@@ -20,8 +20,8 @@ the control run with the word set must show D2R's behaviour. Two players are nee
 
 | Part (off word) | Steps | Expected | Control |
 | --- | --- | --- | --- |
-| Hire level (`merclevel`) | Read the hire list at Kashya, Greiz and Asheara with a level 40 character, Normal | Levels start at the hireling row's Level and spread by its HiringMaxLevelDifference: 3 to 7, 9 to 13 and 15 to 19 with D2R's table; 3 to 10, 9 to 17 and 15 to 26 once #11 sets it. Nightmare adds 25, Hell 40 | 35 to 39 |
-| Mercenary growth (`merclevel`) | Hire below your level, let it kill until you gain a level | Kills give it no experience. When you gain a level it gains one, 10 life and full life. At your level: nothing | It levels from its own kills |
+| Hire level (`merclevel`) | Read the hire list at Kashya, Greiz and Asheara with a level 40 character, Normal | Levels start at the hireling row's Level and spread by its HiringMaxLevelDifference: 3 to 7, 9 to 13 and 15 to 19 with D2R's table; once #11's hireling table is merged, 3 to 10, 9 to 17 and 15 to 26, plus 25 in Nightmare and 40 in Hell | 35 to 39 |
+| Mercenary growth (`merclevel`) | Hire below your level, let it kill until you gain a level | Kills give it no experience. When you gain a level it gains one, 10 life and full life, and "I feel much stronger now" shows over its head. At your level: nothing | It levels from its own kills |
 | Mercenary after a reload (`merclevel`) | Save and exit after it gained a level, enter again | It is back at the level it was hired at | - |
 | Cow lock (`cowlock`) | Finish Terror's End, open the cow level, kill the Cow King, make a new game in the same difficulty, use the cube again | The portal does not open and the character says so; it still opens in another difficulty | It opens |
 | Cow lock, two players | The second player stands in the cow level when the Cow King dies | Both are locked out | Both can open it |

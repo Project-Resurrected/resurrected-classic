@@ -10,14 +10,17 @@ struct Unit {
 };
 Unit g_player, g_merc;
 bool g_hasMerc = true;
-int g_gained = 1, g_sent = 0;
+int g_gained = 1, g_sent = 0, g_said = 0, g_levelWhenSaid = 0;
 
 auto Stat(Unit* unit, int32_t stat, int32_t) -> int32_t { return unit->stat[stat]; }
 void SetStat(Unit* unit, int32_t stat, int32_t value, int32_t) { unit->stat[stat] = value; }
 auto MaxLife(Unit* unit) -> int32_t { return unit->stat[d2r::rva::StatMaxLife]; }
 auto Pet(void*, Unit*, int32_t type, int32_t) -> Unit* { return g_hasMerc && type == 7 ? &g_merc : nullptr; }
 void Send(void*, Unit*) { ++g_sent; }
-void Message(Unit*, int32_t, Unit*) {}
+void Say(void*, Unit* speaker, Unit* player, uint16_t string, int32_t toPlayer) {
+    g_said += speaker == &g_merc && player == &g_player && string == 3452 && toPlayer == 1;
+    g_levelWhenSaid = speaker->stat[12];
+}
 void GameLevelUp(d2r::Game*, d2r::Unit*) noexcept { g_player.stat[12] += g_gained; }
 
 // Player and mercenary at these levels, the mercenary at 50 of 100 life; then the player's level goes up by `gained`.
@@ -29,7 +32,7 @@ void Run(int32_t player, int32_t merc, int gained, int32_t life = 50 * 256) {
     g_merc.stat[6] = life;
     g_merc.stat[7] = 100 * 256;
     g_gained = gained;
-    g_sent = 0;
+    g_sent = g_said = 0;
     merc_level::LevelUp(nullptr, reinterpret_cast<d2r::Unit*>(&g_player));
 }
 
@@ -51,17 +54,18 @@ int main() {
     fake_engine::Set(d2r::rva::UnitBaseStat, Stat);
     fake_engine::Set(d2r::rva::SetUnitStat, SetStat);
     fake_engine::Set(d2r::rva::UnitMaxLife, MaxLife);
-    fake_engine::Set(d2r::rva::ClientMessage, Message);
+    fake_engine::Set(merc_level::SayRva, Say);
     fake_engine::Set(merc_level::PetRva, Pet);
     fake_engine::Set(merc_level::SendMercRva, Send);
     merc_level::g_levelUp = GameLevelUp;
 
     Run(10, 8, 1);
     check(MercIs(9, 110, 110) && g_sent == 1, "one level, 10 life and a full heal");
+    check(g_said == 1 && g_levelWhenSaid == 8, "it says so once, before the level goes up");
     Run(10, 5, 3);
     check(MercIs(6, 110, 110), "one level even when the player gains three");
     Run(9, 10, 1);
-    check(MercIs(10, 50, 100) && g_sent == 0, "nothing at the player's level");
+    check(MercIs(10, 50, 100) && g_sent == 0 && g_said == 0, "nothing at the player's level");
     Run(10, 8, 0);
     check(MercIs(8, 50, 100), "nothing without a new level");
     Run(10, 8, 1, 0);

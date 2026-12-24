@@ -28,6 +28,7 @@ AI_PART(InstallAiWaterWatcher);
 AI_PART(InstallAiSkeletonMage);
 AI_PART(InstallAiPantherJavelin);
 AI_PART(InstallAiFingerMage);
+AI_PART(InstallAiFrog);
 #undef AI_PART
 
 #define AI_PARTS \
@@ -54,4 +55,5 @@ AI_PART(InstallAiFingerMage);
     {"ai-water-watcher", true, InstallAiWaterWatcher}, \
     {"ai-skeleton-mage", true, InstallAiSkeletonMage}, \
     {"ai-panther-javelin", true, InstallAiPantherJavelin}, \
-    {"ai-finger-mage", true, InstallAiFingerMage},
+    {"ai-finger-mage", true, InstallAiFingerMage}, \
+    {"ai-frog", true, InstallAiFrog},

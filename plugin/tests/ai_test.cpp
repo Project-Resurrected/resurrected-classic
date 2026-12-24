@@ -7,6 +7,7 @@
 #include "ai_fetish.cpp"
 #include "ai_fetish_shaman.cpp"
 #include "ai_finger_mage.cpp"
+#include "ai_frog.cpp"
 #include "ai_greater_mummy.cpp"
 #include "ai_maggot_queen.cpp"
 #include "ai_maggot_young.cpp"
@@ -50,6 +51,10 @@ struct Member {
     bool dead, blessed;
 };
 std::vector<Member> g_group;
+int32_t g_mode = 12;                         // of any unit
+int32_t g_fire = 0, g_cold = 0;              // resistances
+bool g_line = true;
+bool g_spot = true;  // a frog can surface here
 
 void Log(const char* what, int32_t a) { g_log += std::string(g_log.empty() ? "" : " ") + what + std::to_string(a); }
 int32_t Walk(const char* what, int32_t a) {
@@ -116,6 +121,12 @@ void Record() {
     move.killerOf = [](Game*, Unit* unit) noexcept { return unit; };
     move.levelId = [](Unit*) noexcept { return g_level; };
     move.position = [](Unit*, int32_t*, int32_t*) noexcept { return true; };
+    move.mode = [](Unit*) noexcept { return g_mode; };
+    move.stat = [](Unit*, int32_t stat) noexcept { return stat == 39 ? g_fire : g_cold; };
+    move.friendly = [](Unit*, Unit*) noexcept { return 1; };
+    move.clearLine = [](Unit*, Unit*) noexcept -> int32_t { return g_line; };
+    move.summonerMet = [](Game*, Unit*, Unit*) noexcept { Log("met", 0); };
+    move.emerge = [](Game*, Unit*) noexcept -> int32_t { return g_spot; };
     move.nearest = [](Game*, Unit*, int32_t* dist, int32_t* contact) noexcept {
         *dist = g_nearDist;
         *contact = g_nearContact;
@@ -636,6 +647,31 @@ void FingerMage() {
     g_inMelee = false;
 }
 
+void Frog() {
+    g_frog = [](Game*, Unit*, Context*) noexcept { Log("d2r", 0); };
+    Monster m(33, false);
+    m.Aips({60, 45});
+    m.Skills({176, 180}, S1);
+    m.Run(FrogThink, {}, "d2r0", "a frog further than 32 dives with D2R's code");
+    m.c.dist = 32;
+    g_spot = false;
+    m.Run(FrogThink, {}, "idle8", "within 32 it waits for a free spot");
+    g_spot = true;
+    m.Run(FrogThink, {}, "cast180/8", "and surfaces");
+    m.Run(FrogThink, {65}, "close4", "it stays up at any distance");
+    m.Run(FrogThink, {66}, "circle4", "or circles");
+    m.c.dist = 11;
+    m.Run(FrogThink, {44}, "attack5", "within 12 it spits");
+    m.c.contact = 1;
+    m.Run(FrogThink, {59}, "attack4", "in reach: strike,");
+    m.Run(FrogThink, {79}, "attack5", "spit,");
+    m.Run(FrogThink, {84}, "circle3", "circle,");
+    m.Run(FrogThink, {89}, "approach0", "press on");
+    m.Run(FrogThink, {90}, "delay25", "or wait");
+    m.c.Memory(2) = 1;
+    m.Run(FrogThink, {}, "d2r0", "under water D2R's code decides");
+}
+
 }  // namespace
 
 int main() {
@@ -664,5 +700,6 @@ int main() {
     SkeletonMage();
     PantherJavelin();
     FingerMage();
+    Frog();
     return g_failed;
 }

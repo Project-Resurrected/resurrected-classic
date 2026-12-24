@@ -127,6 +127,12 @@ struct Moves {
     int32_t (*inMelee)(Unit*) noexcept;                                                        // 0x597450, 6fd37ed0: another unit is
     int32_t (*targetable)(Unit*) noexcept;                                                     // 0x3500e0
     bool (*position)(Unit*, int32_t* x, int32_t* y) noexcept;
+    int32_t (*mode)(Unit*) noexcept;                                                           // 0x34ab60
+    int32_t (*stat)(Unit*, int32_t stat) noexcept;                                             // itemstatcost id
+    int32_t (*friendly)(Unit*, Unit*) noexcept;                                                // 0x2f32d0, D2Common 10541
+    int32_t (*clearLine)(Unit*, Unit*) noexcept;                                               // 0x597470, 6fd37ec0
+    void (*summonerMet)(Game*, Unit*, Unit* target) noexcept;                                  // 0x5a0b80, 6fd0c140: his quest
+    int32_t (*emerge)(Game*, Unit*) noexcept;                                                  // 0x5bafb0, 6fd28c30: 0 when blocked
     int32_t (*distance)(Unit*, Unit*) noexcept;                                                // 0x596720, 6fd36690
     int32_t (*baseClass)(Game*, Unit*) noexcept;                                               // monstats BaseId
     Unit* (*search)(Game*, Unit*, Search*, SearchFn, int32_t kind) noexcept;                   // 0x596340, 6fd37150
@@ -178,6 +184,12 @@ inline void Bind() noexcept {
     bind(move.targetable, 0x3500e0);
     bind(move.distance, 0x596720);
     bind(move.search, 0x596340);
+    bind(move.mode, 0x34ab60);
+    bind(move.friendly, 0x2f32d0);
+    bind(move.clearLine, 0x597470);
+    bind(move.emerge, 0x5bafb0);
+    bind(move.summonerMet, 0x5a0b80);
+    move.stat = [](Unit* unit, int32_t stat) noexcept { return d2r::api.unitStat(unit, stat, 0); };
     bind(move.tellGroup, 0x4a48a0);
     move.skillLevel = [](Unit* unit, int32_t skill) noexcept {
         void* known = d2r::Engine<void* (*)(Unit*, int32_t, int32_t) noexcept>(0x33dcd0)(unit, skill, -1);

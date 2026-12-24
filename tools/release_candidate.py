@@ -1,6 +1,6 @@
 """Build a release candidate from the committed tree into dist/<version>/. It never uploads, tags or publishes.
 
-    python tools/release_candidate.py [--version 0.1.0-alpha]
+    python tools/release_candidate.py [--version 0.1.0-alpha] [--launcher TOOLKIT D2R]
 
 Refuses uncommitted changes, a toolkit or PluginSDK off its pin, and any failing build, gate or test. Writes the archive,
 manifest.json (commit, pins, size and SHA-256 of every file) and SHA256SUMS. See docs/release-candidate.md.
@@ -8,6 +8,7 @@ manifest.json (commit, pins, size and SHA-256 of every file) and SHA256SUMS. See
 from __future__ import annotations
 
 import argparse
+import filecmp
 import hashlib
 import json
 import os
@@ -15,6 +16,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tomllib
 from pathlib import Path
 
 from toolkit_path import PinMismatch, ToolkitNotFound, find_toolkit
@@ -69,7 +71,23 @@ def check_loot_filter(dll: Path) -> None:
         raise Refused(f"{dll.name} is not the build plugin/loot-filter/pin.json names")
 
 
-def package(version: str, commit: str, toolkit: Path) -> Path:
+def launcher_config(d2r: Path) -> str:
+    """release.toml with launcher.toml and the two game files the release was tested with (only read)."""
+    text = "\n".join((ROOT / name).read_text("utf-8") for name in ("release.toml", "launcher.toml"))
+    game, loader = d2r / "D2R.exe", d2r / "D2RLoader.exe"
+    if hashlib.sha256(loader.read_bytes()).hexdigest() != tomllib.loads(text)["d2rloader"]["sha256"]:
+        raise Refused(f"{loader} is not the D2RLoader release.toml names")
+    return (f"{text}\ngame_exe = {json.dumps(game.resolve().as_posix())}\n"
+            f"loader_files = [{{path = {json.dumps(loader.resolve().as_posix())}}}]\n")
+
+
+def pack(toolkit: Path, mod: Path, version: str, config: Path, out: Path, commit: str) -> None:
+    subprocess.run([PYTHON, str(toolkit / "release/package_release.py"), "--mod-dir", str(mod), "--version", version,
+                    "--config", str(config), "--out", str(out)], cwd=ROOT, check=True,
+                   env=os.environ | {"SOURCE_DATE_EPOCH": git("show", "-s", "--format=%ct", commit)})  # the "released" date
+
+
+def package(version: str, commit: str, toolkit: Path, launcher=None) -> Path:
     sys.path.insert(0, str(toolkit / "release"))
     import package_release
     import release_config
@@ -94,9 +112,13 @@ def package(version: str, commit: str, toolkit: Path) -> Path:
     values = json.loads(metadata.read_text("utf-8"))
     values["metadata"]["modVersion"] = version
     metadata.write_text(json.dumps(values, indent=2), encoding="utf-8")
-    subprocess.run([PYTHON, str(toolkit / "release/package_release.py"), "--mod-dir", str(mod), "--version", version,
-                    "--config", str(config), "--out", str(dist)], cwd=ROOT, check=True,
-                   env=os.environ | {"SOURCE_DATE_EPOCH": git("show", "-s", "--format=%ct", commit)})  # the "released" date
+    pack(toolkit, mod, version, config, dist, commit)
+    if launcher:
+        (dist / "launcher.toml").write_text(launcher_config(launcher[1]), encoding="utf-8")  # github_release.py reads it too
+        pack(launcher[0], mod, version, dist / "launcher.toml", dist / "launcher", commit)
+        name = json.loads((dist / "downloader-manifest.json").read_text("utf-8"))["archive"]["name"]
+        if not filecmp.cmp(dist / name, dist / "launcher" / name, shallow=False):
+            raise Refused("the two toolkits packed different archives")
     shutil.rmtree(work)
 
     manifest = json.loads((dist / "downloader-manifest.json").read_text("utf-8"))
@@ -114,7 +136,11 @@ def package(version: str, commit: str, toolkit: Path) -> Path:
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--version", default=json.loads((ROOT / "mod.json").read_text("utf-8"))["version"])
-    version = parser.parse_args(argv).version
+    parser.add_argument("--launcher", nargs=2, type=Path, metavar=("TOOLKIT", "D2R"),
+                        help="also write the launcher's release to dist/<version>/launcher/, with a toolkit newer than the "
+                             "pin and the D2R folder the release was tested in, which is only read")
+    args = parser.parse_args(argv)
+    version = args.version
     if not re.fullmatch(r"\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?", version):
         parser.error(f"version {version!r} is not like 0.1.0 or 0.1.0-alpha")
     try:
@@ -124,7 +150,7 @@ def main(argv=None) -> int:
         run_steps(STEPS)
         if committed() != commit:
             raise Refused("the tree moved to another commit during the build")
-        archive = package(version, commit, toolkit)
+        archive = package(version, commit, toolkit, args.launcher)
     except (Refused, PinMismatch, ToolkitNotFound) as problem:
         print(f"refused: {problem}", file=sys.stderr)
         return 1

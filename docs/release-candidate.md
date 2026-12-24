@@ -31,6 +31,23 @@ and the licences. A test checks that every link between them works there.
 
 In-game checks are not part of the command: see "The short list" in [TESTING.md](../TESTING.md).
 
+## For the launcher
+
+```text
+python tools/release_candidate.py --launcher <newer toolkit> <D2R folder>
+```
+
+also writes `dist/<version>/launcher/`: the same archive with the `release-manifest.json` and `feed.json` that
+[resurrected-launcher](https://github.com/Project-Resurrected/resurrected-launcher) reads. The settings are in
+[launcher.toml](../launcher.toml). The toolkit there only packs what the pinned one built, and needs
+`catalog.gate_game_build`. The D2R folder is the one the release was tested in, with D2RLoader 1.3.1; it is only read. It
+downloads the live feed to add this product to it, and uploads nothing. The patch notes are the changelog's section for
+the version, so step 2 below comes first.
+
+The plugins differ in each build, so publish the files of one run and do not build again. From that toolkit:
+`python release/github_release.py <version> --assets <dist>/launcher --config <dist>/launcher.toml`. It makes
+the release public first and changes the feed last. See its `docs/release.md`.
+
 ## Before a real release
 
 1. Set `version` in `mod.json`. The plugins and the archive take it from there; `--version` alone does not reach the

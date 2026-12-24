@@ -4,6 +4,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import release_candidate as rc
@@ -42,6 +43,19 @@ class ReleaseCandidateTests(unittest.TestCase):
             other.write_bytes(dll.read_bytes() + b"x")
             with self.assertRaisesRegex(rc.Refused, "pin.json"):
                 rc.check_loot_filter(other)
+
+    def test_the_launcher_config_names_this_product_and_the_pinned_loader(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "D2RLoader.exe").write_bytes(b"another")
+            with self.assertRaisesRegex(rc.Refused, "release.toml names"):
+                rc.launcher_config(Path(tmp))
+            with mock.patch.object(rc.hashlib, "sha256") as sha:
+                sha.return_value.hexdigest.return_value = rc.tomllib.loads(
+                    (rc.ROOT / "release.toml").read_text("utf-8"))["d2rloader"]["sha256"]
+                config = rc.tomllib.loads(rc.launcher_config(Path(tmp)))
+        self.assertEqual(config["catalog"]["product_id"], "project-classic")
+        self.assertEqual(config["mod"]["folder"], "ResurrectedClassic")
+        self.assertEqual(Path(config["catalog"]["loader_files"][0]["path"]).name, "D2RLoader.exe")
 
 
 if __name__ == "__main__":

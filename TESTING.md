@@ -29,6 +29,7 @@ drops also need 1.06b's treasure classes (#11).
 | Elites in Normal, Nightmare and Hell | Exceptional bases 0%, 20%, 40% of what has an exceptional version; never a unique or set one |
 | Plain monsters in Nightmare and Hell | Fewer than 10% and 20%: none whose item level is more than 2 above the monster's. A level 27 Skeleton never drops a Rune Sword |
 | Diablo and Izual, 20 kills each | The item that falls after the potion is always magic. The other one can be rare |
+| Blood Raven, 20 kills with her quest open and 20 with it done | The item after the potion is magic with the quest open, superior with it done (better at the odds of magic find; a ring is magic) |
 | Find Item on 30 corpses, with 300% magic find and without | At most one item for each success, never rare, set or unique, and no more magic items with magic find. Gold does not grow with gold find |
 | 100 or more plain normal items that can have sockets | 33% have them, always the base's maximum (at most 3, a helm 2). Superior items have none |
 | Rare items | 4 to 6 affixes, none with a level above the item's level + 2 |

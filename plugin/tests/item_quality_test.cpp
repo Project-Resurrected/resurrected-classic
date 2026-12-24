@@ -117,6 +117,32 @@ int main() {
     Check(HeldToLevel(rows, HighAxe, 27, seed) == Axe, "another type has its own list");
     Check(HeldToLevel(rows, Lonely, 27, seed) == Nothing, "without a lower item of the type nothing drops");
 
+    // A Nightmare Sand Leaper, level 39, and an upgraded Great Sword: 1.06b chooses from its 14 normal swords.
+    struct Base { const char (&code)[4]; const char (&normal)[4]; int level; };
+    constexpr Base Swords[] = {
+        {"ssd", "ssd", 1},  {"scm", "scm", 5},  {"sbr", "sbr", 8},  {"flc", "flc", 11}, {"crs", "crs", 11}, {"bsd", "bsd", 15}, {"lsd", "lsd", 20},
+        {"wsd", "wsd", 27}, {"2hs", "2hs", 10}, {"clm", "clm", 17}, {"gis", "gis", 21}, {"bsw", "bsw", 24}, {"flb", "flb", 27}, {"gsd", "gsd", 33},
+        {"9ss", "ssd", 30}, {"9sb", "sbr", 35}, {"9fc", "flc", 37}, {"9cr", "crs", 37}, {"92h", "2hs", 37}, {"9gd", "gsd", 54}};
+    constexpr int NormalSwords = 14, GreatSword = static_cast<int>(std::size(Swords)) - 1;
+    const auto swordRows = [&Swords](int i, ItemRow& row) {
+        const bool found = i >= 0 && i < static_cast<int>(std::size(Swords));
+        if (found) {
+            row = {30, Swords[i].level, Offered(Code(Swords[i].code), Code(Swords[i].normal), true, false, 0)};
+        }
+        return found;
+    };
+    int swordCount[std::size(Swords)] = {};
+    for (int i = 0; i < Rolls; ++i) {
+        ++swordCount[HeldToLevel(swordRows, GreatSword, 39, seed)];
+    }
+    for (int i = 0; i < static_cast<int>(std::size(Swords)); ++i) {
+        Check(i < NormalSwords ? std::abs(swordCount[i] - Rolls / NormalSwords) < 420 : swordCount[i] == 0,
+              "each of the 14 normal swords equally often, never an exceptional one");
+    }
+    Check(!Offered(Code("bhm"), Code("bhm"), true, false, 0) && !Offered(Code("bsh"), Code("bsh"), true, false, 0) &&
+              !Offered(Code("spk"), Code("spk"), true, false, 0), "bone helm, bone shield and spiked shield are never chosen");
+    Check(Type(44) == Type(33) && Type(30) == 30, "javelins and spears are one type");
+
     // Diablo's class: the elite's item (it can bring another), a potion, the extra item. Twice, from the same address.
     BossExtra extra;
     const int diablo = 0, other = 0;
@@ -125,6 +151,8 @@ int main() {
         Check(!extra(&diablo, BossExtra::Diablo, false), "nor is the potion");
         Check(!extra(&other, 5, true) && extra(&diablo, BossExtra::Diablo, true), "the item after the potion is");
     }
+    Check(!extra(&other, BossExtra::BloodRaven, true) && !extra(&other, BossExtra::BloodRaven, false) &&
+              extra(&other, BossExtra::BloodRaven, true), "Blood Raven's class has the same order");
     Check(!extra(&other, 5, false) && !extra(&other, 5, true), "other monsters have none");
     return g_failed;
 }

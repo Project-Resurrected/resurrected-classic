@@ -8,7 +8,8 @@
 //   2. if that misses, the plain roll when the item is made: one in base (0x6fccb7d0).
 // base is ratio - level for unique, rare and set, and ratio - level / divisor below them. Only the killer's own magic find
 // counts. An elite's item is magic, or rare one time in eight in Act 4, never unique or set (0x6fcd5d20). The extra item of an
-// act boss is always magic (0x6fcd5fe0, table 0x6fd5ee50).
+// act boss is always magic (0x6fcd5fe0, table 0x6fd5ee50). Blood Raven's is magic only while her quest is open for the killer,
+// else superior after roll 1. A ring cannot be superior: 1.06b picks another item, here it is magic.
 // Find Item (0x6fd3a7e0, 0x6fcd7e70) takes one item of the monster's plain class, elite or not, with a quality of 1 to 4 that
 // the skill rolled: no magic find, no gold find, no roll for whether something drops.
 // D2R 0x4421b0 has one roll with diminished magic find. The hook makes roll 1 and answers 0, "not decided": 0x444200 then
@@ -19,7 +20,7 @@
 
 namespace item_quality {
 
-constexpr int Magic = 4, Set = 5, Rare = 6, Unique = 7;
+constexpr int Superior = 3, Magic = 4, Set = 5, Rare = 6, Unique = 7;
 
 constexpr byte_patch::Patch Patches[] = {
     // cmp ax,1 -> 100: the itemratio rows of version 0
@@ -57,8 +58,22 @@ constexpr int UpgradePercent(int difficulty, bool elite) noexcept {
 constexpr int Nothing = -1;
 struct ItemRow {
     int type, level;
-    bool offered;  // spawnable, no quest item, in 1.06b
+    bool offered;
 };
+
+constexpr uint32_t Code(const char (&code)[4]) noexcept {
+    return static_cast<uint32_t>(code[0] | code[1] << 8 | code[2] << 16 | ' ' << 24);
+}
+
+// What 1.06b marks spawnable, for weapons and armor. D2R also marks the exceptional versions and these three armors.
+constexpr bool Offered(uint32_t code, uint32_t normal, bool spawnable, bool quest, int version) noexcept {
+    return spawnable && !quest && version == 0 && code == normal && code != Code("bhm") && code != Code("bsh") && code != Code("spk");
+}
+
+// 1.06b has javelins and spears in one type (33); D2R's 44 is the javelins.
+constexpr int Type(int type) noexcept {
+    return type == 44 ? 33 : type;
+}
 
 // The item a monster of this level leaves in place of `item`, or Nothing. rows(i, ItemRow&) is false past the last row.
 template <class Rows>
@@ -81,14 +96,15 @@ int HeldToLevel(const Rows& rows, int item, int level, uint32_t* seed) noexcept 
     return Nothing;
 }
 
-// Whether an item is the extra one of Diablo or Izual, the act bosses of Act 4. Their class (merge/treasure.py) drops the
-// elite's item, a potion and the extra item in this order, and only the potion is not from an elite's class.
+// Whether an item is the extra one of Blood Raven, Diablo or Izual, the bosses whose extra item has other odds than their first.
+// Their class (merge/treasure.py) drops the elite's item, a potion and the extra item in this order, and only the potion is not
+// from an elite's class.
 struct BossExtra {
-    static constexpr int Diablo = 243, Izual = 256;  // monstats rows
+    static constexpr int Diablo = 243, Izual = 256, BloodRaven = 267;  // monstats rows
     const void* potionFrom = nullptr;
 
     bool operator()(const void* dropper, int monster, bool eliteClass) noexcept {
-        if (monster != Diablo && monster != Izual) {
+        if (monster != Diablo && monster != Izual && monster != BloodRaven) {
             return false;
         }
         const bool extra = eliteClass && potionFrom == dropper;
@@ -120,11 +136,16 @@ constexpr uint64_t ItemRatio = 0x313f20;        // (dataFlag, item, difficulty, 
 constexpr uint64_t ItemByCode = 0x314070;       // (dataFlag, code, int32* item) -> items record or null
 constexpr uint64_t UnitStatTotal = 0x2f5c60;    // (unit, stat, layer)
 constexpr uint64_t MonsterHasType = 0x38e870;   // (monster, mask) -> bool
+constexpr uint64_t QuestInGame = 0x517410;      // (game, quest) -> not done when the game was made (1.06b 0x6fcfe7c0)
+constexpr uint8_t QuestInGameEntry[] = {0x48, 0x89, 0x5c, 0x24, 0x10, 0x57, 0x48, 0x83, 0xec, 0x20, 0x8b, 0xda, 0x48, 0x8b, 0xf9};
+constexpr uint64_t MonsterOwner = 0x4a53c0;     // (unit) -> a monster's owner or null (1.06b 0x6fd26580)
+constexpr uint8_t MonsterOwnerEntry[] = {0x40, 0x53, 0x48, 0x83, 0xec, 0x20, 0x48, 0x8b, 0xd9, 0xe8, 0x02, 0x66, 0xea, 0xff};
 constexpr uint16_t SuperUniqueOrUnique = 0x2 | 0x8;
 constexpr uint32_t MonBoss = 0x40;              // bit of d2r::rva::MonFlags
 constexpr int MonTreasureClass = 0xc0;          // uint16, then 0x10 for each difficulty (field table 0x39db30)
-constexpr int ItemType = 0x12e, ItemVersion = 0xfe, ItemLevel = 0x10d, ItemQuest = 0x13a, ItemSpawnable = 0x143;
+constexpr int ItemType = 0x12e, ItemVersion = 0xfe, ItemLevel = 0x10d, ItemQuest = 0x13a, ItemSpawnable = 0x143, RingType = 10;
 constexpr int MagicFindStat = 80, FirstLevelOfAct4 = 103, Classic = 1, AlwaysMagic = 1024;
+constexpr int BurialGrounds = 2;  // Blood Raven's quest, its number in the game and in the quest record
 
 using DropQualityFn = int64_t (*)(Game*, Unit*, Unit*, int32_t, int32_t, const uint16_t*) noexcept;
 using DropItemFn = Unit* (*)(Game*, Unit*, int32_t, int32_t, int32_t, uint32_t) noexcept;
@@ -149,6 +170,20 @@ bool IsElite(uint32_t dataFlag, Unit* monster) noexcept {
 bool InAct4(Unit* unit) noexcept {
     void* room = Engine<void* (*)(Unit*) noexcept>(d2r::rva::UnitRoom)(unit);
     return room != nullptr && Engine<int32_t (*)(void*) noexcept>(d2r::rva::RoomLevelId)(room) >= FirstLevelOfAct4;
+}
+
+bool RavenQuestOpen(Game* game, Unit* killer) noexcept {
+    if (killer != nullptr && At<int32_t>(killer, d2r::rva::UnitType) == 1) {
+        killer = Engine<Unit* (*)(Unit*) noexcept>(MonsterOwner)(killer);
+    }
+    if (killer == nullptr || At<int32_t>(killer, d2r::rva::UnitType) != 0 ||
+        Engine<int32_t (*)(Game*, int32_t) noexcept>(QuestInGame)(game, BurialGrounds) == 0) {
+        return false;
+    }
+    void* player = Engine<void* (*)(Unit*) noexcept>(d2r::rva::UnitPlayerData)(killer);
+    void* quests = At<void*>(player, d2r::rva::PlayerQuests + 8 * At<uint8_t>(game, d2r::rva::GameDifficulty));
+    const auto flag = Engine<int32_t (*)(void*, int32_t, int32_t) noexcept>(d2r::rva::QuestFlag);
+    return quests != nullptr && flag(quests, BurialGrounds, 0) == 0 && flag(quests, BurialGrounds, 1) == 0;
 }
 
 // The exceptional version of a normal item, or the item itself.
@@ -182,8 +217,9 @@ int32_t Upgraded(Game* game, Unit* dropper, int32_t item, bool monster, bool eli
     const auto rows = [dataFlag](int32_t i, item_quality::ItemRow& row) {
         const auto* record = Engine<const uint8_t* (*)(uint32_t, int32_t) noexcept>(d2r::rva::ItemRecord)(dataFlag, i);
         if (record != nullptr) {
-            row = {At<int16_t>(record, ItemType), At<uint8_t>(record, ItemLevel),
-                   At<uint8_t>(record, ItemSpawnable) != 0 && At<uint8_t>(record, ItemQuest) == 0 && At<uint16_t>(record, ItemVersion) == 0};
+            row = {item_quality::Type(At<int16_t>(record, ItemType)), At<uint8_t>(record, ItemLevel),
+                   item_quality::Offered(At<uint32_t>(record, 0x80), At<uint32_t>(record, 0x84), At<uint8_t>(record, ItemSpawnable) != 0,
+                                         At<uint8_t>(record, ItemQuest) != 0, At<uint16_t>(record, ItemVersion))};
         }
         return record != nullptr;
     };
@@ -208,16 +244,22 @@ int64_t DropQualityHook(Game* game, Unit* dropper, Unit* killer, int32_t level, 
     if (item == item_quality::Nothing) {
         return item_quality::Magic;  // DropItemHook drops nothing
     }
-    if (elite || magicOnly) {
+    int undecided = 0;
+    if (bossExtra && At<int32_t>(dropper, 4) == item_quality::BossExtra::BloodRaven && !RavenQuestOpen(game, killer)) {
+        const auto* record = Engine<const uint8_t* (*)(uint32_t, int32_t) noexcept>(d2r::rva::ItemRecord)(dataFlag, item);
+        const bool ring = record != nullptr && At<int16_t>(record, ItemType) == RingType;
+        undecided = ring ? item_quality::Magic : item_quality::Superior;
+    } else if (elite || magicOnly) {
         return item_quality::EliteQuality(elite && !bossExtra && InAct4(dropper), seed);
     }
     const auto* ratio = Engine<const int32_t* (*)(uint32_t, int32_t, uint32_t, uint16_t) noexcept>(ItemRatio)(
         dataFlag, item, At<uint8_t>(game, d2r::rva::GameDifficulty), 0);
     if (!monster || killer == nullptr || At<int32_t>(killer, d2r::rva::UnitType) > 1 || ratio == nullptr) {
-        return 0;
+        return undecided;
     }
     const int magicFind = Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(UnitStatTotal)(killer, MagicFindStat, 0);
-    return item_quality::MagicFindRoll(ratio, level, magicFind, seed);
+    const int found = item_quality::MagicFindRoll(ratio, level, magicFind, seed);
+    return found != 0 ? found : undecided;
 }
 
 Unit* DropItemHook(Game* game, Unit* dropper, int32_t item, int32_t quality, int32_t fixedRow, uint32_t flags) noexcept {
@@ -259,14 +301,17 @@ void FindItemHook(Game* game, Unit* corpse, Unit* player, int32_t quality) noexc
 }  // namespace
 
 void InstallItemQuality(const D2RL::PluginContext* context, char* report, size_t size) noexcept {
-    if (!context->CheckExpectedBytes(DropQuality, DropQualityEntry, sizeof(DropQualityEntry)) ||
-        !context->CheckExpectedBytes(DropItem, DropItemEntry, sizeof(DropItemEntry)) ||
-        !context->CheckExpectedBytes(FindItem, FindItemEntry, sizeof(FindItemEntry)) ||
-        !context->CheckExpectedBytes(DropTreasure, DropTreasureEntry, sizeof(DropTreasureEntry))) {
-        std::snprintf(report, size, "failed: 0x%llx, 0x%llx, 0x%llx or 0x%llx is not the expected code; nothing patched",
-                      static_cast<unsigned long long>(DropQuality), static_cast<unsigned long long>(DropItem),
-                      static_cast<unsigned long long>(FindItem), static_cast<unsigned long long>(DropTreasure));
-        return;
+    const struct { uint64_t function; const uint8_t* entry; uint32_t size; } functions[] = {
+        {DropQuality, DropQualityEntry, sizeof(DropQualityEntry)}, {DropItem, DropItemEntry, sizeof(DropItemEntry)},
+        {FindItem, FindItemEntry, sizeof(FindItemEntry)},          {DropTreasure, DropTreasureEntry, sizeof(DropTreasureEntry)},
+        {QuestInGame, QuestInGameEntry, sizeof(QuestInGameEntry)}, {MonsterOwner, MonsterOwnerEntry, sizeof(MonsterOwnerEntry)},
+    };
+    for (const auto& f : functions) {
+        if (!context->CheckExpectedBytes(f.function, f.entry, f.size)) {
+            std::snprintf(report, size, "failed: 0x%llx is not the expected code; nothing patched",
+                          static_cast<unsigned long long>(f.function));
+            return;
+        }
     }
     if (!byte_patch::Apply(*context, item_quality::Patches, report, size)) {
         return;

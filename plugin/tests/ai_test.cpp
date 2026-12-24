@@ -482,6 +482,7 @@ void Spider() {
     m.Run(SpiderThink, {14}, "run0", "until it hunts");
     m.Run(SpiderThink, {}, "run0", "and keeps on");
     m.c.contact = 1;
+    m.c.dist = 1;
     m.Run(SpiderThink, {45, 14}, "circle4", "it circles on aip3");
     g_life = 24;
     m.Run(SpiderThink, {45}, "cast173/5", "hurt it spins a web");

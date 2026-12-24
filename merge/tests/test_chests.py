@@ -7,6 +7,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from ports.chests import rows  # noqa: E402
+from rules import RULES, SPAWNABLE, load  # noqa: E402
 
 
 class ChestClasses(unittest.TestCase):
@@ -23,6 +24,12 @@ class ChestClasses(unittest.TestCase):
             return sum((shares(item, share * weight / total) for item, weight in made[name].items()), Counter())
 
         self.assertEqual({code: Fraction(count, 30) for code, count in Counter(codes).items()}, {code: share for code, share in shares("chest").items() if share})
+
+    def test_racks(self):
+        load()
+        for name in {"weapons", "armor", "misc"} & RULES.keys():
+            self.assertEqual("rarity", RULES[name].cols.get("rarity"), f"{name}: stands and racks weigh their items by it")
+            self.assertEqual(SPAWNABLE, RULES[name].kept.get("spawnable"), name)
 
 
 if __name__ == "__main__":

@@ -8,9 +8,15 @@
 // Large chests hold a second item half the time (0x6fce3530, SpawnMax 2 in objects.txt), which D2R left out. An object's item
 // level is at most 64 (0x6fccd340). The chests of the cube, the staff and the scroll and the sun altar hold the quest item
 // only (0x6fd092c0, 0x6fd091e0, 0x6fd09110, 0x6fd09d80); D2R adds a magic item and 5 to 9 piles of gold.
+// Armor stands and weapon racks choose from all bases of their level (0x6fcca2c0, 0x6fcca4e0) that 1.06b marks spawnable: 43
+// armors and 86 weapons, none exceptional. The game's calls go to the loader's pickers (D2RCore 1.3.1 0x8165e0 and 0x81d570),
+// and those ask the game's own filter 0x4445e0 through a pointer. `rarity`, which only that filter reads, is a table cell.
 #include "byte_patch.h"
+#include "item_base.h"
 
 #include "d2r.h"
+
+#include <cstring>
 
 namespace chests {
 
@@ -24,6 +30,9 @@ constexpr byte_patch::Patch Patches[] = {
     {0x5a0b43, "staff chest gold", 3, {0x83, 0xc0, 0x05}, {0x31, 0xc0, 0x90}},
     {0x5a0e37, "sun altar item", 5, {0xe8, 0x74, 0x22, 0xff, 0xff}, {0x0f, 0x1f, 0x44, 0x00, 0x00}},
     {0x5a0e51, "sun altar gold", 3, {0x83, 0xc0, 0x05}, {0x31, 0xc0, 0x90}},
+    // unchanged, only compared: the calls of the loader's pickers
+    {0x43f57f, "armor stand", 5, {0xe8, 0x9e, 0xc0, 0x9e, 0x03}, {0xe8, 0x9e, 0xc0, 0x9e, 0x03}},
+    {0x441561, "weapon rack", 5, {0xe8, 0xc2, 0xa0, 0x9e, 0x03}, {0xe8, 0xc2, 0xa0, 0x9e, 0x03}},
 };
 
 struct Act {
@@ -62,6 +71,22 @@ constexpr bool IsLarge(int object) noexcept {  // SpawnMax 2
 
 constexpr int HighestItemLevel = 64;
 
+// Whether a stand or rack leaves out this base that D2R would choose. Other items have no normal code and stay.
+constexpr bool LeftOut(uint32_t code, uint32_t normal, int version) noexcept {
+    return normal != 0 && normal != 0x20202020 && !item_quality::Offered(code, normal, true, false, version);
+}
+
+// Whether a picker of the loader still asks `filter`: mov r10,[slot] at +0x160 and call r10 at +0x17a.
+inline bool Asks(const uint8_t* picker, const void* filter) noexcept {
+    constexpr uint8_t Load[] = {0x4c, 0x8b, 0x15}, Call[] = {0x41, 0xff, 0xd2};
+    if (picker == nullptr || std::memcmp(picker + 0x160, Load, sizeof(Load)) != 0 || std::memcmp(picker + 0x17a, Call, sizeof(Call)) != 0) {
+        return false;
+    }
+    int32_t slot = 0;
+    std::memcpy(&slot, picker + 0x163, sizeof(slot));
+    return std::memcmp(picker + 0x167 + slot, &filter, sizeof(filter)) == 0;
+}
+
 }  // namespace chests
 
 namespace {
@@ -87,15 +112,23 @@ constexpr uint8_t ItemLevelEntry[] = {0x48, 0x89, 0x5c, 0x24, 0x08, 0x57, 0x48, 
 constexpr uint64_t DropTreasure = 0x441300;
 constexpr uint8_t DropTreasureEntry[] = {0x40, 0x53, 0x55, 0x56, 0x57, 0x41, 0x54, 0x41, 0x55, 0x41, 0x56, 0x41, 0x57};
 constexpr uint64_t CanBeMagic = 0x3741c0;  // (item) -> bool
+constexpr uint64_t ItemFilter = 0x4445e0;  // (dataFlag, seed, items record, level, type or -1, 1 to skip rarity) -> 1 to choose it
+constexpr uint8_t ItemFilterEntry[] = {0x48, 0x89, 0x5c, 0x24, 0x08, 0x57, 0x48, 0x83, 0xec, 0x20, 0x48, 0x8b, 0xfa, 0x45, 0x85, 0xc9};
+constexpr uint64_t ArmorJump = 0x3e2b622, WeaponJump = 0x3e2b628;  // jmp [slot], to the loader's pickers
+constexpr uint8_t ArmorJumpEntry[] = {0xff, 0x25, 0x80, 0xf6, 0xff, 0xff};
+constexpr uint8_t WeaponJumpEntry[] = {0xff, 0x25, 0x82, 0xf6, 0xff, 0xff};
+constexpr uint64_t PickerSlots[] = {0x3e2aca8, 0x3e2acb0};
 constexpr uint32_t Classic = 1;
 
 using OperateChestFn = int64_t (*)(Operation*) noexcept;
 using ObjectDropFn = Unit* (*)(Operation*, int32_t) noexcept;
 using ItemLevelFn = int32_t (*)(Unit*, int32_t) noexcept;
+using ItemFilterFn = int32_t (*)(uint32_t, uint32_t*, const uint8_t*, int32_t, int32_t, int32_t) noexcept;
 using DropTreasureFn = void (*)(Game*, Unit*, Unit*, uint16_t, int32_t, int32_t, int32_t, Unit**, int32_t*, int32_t) noexcept;
 OperateChestFn g_operateChest = nullptr;
 ObjectDropFn g_objectDrop = nullptr;
 ItemLevelFn g_itemLevel = nullptr;
+ItemFilterFn g_itemFilter = nullptr;
 thread_local bool t_second = false;  // the chest being opened still owes its second item
 
 int64_t OperateChestHook(Operation* op) noexcept {
@@ -125,10 +158,13 @@ Unit* ObjectDropHook(Operation* op, int32_t quality) noexcept {
     };
     const int32_t area = Engine<int32_t (*)(void*) noexcept>(d2r::rva::RoomLevelId)(room);
     const chests::Act& act = chests::Acts[chests::ActOf(area)];
-    const char* list = act.lists[chests::List(level(area), level(act.first), level(act.last), op->seed)];
     const void* tables = Engine<const void* (*)(uint32_t) noexcept>(d2r::rva::DataTables)(dataFlag);
-    const int32_t treasure = Engine<int32_t (*)(const void*, const char*, int32_t) noexcept>(d2r::rva::TcIndexByName)(
-        At<const void*>(tables, d2r::rva::TablesTcNames), list, 0);
+    const auto rollList = [&] {
+        const char* list = act.lists[chests::List(level(area), level(act.first), level(act.last), op->seed)];
+        return Engine<int32_t (*)(const void*, const char*, int32_t) noexcept>(d2r::rva::TcIndexByName)(
+            At<const void*>(tables, d2r::rva::TablesTcNames), list, 0);
+    };
+    const int32_t treasure = rollList();
     if (treasure <= 0) {  // a build without merge/ports/chests.py
         return g_objectDrop(op, quality);
     }
@@ -136,7 +172,7 @@ Unit* ObjectDropHook(Operation* op, int32_t quality) noexcept {
     if (t_second) {
         t_second = false;
         // A glowing chest rolls on until one item can be magic: answer with that one.
-        Unit* other = DropOne(op, static_cast<uint16_t>(treasure), quality);
+        Unit* other = DropOne(op, static_cast<uint16_t>(rollList()), quality);
         if (other != nullptr && (item == nullptr || Engine<int32_t (*)(Unit*) noexcept>(CanBeMagic)(other) != 0)) {
             item = other;
         }
@@ -151,26 +187,45 @@ int32_t ItemLevelHook(Unit* dropper, int32_t area) noexcept {
                ? chests::HighestItemLevel : level;
 }
 
+int32_t ItemFilterHook(uint32_t dataFlag, uint32_t* seed, const uint8_t* record, int32_t level, int32_t type, int32_t any) noexcept {
+    if (dataFlag == Classic && chests::LeftOut(At<uint32_t>(record, 0x80), At<uint32_t>(record, 0x84), At<uint16_t>(record, 0xfe))) {
+        return 0;
+    }
+    return g_itemFilter(dataFlag, seed, record, level, type, any);
+}
+
 }  // namespace
 
 void InstallChests(const D2RL::PluginContext* context, char* report, size_t size) noexcept {
-    if (!context->CheckExpectedBytes(OperateChest, OperateChestEntry, sizeof(OperateChestEntry)) ||
-        !context->CheckExpectedBytes(ObjectDrop, ObjectDropEntry, sizeof(ObjectDropEntry)) ||
-        !context->CheckExpectedBytes(ItemLevel, ItemLevelEntry, sizeof(ItemLevelEntry)) ||
-        !context->CheckExpectedBytes(DropTreasure, DropTreasureEntry, sizeof(DropTreasureEntry))) {
-        std::snprintf(report, size, "failed: 0x%llx, 0x%llx, 0x%llx or 0x%llx is not the expected code; nothing patched",
-                      static_cast<unsigned long long>(OperateChest), static_cast<unsigned long long>(ObjectDrop),
-                      static_cast<unsigned long long>(ItemLevel), static_cast<unsigned long long>(DropTreasure));
-        return;
+    const struct { uint64_t function; const uint8_t* entry; uint32_t size; } functions[] = {
+        {OperateChest, OperateChestEntry, sizeof(OperateChestEntry)}, {ObjectDrop, ObjectDropEntry, sizeof(ObjectDropEntry)},
+        {ItemLevel, ItemLevelEntry, sizeof(ItemLevelEntry)},          {DropTreasure, DropTreasureEntry, sizeof(DropTreasureEntry)},
+        {ItemFilter, ItemFilterEntry, sizeof(ItemFilterEntry)},       {ArmorJump, ArmorJumpEntry, sizeof(ArmorJumpEntry)},
+        {WeaponJump, WeaponJumpEntry, sizeof(WeaponJumpEntry)},
+    };
+    for (const auto& f : functions) {
+        if (!context->CheckExpectedBytes(f.function, f.entry, f.size)) {
+            std::snprintf(report, size, "failed: 0x%llx is not the expected code; nothing patched",
+                          static_cast<unsigned long long>(f.function));
+            return;
+        }
+    }
+    for (const uint64_t slot : PickerSlots) {
+        if (!chests::Asks(*Engine<const uint8_t* const*>(slot), Engine<const void*>(ItemFilter))) {
+            std::snprintf(report, size, "failed: the loader's picker at 0x%llx no longer asks 0x%llx; nothing patched",
+                          static_cast<unsigned long long>(slot), static_cast<unsigned long long>(ItemFilter));
+            return;
+        }
     }
     if (!byte_patch::Apply(*context, chests::Patches, report, size)) {
         return;
     }
-    if (!context->InstallInlineHook(ObjectDrop, ObjectDropEntry, sizeof(ObjectDropEntry), ObjectDropHook, &g_objectDrop) ||
+    if (!context->InstallInlineHook(ItemFilter, ItemFilterEntry, sizeof(ItemFilterEntry), ItemFilterHook, &g_itemFilter) ||
+        !context->InstallInlineHook(ObjectDrop, ObjectDropEntry, sizeof(ObjectDropEntry), ObjectDropHook, &g_objectDrop) ||
         !context->InstallInlineHook(OperateChest, OperateChestEntry, sizeof(OperateChestEntry), OperateChestHook, &g_operateChest) ||
         !context->InstallInlineHook(ItemLevel, ItemLevelEntry, sizeof(ItemLevelEntry), ItemLevelHook, &g_itemLevel)) {
         std::snprintf(report, size, "failed: a hook could not be installed; some objects keep D2R's drops");
         return;
     }
-    std::snprintf(report, size, "on: 1.06b chest and object drops");
+    std::snprintf(report, size, "on: 1.06b chest, stand and rack drops");
 }

@@ -15,6 +15,7 @@
 // D2R 0x4421b0 has one roll with diminished magic find. The hook makes roll 1 and answers 0, "not decided": 0x444200 then
 // makes roll 2. That is 1.06b's own code for items of format 0, which the patches open for Classic (see item_rolls.cpp).
 #include "byte_patch.h"
+#include "item_base.h"
 
 #include "d2r.h"
 
@@ -60,15 +61,6 @@ struct ItemRow {
     int type, level;
     bool offered;
 };
-
-constexpr uint32_t Code(const char (&code)[4]) noexcept {
-    return static_cast<uint32_t>(code[0] | code[1] << 8 | code[2] << 16 | ' ' << 24);
-}
-
-// What 1.06b marks spawnable, for weapons and armor. D2R also marks the exceptional versions and these three armors.
-constexpr bool Offered(uint32_t code, uint32_t normal, bool spawnable, bool quest, int version) noexcept {
-    return spawnable && !quest && version == 0 && code == normal && code != Code("bhm") && code != Code("bsh") && code != Code("spk");
-}
 
 // 1.06b has javelins and spears in one type (33); D2R's 44 is the javelins.
 constexpr int Type(int type) noexcept {

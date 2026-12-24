@@ -72,6 +72,7 @@ LAUNCHERS = ("27", "35")  # 1.06b item types: bow, crossbow
 M3, M6 = "not ported yet: milestone 3", "not ported yet: milestone 6"
 CODING = "same meaning, written another way in D2R"
 ACT5 = "only used in Act 5"
+SPAWNABLE = "D2R also marks exceptional bases and three armors; classic-rules leaves them out of drops, stands and racks (item_base.h)"
 NOT_ITEMS = "1.06b reads this column in another table"
 
 # Cells a patches/ file changes on purpose: (table, first column, column).

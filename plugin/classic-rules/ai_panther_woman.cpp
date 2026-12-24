@@ -11,13 +11,6 @@ using namespace ai;
 
 Think g_pantherWoman = nullptr;
 
-auto PantherWomanKin(Game*, Unit* self, Unit* candidate, Search* out) noexcept -> Unit* {
-    if (candidate != self && move.unitType(candidate) == 1 && move.classId(candidate) == move.classId(self) && !move.dead(candidate)) {
-        KeepNearest(out, candidate, move.distance(self, candidate));
-    }
-    return nullptr;
-}
-
 void PantherWomanThink(Game* game, Unit* unit, Context* c) noexcept {
     if (!Ready(c)) {
         g_pantherWoman(game, unit, c);
@@ -43,7 +36,7 @@ void PantherWomanThink(Game* game, Unit* unit, Context* c) noexcept {
         return;
     }
     Search kin;
-    move.search(game, unit, &kin, PantherWomanKin, SearchNear);
+    move.search(game, unit, &kin, NearestKin, SearchNear);
     if (kin.found != nullptr && kin.dist > c->Aip(3)) {
         move.speed(unit, 0, 75, 0);
         move.approach(game, unit, kin.found, 7);

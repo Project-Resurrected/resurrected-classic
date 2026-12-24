@@ -7,6 +7,7 @@
 #include "ai_fetish.cpp"
 #include "ai_fetish_shaman.cpp"
 #include "ai_greater_mummy.cpp"
+#include "ai_maggot_queen.cpp"
 #include "ai_maggot_young.cpp"
 #include "ai_mephisto.cpp"
 #include "ai_oblivion_knight.cpp"
@@ -36,6 +37,8 @@ int32_t g_level = 0;     // of any skill
 std::vector<int32_t> g_states;
 Search g_found;  // what a search finds
 int32_t g_class = 0;
+Unit* g_owner = nullptr;
+int32_t g_targetDist = 0;  // to any unit that is no group member
 int32_t g_nearDist = -1, g_nearContact = 0;  // the nearest target, none below 0
 GroupEvent g_event;
 struct Member {
@@ -68,6 +71,7 @@ void Record() {
     move.attack = [](Game*, Unit*, int32_t mode, Unit*) noexcept { Log("attack", mode); };
     move.speed = [](Unit*, int32_t, int32_t percent, uint8_t steps) noexcept { Log("speed", percent + steps); };
     move.approach = [](Game*, Unit*, Unit*, int32_t mode) noexcept { return Walk("approach", mode); };
+    move.closeTo = [](Game*, Unit*, Unit*, uint8_t dist) noexcept { return Walk("close", dist); };
     move.runIn = [](Game*, Unit*, Unit*, int32_t mode) noexcept { return Walk("run", mode); };
     move.flee = [](Game*, Unit*, Unit*, uint8_t dist, int32_t) noexcept { return Walk("flee", dist); };
     move.circle = [](Game*, Unit*, Unit*, uint8_t dist, int32_t) noexcept { return Walk("circle", dist); };
@@ -98,11 +102,14 @@ void Record() {
     move.dead = [](Unit* unit) noexcept -> int32_t { return member(unit)->dead; };
     move.inMelee = [](Unit*) noexcept -> int32_t { return g_inMelee; };
     move.targetable = [](Unit*) noexcept { return 1; };
-    move.distance = [](Unit*, Unit* to) noexcept { return member(to)->dist; };
+    move.distance = [](Unit*, Unit* to) noexcept { return member(to) != nullptr ? member(to)->dist : g_targetDist; };
     move.baseClass = [](Game*, Unit* unit) noexcept { return member(unit)->baseClass; };
     move.overlay = [](Unit*, int32_t overlay, int32_t) noexcept { Log("overlay", overlay); };
     move.unitType = [](Unit*) noexcept { return 1; };
     move.classId = [](Unit*) noexcept { return g_class; };
+    move.owner = [](Unit*) noexcept { return g_owner; };
+    move.kill = [](Game*, Unit*, Unit*) noexcept { Log("dies", 0); };
+    move.killerOf = [](Game*, Unit* unit) noexcept { return unit; };
     move.levelId = [](Unit*) noexcept { return g_level; };
     move.position = [](Unit*, int32_t*, int32_t*) noexcept { return true; };
     move.nearest = [](Game*, Unit*, int32_t* dist, int32_t* contact) noexcept {
@@ -519,6 +526,10 @@ void Zealot() {
     Check(ZealotFlees[0].bytes[0] == 0x90 && ZealotFlees[1].bytes[1] == 0x90 && ZealotFlees[1].size == 2, "both gates go");
 }
 
+void MaggotQueen() {
+    Check(MaggotQueenRest[0].expected[3] == 25 && MaggotQueenRest[0].bytes[3] == 1, "a queen rests aip2 frames, not 25 times that");
+}
+
 }  // namespace
 
 int main() {
@@ -542,5 +553,6 @@ int main() {
     Vulture();
     GreaterMummy();
     Zealot();
+    MaggotQueen();
     return g_failed;
 }

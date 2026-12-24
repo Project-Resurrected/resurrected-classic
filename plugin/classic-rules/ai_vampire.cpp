@@ -57,8 +57,7 @@ void VampireThink(Game* game, Unit* unit, Context* c) noexcept {
             return;
         }
         if (c->dist < 14 || c->dist <= farthest) {
-            const int32_t walk = d2r::At<int16_t>(c->record, 0x68), run = d2r::At<int16_t>(c->record, 0x6a);
-            move.speed(unit, 0, walk == 0 ? 0 : std::clamp(run * 100 / walk - 100, 0, 120), 0);
+            move.speed(unit, 0, c->RunBonus(), 0);
             if (move.flee(game, unit, target, 8, 1) != 0) {
                 return;
             }

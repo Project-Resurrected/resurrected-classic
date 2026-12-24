@@ -43,6 +43,11 @@ struct Context {
     int32_t Aip(int n) const noexcept { return d2r::At<int16_t>(record, 0x90 + (n - 1) * 6 + difficulty * 2); }
     // Skill<n> and Sk<n>mode
     int32_t Skill(int n) const noexcept { return d2r::At<int16_t>(record, 0x1c4 + (n - 1) * 2); }
+    // what running adds to walking in percent, 0 to 120, from the row's Velocity and Run
+    int32_t RunBonus() const noexcept {
+        const int32_t walk = d2r::At<int16_t>(record, 0x68), run = d2r::At<int16_t>(record, 0x6a);
+        return walk == 0 ? 0 : std::clamp(run * 100 / walk - 100, 0, 120);
+    }
     uint8_t SkillMode(int n) const noexcept { return d2r::At<uint8_t>(record, 0x1d4 + (n - 1)); }
 };
 static_assert(offsetof(Context, target) == 0x10);
@@ -98,6 +103,7 @@ struct Moves {
     void (*delay)(Game*, Unit*, int32_t frames) noexcept;                                      // 0x4a6e50, 6fd27030: next think only
     void (*attack)(Game*, Unit*, int32_t mode, Unit* target) noexcept;                         // 0x4a78e0, 6fd26e20
     void (*speed)(Unit*, int32_t type, int32_t percent, uint8_t steps) noexcept;               // 0x4a7270, 6fd270d0
+    int32_t (*closeTo)(Game*, Unit*, Unit* target, uint8_t dist) noexcept;                     // 0x4a8700, 6fd27380
     int32_t (*approach)(Game*, Unit*, Unit* target, int32_t mode) noexcept;                    // 0x4a8740, 6fd27120
     int32_t (*runIn)(Game*, Unit*, Unit* target, int32_t mode) noexcept;                       // 0x4a8770, 6fd272e0
     int32_t (*flee)(Game*, Unit*, Unit* from, uint8_t dist, int32_t flag) noexcept;            // 0x4a7df0, 6fd273e0
@@ -113,6 +119,9 @@ struct Moves {
     void (*overlay)(Unit*, int32_t overlay, int32_t) noexcept;                                 // 0x349020
     int32_t (*unitType)(Unit*) noexcept;                                                       // 0x34b9d0
     int32_t (*classId)(Unit*) noexcept;                                                        // 0x1a2d90
+    Unit* (*owner)(Unit*) noexcept;                                                            // 0x4a53c0, 6fd265c0
+    void (*kill)(Game*, Unit*, Unit* killer) noexcept;                                         // 0x44db20, 6fd1cfa0
+    Unit* (*killerOf)(Game*, Unit* dead) noexcept;                                             // 0x48fe20, 6fd1aa60
     int32_t (*levelId)(Unit*) noexcept;                                                        // of the unit's room, 0 without one
     int32_t (*dead)(Unit*) noexcept;                                                           // 0x3af150, 6fd1b4e0: dead or dying
     int32_t (*inMelee)(Unit*) noexcept;                                                        // 0x597450, 6fd37ed0: another unit is
@@ -140,6 +149,7 @@ inline void Bind() noexcept {
     bind(move.delay, 0x4a6e50);
     bind(move.attack, 0x4a78e0);
     bind(move.speed, 0x4a7270);
+    bind(move.closeTo, 0x4a8700);
     bind(move.approach, 0x4a8740);
     bind(move.runIn, 0x4a8770);
     bind(move.flee, 0x4a7df0);
@@ -154,6 +164,11 @@ inline void Bind() noexcept {
     bind(move.overlay, 0x349020);
     bind(move.unitType, 0x34b9d0);
     bind(move.classId, 0x1a2d90);
+    bind(move.owner, 0x4a53c0);
+    bind(move.killerOf, 0x48fe20);
+    move.kill = [](Game* game, Unit* unit, Unit* killer) noexcept {
+        d2r::Engine<void (*)(Game*, Unit*, Unit*, int32_t) noexcept>(0x44db20)(game, unit, killer, 1);
+    };
     bind(move.nearest, 0x595f80);
     bind(move.unitById, 0x48fe80);
     bind(move.nextEvent, 0x4a4800);
@@ -179,7 +194,7 @@ inline void Bind() noexcept {
     };
     move.group = [](Game* game, Unit* unit, void* out, MemberFn each) noexcept {
         // the list the engine walks in 0x4a48a0: the leader's control holds the members' ids
-        Unit* leader = d2r::Engine<Unit* (*)(Unit*) noexcept>(0x4a53c0)(unit);
+        Unit* leader = move.owner(unit);
         if (leader == nullptr || d2r::At<int32_t>(leader, d2r::rva::UnitType) != 1) {
             return;
         }
@@ -202,6 +217,16 @@ inline auto Chance(Unit* unit, int32_t percent) noexcept -> bool { return move.r
 inline auto Ready(const Context* c) noexcept -> bool {
     return c != nullptr && c->control != nullptr && c->target != nullptr && c->record != nullptr;
 }
+
+// For a search: the nearest living monster of the same class (1.06b's callback 0x6fd2cc50).
+inline auto NearestKin(Game*, Unit* self, Unit* candidate, Search* out) noexcept -> Unit* {
+    if (candidate != self && move.unitType(candidate) == 1 && move.classId(candidate) == move.classId(self) && !move.dead(candidate)) {
+        KeepNearest(out, candidate, move.distance(self, candidate));
+    }
+    return nullptr;
+}
+
+inline auto Frame(Game* game) noexcept -> int32_t { return d2r::At<int32_t>(game, 0x170); }  // 1.06b 0x6c
 
 // Hooks one think (or think helper) after the loader compared its first bytes, and writes the part's report.
 template <class Function, size_t N>

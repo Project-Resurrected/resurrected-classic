@@ -4,9 +4,10 @@
 set (D2Common 0x6fdb9cb0, case 4). There is no bonus for a part of a set (0x6fdc11d0).
 """
 from modkit.tsv import Table
+from prices import Prices
 from properties import mod
 from reference import d2r_table
-from rules import CODING, M6, NOT_ITEMS, ROW, Rule, absent, always, port, requirement
+from rules import CODING, NOT_ITEMS, ROW, Rule, absent, always, port, requirement
 
 D2R_NAME = "D2R's name: the item's text and picture are found by it"
 PICTURE = "picture"
@@ -37,14 +38,16 @@ def set_items(reference) -> Table:
     bases = [[row[f"item{n}"] for n in range(1, int(row["numitems"]) + 1)] for row in sets]
     d2r = d2r_table("setitems")
     order = [d2r.get(row, "item") for row in d2r.records()]
+    prices = Prices(reference)
     rows = []
     for number, row in enumerate(sets):
         theirs = order[len(rows):len(rows) + len(bases[number])]
         for base in theirs:
             item = bases[number].index(base)
             gap = next(g for g in range(1, len(sets) + 1) if base in bases[(number + g) % len(sets)])
-            rows.append([base, row["level"], str(gap), *slots(row, range(2 * item + 1, 2 * item + 3))])
-    return Table("setitems", ["item", "level", "gap", *header(2)], rows)
+            mods = slots(row, range(2 * item + 1, 2 * item + 3))
+            rows.append([base, row["level"], str(gap), prices.add(base, [mods[:3], mods[3:]], unique=False), *mods])
+    return Table("setitems", ["item", "level", "gap", "price", *header(2)], rows)
 
 
 def set_bonuses(reference) -> Table:
@@ -59,9 +62,13 @@ def unique_items(reference) -> Table:
     """The mods past `nummods` are never applied (0x6fdb9cb0): SuperKhalimFlail lists six and counts five."""
     table = reference.table("uniqueitems")
     names = [column.lower() for column in table.header]
+    prices = Prices(reference)
     for row in table.records():
         for n in range(int(row[names.index("nummods")]) + 1, 11):
             row[names.index(f"itemmod{n}code")] = ""
+        row.append(prices.add(row[names.index("code")], [
+            [row[names.index(f"itemmod{n}{part}")] for part in ("code", "min", "max")] for n in range(1, 11)], unique=True))
+    table.header.append("price")
     return table
 
 
@@ -87,11 +94,12 @@ port({
             # 1.06b has no switch for a row (loader 0x6fd8d590). It takes the first unique of a base that this game has
             # not dropped yet; until a hook does that, the rings and amulets are equally likely.
             "spawnable": always("1"), "rarity": always("1"),
+            "cost mult": always("0"), "cost add": "price",
         },
         kept={"itemmod*": TAKEN, "nummods": TAKEN, "name": D2R_NAME, "type": NOT_ITEMS,
               "transform": CODING, "transformcolor": CODING, "invtransform": CODING,
               "completed": NOT_ITEMS, "beta": "loaded, never tested"},
-        new={"index": D2R_NAME, "chrtransform": CODING, "cost mult": M6, "cost add": M6,
+        new={"index": D2R_NAME, "chrtransform": CODING,
              "flippyfile": PICTURE, "invfile": PICTURE, "dropsound": PICTURE, "dropsfxframe": PICTURE, "usesound": PICTURE,
              "*ladderseason": OTHER_BANK, "disablechronicle": OTHER_BANK},
         new_rows={name: "a heading, not an item" for name in
@@ -104,9 +112,10 @@ port({
                                *(f"a{part}{n}{half}" for n in range(1, 6) for half in "ab"
                                  for part in ("prop", "par", "min", "max"))) | {
             "item": "item", "lvl": ANY_LEVEL, "lvl req": requirement("level"), "rarity": "gap",
+            "cost mult": always("0"), "cost add": "price",
         },
         kept={"mod*": TAKEN, "level": TAKEN},
-        new={"index": D2R_NAME, "set": CODING, "spawnable": CODING, "cost mult": M6, "cost add": M6,
+        new={"index": D2R_NAME, "set": CODING, "spawnable": CODING,
              "chrtransform": CODING, "invtransform": CODING, "invfile": PICTURE, "flippyfile": PICTURE,
              "dropsound": PICTURE, "dropsfxframe": PICTURE, "usesound": PICTURE, "*ladderseason": OTHER_BANK},
     ),

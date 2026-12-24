@@ -7,3 +7,4 @@
 - Weapon damage and reach from 1.06b. Base items have no level requirement.
 - New characters are Classic characters of the five classes only, in both graphics modes, and cannot be converted to the expansion.
 - A player's physical resistance caps at 95 percent, as in 1.06b. Monsters are not covered yet.
+- Monsters, champions, uniques, act bosses, their drops, experience above level 75 and mercenaries from 1.06b.

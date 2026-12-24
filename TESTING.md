@@ -23,3 +23,24 @@ Use MODKIT_TESTING_CONFIG and MODKIT_RUN with toolkit testing/game_slots.py and 
 Run game_checks.py --path <absolute project>/tests/game --module classic_checks list first, then run a tag in a locked slot.
 A slot on another drive must be reached through a junction on the drive the config names, or the game exits at start-up.
 
+## Monsters, drops and mercenaries (#11)
+
+Not run in game yet. merge/tests/test_monsters.py compares life, defence, attack rating, damage and experience of all 410 monsters
+in the three difficulties with 1.06b. Needs the hooks of #12 (`monelem`), #14 and #16 and the missile damage of #8: without
+`monelem` a monster's melee deals no elemental damage, without #8 archers, skeleton mages and wisps deal none or D2R's.
+
+| Check | How | Expected |
+| --- | --- | --- |
+| Life and experience | Kill Zombies in the Blood Moor, level 1 | 5 to 9 life, 33 experience before the level difference |
+| Boss life | Andariel in Normal, Diablo in Hell | 666; about 37,650 (1.06b 37,663) |
+| Elites | A champion, a unique and its minions in one area | 4, 8 and 2 times the life of the plain monster, in every difficulty |
+| Elite packs | Clear the Cold Plains in Normal and Hell | As many packs in Hell as in Normal |
+| Plain drops | 100 Zombies alone, no magic find | About 20 drop something |
+| Elite drops | Ten uniques in Act 1 to 3 | Always one magic item and one healing potion, never rare, set or unique |
+| Boss drops | Andariel, first and later kills | Two magic items and a healing potion every time (a third item when the first cannot be magic) |
+| Experience | Level 76, 81, 86, 91 | A half, third, quarter and fifth of the plain amount |
+| Leech | Life leech on skeletons, Hell | The same share as in Normal |
+| Chill | Cold hit on any monster, Hell | Half speed; a quarter of the Normal duration |
+| Hire list | Kashya, Greiz, Asheara, Normal | Levels 3 to 10, 9 to 17, 15 to 26; life 30 to 58, 120 to 184, 240 to 405; no auras. Greiz: plain, Jab Attack or Poison Resistant |
+| Warped Fallen | Durance of Hate 1 and 2 | They appear, in groups |
+| Creation | A new Classic character enters each act in the three difficulties | No error about a table or treasure class |

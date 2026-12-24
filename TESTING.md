@@ -48,7 +48,8 @@ its word in the off switch.
 | Sell a weapon at half durability | Half of what it brings when repaired |
 | Sell throwing weapons | A quarter of the price of each piece left: a plain Throwing Spear, 32 of 80, brings 784 |
 | Repair with a throwing weapon that is not full | Neither the smith nor "repair all" refills it or charges for it |
-| A weapon with 3 Perfect Skulls, in Nightmare | Besides their properties the skulls add 7,500 when you sell it, and at most 3,750 to a repair |
+| A weapon with 3 Perfect Skulls, in Nightmare | The skulls add 7,500 when you sell it, and at most 3,750 to a repair |
+| Sell a unique, set and superior item | Bonesob about 4,890, Vidala's Snare about 1,030, a Superior Great Maul with 15% damage about 1,300 |
 | Repair a plain Great Maul at half durability | About 201 gold: an eighth of its price for the missing half, at every smith |
 | A plain wand or staff without skills | Three times its base price: Wand 615 |
 | A Cap with 3 and one with 5 defense | 63 and 106 gold; Charsi asks 59 and 99 |

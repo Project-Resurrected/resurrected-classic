@@ -183,6 +183,15 @@ class PatchTests(unittest.TestCase):
                 self.assertEqual([row[f"op stat{n}"] for n in (1, 2, 3)], [f"{end}damage", f"secondary_{end}damage", ""])
 
 
+class ReasonTests(unittest.TestCase):
+    def test_no_column_waits_for_a_port(self):
+        """A difference that stays needs its reason, not a promise."""
+        waiting = [f"{table}.{column}: {reason}" for table, rule in RULES.items()
+                   for reasons in (rule.kept, rule.new, rule.kept_rows, rule.new_rows)
+                   for column, reason in reasons.items() if "not ported yet" in reason]
+        self.assertEqual(waiting, [])
+
+
 @unittest.skipUnless(REFERENCE, "needs the 1.06b reference and D2R's tables")
 class SetTests(unittest.TestCase):
     def test_set_items_line_up_with_d2rs(self):

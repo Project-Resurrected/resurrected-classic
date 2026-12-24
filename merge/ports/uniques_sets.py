@@ -6,7 +6,7 @@ set (D2Common 0x6fdb9cb0, case 4). There is no bonus for a part of a set (0x6fdc
 from modkit.tsv import Table
 from properties import mod
 from reference import d2r_table
-from rules import CODING, M6, NOT_ITEMS, ROW, Rule, absent, always, port, requirement
+from rules import CODING, NOT_ITEMS, ROW, Rule, absent, always, port, requirement
 
 D2R_NAME = "D2R's name: the item's text and picture are found by it"
 PICTURE = "picture"
@@ -73,6 +73,11 @@ for n in range(1, 9):
 ITEM_MODS = mod("mod1", ("prop1", "par1", "min1", "max1")) | mod("mod2", ("prop2", "par2", "min2", "max2"))
 
 
+# D2R adds 5,000 gold for a unique item, 2,500 or 5,000 for a set item. 1.06b prices both by their properties alone, as it
+# does a magic item (D2Common 0x6fdbe190).
+NO_SURCHARGE = {"cost mult": always("0"), "cost add": always("0")}
+
+
 def empty(*names: str) -> dict:
     return {name: absent for name in names}
 
@@ -81,7 +86,7 @@ port({
     "uniqueitems": Rule(
         key=("name", "index"),
         source=unique_items,
-        cols=UNIQUE_MODS | empty(*(f"{part}{n}" for n in (11, 12) for part in ("prop", "par", "min", "max"))) | {
+        cols=UNIQUE_MODS | NO_SURCHARGE | empty(*(f"{part}{n}" for n in (11, 12) for part in ("prop", "par", "min", "max"))) | {
             "code": "code", "diablocloneweight": absent, "lvl": ANY_LEVEL,
             "lvl req": absent,  # 0x6fdbd2c0 takes no level from the unique itself, only from + skills and exceptional bases
             # 1.06b has no switch for a row (loader 0x6fd8d590). It takes the first unique of a base that this game has
@@ -91,7 +96,7 @@ port({
         kept={"itemmod*": TAKEN, "nummods": TAKEN, "name": D2R_NAME, "type": NOT_ITEMS,
               "transform": CODING, "transformcolor": CODING, "invtransform": CODING,
               "completed": NOT_ITEMS, "beta": "loaded, never tested"},
-        new={"index": D2R_NAME, "chrtransform": CODING, "cost mult": M6, "cost add": M6,
+        new={"index": D2R_NAME, "chrtransform": CODING,
              "flippyfile": PICTURE, "invfile": PICTURE, "dropsound": PICTURE, "dropsfxframe": PICTURE, "usesound": PICTURE,
              "*ladderseason": OTHER_BANK, "disablechronicle": OTHER_BANK},
         new_rows={name: "a heading, not an item" for name in
@@ -100,13 +105,13 @@ port({
     "setitems": Rule(
         key=(ROW, ROW),
         source=set_items,
-        cols=ITEM_MODS | empty("add func", *(f"{part}{n}" for n in range(3, 10) for part in ("prop", "par", "min", "max")),
+        cols=ITEM_MODS | NO_SURCHARGE | empty("add func", *(f"{part}{n}" for n in range(3, 10) for part in ("prop", "par", "min", "max")),
                                *(f"a{part}{n}{half}" for n in range(1, 6) for half in "ab"
                                  for part in ("prop", "par", "min", "max"))) | {
             "item": "item", "lvl": ANY_LEVEL, "lvl req": requirement("level"), "rarity": "gap",
         },
         kept={"mod*": TAKEN, "level": TAKEN},
-        new={"index": D2R_NAME, "set": CODING, "spawnable": CODING, "cost mult": M6, "cost add": M6,
+        new={"index": D2R_NAME, "set": CODING, "spawnable": CODING,
              "chrtransform": CODING, "invtransform": CODING, "invfile": PICTURE, "flippyfile": PICTURE,
              "dropsound": PICTURE, "dropsfxframe": PICTURE, "usesound": PICTURE, "*ladderseason": OTHER_BANK},
     ),

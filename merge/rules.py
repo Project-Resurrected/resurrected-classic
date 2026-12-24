@@ -99,7 +99,6 @@ def stock(**given) -> dict:
 VENDORS = ("Charsi", "Gheed", "Akara", "Fara", "Lysander", "Drognan", "Alkor", "Ormus", "Elzix", "Asheara", "Cain",
            "Halbu", "Jamella")  # and Hratli, whom 1.06b's tables and loader spell Hralti
 LAUNCHERS = ("27", "35")  # 1.06b item types: bow, crossbow
-M3, M6 = "not ported yet: milestone 3", "not ported yet: milestone 6"
 CODING = "same meaning, written another way in D2R"
 ACT5 = "only used in Act 5"
 PICTURE = "picture"

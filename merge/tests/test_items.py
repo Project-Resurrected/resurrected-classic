@@ -7,6 +7,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import merge_106b
 from properties import PROPERTY, mod
 from reference import BaselineError, Reference, d2r_table
+from rules import RULES, load, requirement
+
+load()
 
 try:
     REFERENCE = Reference()
@@ -42,6 +45,123 @@ class ModTests(unittest.TestCase):
 class PropertyTests(unittest.TestCase):
     def test_d2r_keeps_the_property_numbers(self):
         self.assertEqual([row["code"] for row in dicts(d2r_table("properties"))][:121], list(PROPERTY.values()))
+
+    def test_every_value_fits_its_save_field(self):
+        """A value the save cannot hold comes back as another number."""
+        properties = {row["code"]: row for row in dicts(d2r_table("properties"))}
+        stats = {row["stat"]: row for row in dicts(d2r_table("itemstatcost"))}
+        for name, codes in (("magicprefix", "mod{}code"), ("magicsuffix", "mod{}code"), ("uniqueitems", "prop{}"),
+                            ("setitems", "prop{}"), ("qualityitems", "mod{}code")):
+            built, rule = build(name), RULES[name]
+            for row in merge_106b.classic_rows(rule, built).values():
+                cells = merge_106b.as_dict(built, row)
+                for n in range(1, 11):
+                    if not (code := cells.get(codes.format(n))):
+                        continue
+                    prefix = "mod%d" % n if codes.startswith("mod") else ""
+                    for end in ("min", "max"):
+                        value = int(cells[f"{prefix}{end}" if prefix else f"{end}{n}"])
+                        for stat in filter(None, (properties[code][f"stat{k}"] for k in range(1, 8))):
+                            bits, add = (int(stats[stat][c] or 0) for c in ("save bits", "save add"))
+                            self.assertIn(value + add, range(2 ** bits), f"{name} {row[0]} {code} {value}")
+
+
+# 1.06b's picker, D2Common 0x6fdba0f0: the item type each affix column stands for. `weapon` and `armor` are every other
+# weapon and armour type.
+TYPES_106B = {"2": "shield", "24": "scepter", "25": "wand", "26": "staff", "27": "bow", "35": "bow", "15": "boots",
+              "16": "gloves", "19": "belt", "10": "ring", "12": "amulet"}
+
+
+def build(name):
+    rule = RULES[name]
+    return merge_106b.convert(rule, merge_106b.source_table(name, REFERENCE), d2r_table(name))
+
+
+@unittest.skipUnless(REFERENCE, "needs the 1.06b reference and D2R's tables")
+class AffixPoolTests(unittest.TestCase):
+    """Every affix of every base item at every item level, by 1.06b's rule on its tables and by D2R's on the built ones."""
+
+    @classmethod
+    def setUpClass(cls):
+        parents = {row["code"]: (row["equiv1"], row["equiv2"]) for row in dicts(d2r_table("itemtypes"))}
+
+        def family(kind):
+            return {kind}.union(*(family(parent) for parent in parents.get(kind, ()) if parent)) if kind else set()
+
+        cls.bases = {}  # (1.06b column, D2R types) -> a base item of that kind
+        for table in ("weapons", "armor", "misc"):
+            d2r = {row["code"]: row for row in dicts(d2r_table(table)) if row["version"] in ("", "0")}
+            for row in dicts(REFERENCE.table(table)):
+                if row["code"] not in d2r or "1" in (row["stackable"], row["throwable"]):
+                    continue  # stackable items carry no affix in either game (0x6fdba0f0, D2R 0x3d424b)
+                column = TYPES_106B.get(row["type"], {"weapons": "weapon", "armor": "armor"}.get(table))
+                if column:
+                    now = d2r[row["code"]]
+                    cls.bases[column, frozenset(family(now["type"]) | family(now["type2"]))] = row["name"]
+
+    def pool_106b(self, rows, column):
+        """Row number -> (lowest item level, required level)."""
+        return {number: (int(row["level"]) - 2, max(1, int(row["level"]) * 3 // 4)) for number, row in enumerate(rows)
+                if row["spawnable"] == "1" and row[column] == "1"}
+
+    def pool_built(self, rows, kinds):
+        """D2R's picker (0x58c940, 0x3d4220). The affix level is 1.06b's; the hook that sets it is issue #14."""
+        pool, shares = {}, set()
+        for number, row in enumerate(rows):
+            if (row["spawnable"] != "1" or not int(row["frequency"] or 0) or int(row["version"] or 0) >= 100
+                    or {row[f"etype{n}"] for n in range(1, 6)} & kinds
+                    or not {row[f"itype{n}"] for n in range(1, 8)} & kinds):
+                continue
+            self.assertEqual((row["rare"], row["classspecific"], row["maxlevel"]), ("1", "", ""))
+            pool[number] = int(row["level"]) - 2, int(row["levelreq"])
+            shares.add(row["frequency"])
+        self.assertLessEqual(len(shares), 1)
+        return pool
+
+    def test_the_pools_are_equal(self):
+        self.assertGreaterEqual({column for column, _ in self.bases}, {"weapon", "armor", *TYPES_106B.values()})
+        rolled = {}
+        for name in ("magicprefix", "magicsuffix"):
+            rows, old, rolled[name] = dicts(build(name)), dicts(REFERENCE.table(name)), set()
+            for (column, kinds), base in self.bases.items():
+                ours, theirs = self.pool_built(rows, kinds), self.pool_106b(old, column)
+                for item_level in range(1, 100):
+                    now, then = ({number: required for number, (lowest, required) in pool.items() if lowest <= item_level}
+                                 for pool in (ours, theirs))
+                    self.assertEqual(now, then, f"{name} {base} {item_level}")
+                    rolled[name] |= now.keys()
+        self.assertEqual({name: len(rows) for name, rows in rolled.items()}, {"magicprefix": 86, "magicsuffix": 108})
+
+    def test_affix_ids_stay(self):
+        for name in ("magicprefix", "magicsuffix", "uniqueitems", "setitems", "sets"):
+            self.assertEqual([row[0] for row in build(name).rows], [row[0] for row in d2r_table(name).rows])
+
+
+@unittest.skipUnless(REFERENCE, "needs the 1.06b reference and D2R's tables")
+class SetTests(unittest.TestCase):
+    def test_set_items_line_up_with_d2rs(self):
+        """They are written by number, so the base item has to be D2R's own."""
+        ours, theirs = dicts(build("setitems")), dicts(d2r_table("setitems"))
+        self.assertEqual([row["item"] for row in ours], [row["item"] for row in theirs])
+
+    def test_a_set_wins_as_often_as_in_106b(self):
+        """The picker, D2Common 0x6fdc23e0, run from every start."""
+        rows = dicts(merge_106b.source_table("setitems", REFERENCE))
+        sets = dicts(REFERENCE.table("setitems"))
+        wins = {}
+        for start in range(len(sets)):
+            for base in {row["item"] for row in rows}:
+                order = [(start + step) % len(sets) for step in range(len(sets))]
+                last = [n for n in order if base in [sets[n][f"item{k}"] for k in range(1, 7)]][-1]
+                wins[last, base] = wins.get((last, base), 0) + 1
+        numbers = [n for n, row in enumerate(sets) for _ in range(int(row["numitems"]))]
+        self.assertEqual([int(row["gap"]) for row in rows],
+                         [wins[number, row["item"]] for number, row in zip(numbers, rows)])
+
+
+class RequirementTests(unittest.TestCase):
+    def test_three_quarters(self):
+        self.assertEqual([requirement("level")({"level": n}, {}) for n in ("1", "4", "5", "90")], ["1", "3", "3", "67"])
 
 
 if __name__ == "__main__":

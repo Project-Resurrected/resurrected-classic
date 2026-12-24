@@ -16,7 +16,7 @@ import sys
 from fnmatch import fnmatchcase
 from pathlib import Path
 
-from merge_106b import as_dict, classic_rows, expected, pairs
+from merge_106b import as_dict, classic_rows, expected, off_rows, pairs, source_table
 from reference import BANKS, ROOT, Reference, d2r_table
 from rules import PATCHED, RULES, load
 
@@ -68,6 +68,11 @@ def gate(name: str, rule, source, d2r, built, reads=lambda column: True) -> list
                 if (column not in src and column not in taken and column != "version" and not column.startswith("*")
                         and norm(value) and not decided(column, rule.new)):
                     problems.append(f"{name}.{key}.{column}: only D2R has it ({value!r}), no rule")
+        for row in off_rows(rule, built):
+            for column, want in rule.off.items():
+                claimed.add((id(row), column))
+                if as_dict(built, row)[column] != want:
+                    problems.append(f"{name}.{row[0]}.{column}: a version 1 row is still on")
         for key, row in classic_rows(rule, built).items():
             if id(row) not in matched and not decided(key, rule.new_rows):
                 problems.append(f"{name}.{key}: Classic row 1.06b does not have, no rule")
@@ -93,7 +98,7 @@ def main(argv: list[str] | None = None) -> int:
                 problems.append(f"{bank}/{name}: not in the build (run merge_106b.py, then modkit build)")
                 continue
             rule = RULES.get(name)
-            source, table = reference.table(name) if rule else None, Table.parse(name, path.read_text("latin-1"))
+            source, table = source_table(name, reference) if rule else None, Table.parse(name, path.read_text("latin-1"))
             problems += [f"{bank}/{p}" for p in gate(name, rule, source, d2r_table(name, bank), table, reference.reads)]
     for problem in problems[:60]:
         print(problem)

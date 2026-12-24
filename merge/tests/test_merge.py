@@ -9,7 +9,7 @@ import merge_106b
 import reference
 import table_gate
 from reference import Table
-from rules import Rule, one_hand, two_hand
+from rules import ROW, Rule, one_hand, two_hand
 
 RULE = Rule(key=("code", "code"), cols={"dam": "dam"}, kept={"co*": "price"}, new={"new": "D2R"})
 
@@ -79,6 +79,20 @@ class MergeTests(unittest.TestCase):
         built = merge_106b.convert(RULE, source(), d2r())
         built.rows[1].append("9")
         self.assertEqual(len(self.gate(built)), 1)
+
+    def test_rows_by_number_and_version_1_rows_off(self):
+        rule = Rule(key=(ROW, ROW), cols={"dam": "dam"}, kept_rows={"1": "blank in D2R", "2": "expansion"}, off={"dam": "0"})
+        src = Table.parse("t", "name\tdam\nAxe\t5\nOld\t6\nMace\t7\n")
+        before = Table.parse("t", "name\tversion\tdam\nAxe\t0\t1\n\t\t\nExpansion\t\t\nMace\t100\t3\nAxe\t1\t4\n")
+        built = merge_106b.convert(rule, src, Table.parse("t", before.text()))
+        self.assertEqual([row[2] for row in built.rows], ["5", "", "", "3", "0"])
+        self.assertEqual(table_gate.gate("t", rule, src, before, built), [])
+        built.rows[4][2] = "4"
+        self.assertIn("still on", table_gate.gate("t", rule, src, before, built)[0])
+
+    def test_without_versions_classic_rows_end_at_expansion(self):
+        table = Table.parse("t", "name\tdam\nAxe\t1\nExpansion\t\nOrb\t2\n")
+        self.assertEqual(list(merge_106b.classic_rows(Rule(("name", "name"), {}), table)), ["axe"])
 
     def test_another_version_is_refused(self):
         with tempfile.TemporaryDirectory() as tmp:

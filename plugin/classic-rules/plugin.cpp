@@ -9,6 +9,7 @@ void InstallNoPlayersCommand(const D2RL::PluginContext* context, char* report, s
 void InstallPartyExp(const D2RL::PluginContext* context, char* report, size_t size) noexcept;  // party_exp.cpp
 void InstallLowLevelExp(const D2RL::PluginContext* context, char* report, size_t size) noexcept;  // low_level_exp.cpp
 void InstallCorpseExp(const D2RL::PluginContext* context, char* report, size_t size) noexcept;  // corpse_exp.cpp
+void InstallMercLevel(const D2RL::PluginContext* context, char* report, size_t size) noexcept;  // merc_level.cpp
 
 #define CLASSIC_PLUGIN_FLAGS D2RL::PluginFlags::Shared | D2RL::PluginFlags::ModScopedOnly | D2RL::PluginFlags::NativeHooks
 namespace {
@@ -21,6 +22,7 @@ parts::Part g_parts[] = {
     {"partyexp", true, InstallPartyExp},
     {"lowexp", true, InstallLowLevelExp},
     {"corpseexp", true, InstallCorpseExp},
+    {"merclevel", true, InstallMercLevel},
 };
 }
 #include "entry.h"

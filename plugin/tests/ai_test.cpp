@@ -1,4 +1,5 @@
 // The monster AI parts: each whole think runs against recorders and scripted rolls, and the moves it made are compared.
+#include "ai_arrow_trap.cpp"
 #include "ai_bat.cpp"
 #include "ai_blunderbore.cpp"
 #include "ai_brute.cpp"
@@ -785,6 +786,12 @@ void Summoner() {
     m.Run(SummonerThink, {39}, "cast55/7", "whatever the turn");
 }
 
+void ArrowTrap() {
+    for (const auto& p : ArrowTrapWait) {
+        Check(std::memcmp(p.expected, p.bytes, 3) == 0 && p.expected[3] == 0x4c && p.bytes[3] == 0x44, "the wait goes to the gate's field");
+    }
+}
+
 }  // namespace
 
 int main() {
@@ -818,5 +825,6 @@ int main() {
     ZakarumPriest();
     HighCouncil();
     Summoner();
+    ArrowTrap();
     return g_failed;
 }

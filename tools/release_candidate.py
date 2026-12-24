@@ -1,6 +1,6 @@
 """Build a release candidate from the committed tree into dist/<version>/. It never uploads, tags or publishes.
 
-    python tools/release_candidate.py [--version 0.1.0-rc1]
+    python tools/release_candidate.py [--version 0.1.0-alpha]
 
 Refuses uncommitted changes, a toolkit or PluginSDK off its pin, and any failing build, gate or test. Writes the archive,
 manifest.json (commit, pins, size and SHA-256 of every file) and SHA256SUMS. See docs/release-candidate.md.
@@ -116,7 +116,7 @@ def main(argv=None) -> int:
     parser.add_argument("--version", default=json.loads((ROOT / "mod.json").read_text("utf-8"))["version"])
     version = parser.parse_args(argv).version
     if not re.fullmatch(r"\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?", version):
-        parser.error(f"version {version!r} is not like 0.1.0 or 0.1.0-rc1")
+        parser.error(f"version {version!r} is not like 0.1.0 or 0.1.0-alpha")
     try:
         toolkit = find_toolkit(ROOT, strict=True)
         committed(toolkit)  # its pin is checked above

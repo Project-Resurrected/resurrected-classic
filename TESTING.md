@@ -46,7 +46,7 @@ A slot on another drive must be reached through a junction on the drive the conf
 
 classic-rules parts `monresist`, `monelem`, `monplayers`, `noplayers`, `partyexp`, `lowexp`, `corpseexp`. Not run in game yet. Each
 one is off when its word is in classic-rules-off.txt. A tester alone leaves `noplayers` out and types `/players 8`; that
-raises the count, not the party. Levels, life and experience are the 1.06b cells only once the monster tables are ported.
+raises the count, not the party.
 
 | Check | Expected | With the part off |
 | --- | --- | --- |
@@ -56,7 +56,7 @@ raises the count, not the party. Levels, life and experience are the 1.06b cells
 | Fire on Andariel (fire resist -50) under a Lower Resist of more than 50 | 150% plus the curse's percent, so over 200% | 200% |
 | Lower Resist on it | The full reduction counts from 100 | A fifth counts |
 | Skeleton level in Normal, Nightmare, Hell | 2, 27, 52 (table port, no hook) | - |
-| Hit by a monster with an elemental attack, after the table port | Elemental damage taken | None |
+| Hit by a monster with an elemental attack | Elemental damage taken | None |
 | Hell Skeleton life at 1, 2, 8 players | 321-445, 642-890, 2568-3560 | 50% more for each player |
 | Hell Skeleton experience stat at 1, 2, 8 players | 2442, about 4078, about 13846 | 50% more for each player |
 | Valkyrie or golem, summoned at 8 players | Eight times its life at 1 player; a mercenary's life does not change | No change |
@@ -75,7 +75,7 @@ the control run with the word set must show D2R's behaviour. Two players are nee
 
 | Part (off word) | Steps | Expected | Control |
 | --- | --- | --- | --- |
-| Hire level (`merclevel`) | Read the hire list at Kashya, Greiz and Asheara with a level 40 character, Normal | Levels start at the hireling row's Level and spread by its HiringMaxLevelDifference: 3 to 7, 9 to 13 and 15 to 19 with D2R's table; once #11's hireling table is merged, 3 to 10, 9 to 17 and 15 to 26, plus 25 in Nightmare and 40 in Hell | 35 to 39 |
+| Hire level (`merclevel`) | Read the hire list at Kashya, Greiz and Asheara with a level 40 character, Normal | Levels start at the hireling row's Level and spread by its HiringMaxLevelDifference: 3 to 10, 9 to 17 and 15 to 26, plus 25 in Nightmare and 40 in Hell | 35 to 39 |
 | Mercenary growth (`merclevel`) | Hire below your level, let it kill until you gain a level | Kills give it no experience. When you gain a level it gains one, 10 life and full life, and "I feel much stronger now" shows over its head. At your level: nothing | It levels from its own kills |
 | Mercenary after a reload (`merclevel`) | Save and exit after it gained a level, enter again | It is back at the level it was hired at | - |
 | Cow lock (`cowlock`) | Finish Terror's End, open the cow level, kill the Cow King, make a new game in the same difficulty, use the cube again | The portal does not open and the character says so; it still opens in another difficulty | It opens |
@@ -153,3 +153,25 @@ what D2R does then. Unit tests: plugin/tests/combat_test.cpp and sequences_test.
 | sequences | The skills above in both graphics modes | No jump in the animation; count the stabs HD draws for Jab | HD draws three stabs |
 | absorborder | Energy Shield, 75% fire resistance, one fire hit | Mana pays for a share of the resisted hit | About four times the mana |
 | (all) | Host and guest over TCP/IP, attack and cast with 100% speed on both; the guest uses Jab, Frenzy and Lightning | Both see the same animation speed and the hits on the same frame | - |
+
+## Monsters, drops and mercenaries (#11)
+
+Not run in game yet. merge/tests/test_monsters.py compares life, defence, attack rating, damage and experience of all 410 monsters
+in the three difficulties with 1.06b. Needs the hooks of #12 (`monelem`), #14 and #16 and the missile damage of #8: without
+`monelem` a monster's melee deals no elemental damage, without #8 archers, skeleton mages and wisps deal none or D2R's.
+
+| Check | How | Expected |
+| --- | --- | --- |
+| Life and experience | Kill Zombies in the Blood Moor, level 1 | 5 to 9 life, 33 experience before the level difference |
+| Boss life | Andariel in Normal, Diablo in Hell | 666; about 37,650 (1.06b 37,663) |
+| Elites | A champion, a unique and its minions in one area | 4, 8 and 2 times the life of the plain monster, in every difficulty |
+| Elite packs | Clear the Cold Plains in Normal and Hell | As many packs in Hell as in Normal |
+| Plain drops | 100 Zombies alone, no magic find | About 20 drop something |
+| Elite drops | Ten uniques in Act 1 to 3 | Always one magic item and one healing potion, never rare, set or unique |
+| Boss drops | Andariel, first and later kills | Two magic items and a healing potion every time (a third item when the first cannot be magic) |
+| Experience | Level 76, 81, 86, 91 | A half, third, quarter and fifth of the plain amount |
+| Leech | Life leech on skeletons, Hell | The same share as in Normal |
+| Chill | Cold hit on any monster, Hell | Half speed; a quarter of the Normal duration |
+| Hire list | Kashya, Greiz, Asheara, Normal | Levels 3 to 10, 9 to 17, 15 to 26; life 30 to 58, 120 to 184, 240 to 405; no auras. Greiz: plain, Jab Attack or Poison Resistant |
+| Warped Fallen | Durance of Hate 1 and 2 | They appear, in groups |
+| Creation | A new Classic character enters each act in the three difficulties | No error about a table or treasure class |

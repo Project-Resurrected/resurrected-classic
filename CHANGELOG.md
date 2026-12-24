@@ -18,3 +18,4 @@
 - 1.06b combat rules: full speed bonuses, attack rating, dual wield, block, crushing blow, open wounds, Cold Mastery,
   Conviction, Whirlwind's attack rate, the block animation, and Energy Shield and Bone Armor after resistances.
 - Jab strikes twice, and Jab, Impale, Double Swing, Frenzy, Lightning, Chain Lightning and Leap Attack keep 1.06b's frames.
+- Monsters, champions, uniques, act bosses, their drops, experience above level 75 and mercenaries from 1.06b.

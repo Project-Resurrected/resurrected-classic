@@ -92,6 +92,22 @@ class MergeTests(unittest.TestCase):
         cell = "ln12+skill('Stun'.blvl)*par8+skill('Golem Mastery'.lvl)"
         self.assertEqual(skills.no_synergy("calc1")({}, {"calc1": cell}), "ln12+0*par8+skill('Golem Mastery'.lvl)")
 
+    def test_area_radius(self):
+        def covered(square):
+            return {(x, y) for x in range(-90, 91) for y in range(-90, 91) if x * x + y * y <= square}
+
+        for old in (*range(1, 16), 20, 35, 49):  # 49: a level 20 aura
+            wanted, ours = covered(3 * old * old), int(eval(skills.area(str(old)).replace("/", "//")))
+            best = min(len(wanted ^ covered(r * r)) for r in range(1, 90))
+            self.assertEqual(len(wanted ^ covered(ours * ours)), best, old)
+        d2r = {"aurarangecalc": "ln12", "desccalca1": "ln12*2", "desccalcb1": "3", "desccalca2": "ln34", "desccalcb2": ""}
+        might, inferno = {"id": "98"}, {"id": "41"}
+        self.assertEqual(skills.SKILL_COLS["aurarangecalc"](might, d2r), "(ln12*26+7)/15")
+        self.assertEqual(skills.SKILL_COLS["aurarangecalc"](inferno, d2r), "ln12")
+        self.assertEqual([skills.DESC_COLS[c](might, d2r) for c in ("desccalca1", "desccalcb1", "desccalca2")],
+                         ["(ln12*26+7)/15*2", "3", "ln34"])
+        self.assertEqual(skills.DESC_COLS["desccalca1"](inferno, d2r), "ln12*2")
+
     def test_level_growth_in_both_games(self):
         self.assertEqual(skill_damage.bracketed(5, [1, 10, 100, 1000, 10000], 23, skill_damage.BRACKETS), 5 + 7 + 80 + 600 + 1000)
         old = {"id": "7", "hitshift": "8", "mindam": "1", "maxdam": "2", "levdam": "3", "emin": "4", "emax": "5", "elev": "6",

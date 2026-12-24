@@ -52,3 +52,8 @@ Player-visible differences from 1.06b that this mod keeps on purpose.
 | Mummy sarcophagi (monster AI) | Look for a target every 20 frames | Every 25 | D2R's own think; the mummies come at 1.06b's pace of 125 frames |
 | Crow nests (monster AI) | Look for a target every 20 frames | Every 25, or 20 to 29 when no bird can come out | D2R's own think; the birds come at 1.06b's pace of 100 frames |
 | Corpse, crate or stash whose list gives the item 1.06b does not have (1 time in 26 to 30) | Stays closed and can be tried again | Opens empty | D2R opens it whatever falls |
+| Radius in the skill panels | Two thirds of the table radius in yards (D2Client 0x6fbb71e0), less than the skill reaches | What the skill reaches | The panel should not understate the area; 1.06b's search reaches 1.73 times its radius |
+| Areas across a room border | A room that the plain radius does not touch is skipped, so the outer part of the area can be cut off there (D2Common 0x6fdd46f0) | The full circle | D2R picks rooms with the full radius |
+| Corpse Explosion, levels where the radius is odd | Two blasts a step apart, half physical and half fire (D2Game 0x6fd41730) | Two blasts of about the middle radius | D2R halves one cell |
+| Taunt without a target | Finds the nearest monster up to 34 subtiles away (D2Game 0x6fd44020) | Up to 20 | Fixed number in D2R's code |
+| Fetish Shaman's aura | Reaches 21 to 35 subtiles at levels 1 to 5 (D2Game 0x6fd3f770) | 24 to 32 | D2R's code adds 2 a level |

@@ -19,5 +19,17 @@ int main() {
     std::memcpy(&jump, SplitCode + sizeof(SplitCode) - 4, 4);
     check(SplitRva + sizeof(SplitCode) + jump == SplitEnd, "the jump goes to the end of the split");
     check(SplitCode[SplitAddress - 2] == 0x48 && SplitCode[SplitAddress - 1] == 0xb8, "the address follows mov rax");
+
+    const byte_patch::Patch& type = Patches[1];
+    const byte_patch::Patch& dead = Patches[2];
+    int32_t call = 0, out = 0, stockOut = 0;
+    std::memcpy(&call, type.bytes + 8, 4);
+    std::memcpy(&out, dead.bytes + 5, 4);
+    std::memcpy(&stockOut, dead.expected + 5, 4);
+    check(type.rva + type.size == dead.rva, "the two halves of the killer check meet");
+    check(type.rva + 12 + call == 0x34c2c0, "the second call asks whether the killer is dead");
+    check(type.rva + 4 + type.bytes[3] == dead.rva + 4 && dead.bytes[4] == 0xe9, "another unit type leaves");
+    check(dead.rva + 4 + dead.bytes[3] == 0x44a404, "a living killer goes on");
+    check(out == stockOut && dead.rva + 9 + out == 0x44a709, "a dead killer leaves");
     return failed;
 }

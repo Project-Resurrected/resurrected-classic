@@ -1,8 +1,9 @@
 // monresist: no monster is immune, and no resist stops falling at -100.
 //
 // 1.06b D2Game 0x6fd1be60 has one cap for every target: 75 plus the "maximum" stat, 95 at most; physical has no maximum
-// and stops at 95. It has no lower limit, and neither has the stat sum (D2Common 0x6fdd0910). Nothing asks for 100: Lower
-// Resist (0x6fd43250) takes its full amount off any monster.
+// and stops at 95. The one exception, physical 99 for the Itchies class (0x6fd1c026), is not ported: docs/deviations.md.
+// It has no lower limit, and neither has the stat sum (D2Common 0x6fdd0910). Nothing asks for 100: Lower Resist
+// (0x6fd43250) takes its full amount off any monster.
 // D2R's resist step 0x4523e0 caps players only, and three more places treat a monster at 100 as immune. With the cap on,
 // physical takes the value part drcap writes at 0x4524d0 (95); with drcap off a monster's physical resist stops at 50.
 //

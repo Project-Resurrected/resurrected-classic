@@ -2,9 +2,11 @@
 //
 // 1.06b D2Game 0x6fcd3280: life = life * n, experience = experience + (n - 1) * experience / 3 * 2. n is every living
 // player in the game (0x6fce9920), and the init asks nothing about the monster, so summoned allies get the life too.
-// A mercenary does not: 0x6fcf9000 sets its life afterwards.
+// A mercenary does not: 0x6fcd3d4e sets its life afterwards. Valkyries, golems and skeletons keep it: their skills add to
+// the life they have (0x6fd39ab3, 0x6fd41ba4, 0x6fd424d3), as in D2R (0x55ef80). A revived monster keeps it too: Revive
+// starts from the corpse's own maximum life (0x6fd421a9).
 // D2R 0x542f40 reads whole percents for 1 to 8 players from two tables (50 for each player in both), and counts one player
-// for a monster whose monstats Align is not 0.
+// for a monster whose monstats Align is not 0. Its Revive 0x55e7e0 rolls a new life for one player.
 #include "byte_patch.h"
 
 namespace monster_players {
@@ -33,6 +35,11 @@ constexpr byte_patch::Patch Patches[] = {
     // cmp byte [rax+87h],0 (Align) / mov [rsp+60h],rsi / jne to "one player" -> nop nop
     {0x543018, "allies", 14, {0x80, 0xb8, 0x87, 0x00, 0x00, 0x00, 0x00, 0x48, 0x89, 0x74, 0x24, 0x60, 0x75, 0x72},
      {0x80, 0xb8, 0x87, 0x00, 0x00, 0x00, 0x00, 0x48, 0x89, 0x74, 0x24, 0x60, 0x90, 0x90}},
+    // Revive: the start of the new life roll -> xor r8d,r8d / lea edx,[r8+7] / call 0x2f48c0 (base stat, the monster is in
+    // rcx) / mov ebx,eax / jmp 0x55e9f8, which sets the current life from ebx. The maximum stays as it was.
+    {0x55e9c6, "revive", 16,
+     {0x2b, 0x5c, 0x24, 0x50, 0xe8, 0x11, 0xb8, 0xde, 0xff, 0x48, 0x8b, 0xc8, 0x8d, 0x53, 0x01, 0xe8},
+     {0x45, 0x33, 0xc0, 0x41, 0x8d, 0x50, 0x07, 0xe8, 0xee, 0x5e, 0xd9, 0xff, 0x8b, 0xd8, 0xeb, 0x22}},
 };
 
 }  // namespace monster_players

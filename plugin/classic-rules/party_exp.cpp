@@ -3,8 +3,12 @@
 //
 // 1.06b D2Game 0x6fd1e900: each = experience / (sum of the levels), at least 1; a member gets each * level (0x6fd1ecd0),
 // the killer a tenth more; the level difference then counts for each one (0x6fd1eb00). Members are picked by area alone
-// (0x6fd18720).
-// D2R 0x44a3b0 does the same except for a range of 80 (0x44fd50), 89/256 more for each extra member and no killer share.
+// (0x6fd18720). A kill by a dead player or monster, such as poison that outlives its player, gives nobody experience
+// (0x6fd1e944, 0x6fd1e92d).
+// D2R 0x44a3b0 does the same except for a range of 80 (0x44fd50), 89/256 more for each extra member, no killer share, and
+// no check for a dead killer: alone or with one living member in range, the dead player gets it all (0x44a602).
+//
+// Not ported: a living minion's kill while its owner is dead. 1.06b pays the dead owner a share on top of the others'.
 #include "byte_patch.h"
 #include "d2r.h"
 
@@ -32,6 +36,13 @@ static_assert(offsetof(Members, level) == 0x48 && offsetof(Members, count) == 0x
 constexpr byte_patch::Patch Patches[] = {
     // cmp ebx,80 * 80 / ja out -> nop nop
     {0x44fe79, "range", 8, {0x81, 0xfb, 0x00, 0x19, 0x00, 0x00, 0x77, 0x50}, {0x81, 0xfb, 0x00, 0x19, 0x00, 0x00, 0x90, 0x90}},
+    // The killer's unit type is asked twice, for 0 and for 1. Now once, and 0x34c2c0 (dead) takes the second call:
+    // test eax,eax / je on / mov rcx,rdi / call 0x34b9d0 -> dec eax / jg out / mov rcx,rdi / call 0x34c2c0
+    {0x44a3ef, "killer type", 12, {0x85, 0xc0, 0x74, 0x11, 0x48, 0x8b, 0xcf, 0xe8, 0xd5, 0x15, 0xf0, 0xff},
+     {0xff, 0xc8, 0x7f, 0x0c, 0x48, 0x8b, 0xcf, 0xe8, 0xc5, 0x1e, 0xf0, 0xff}},
+    // cmp eax,1 / jne 0x44a709 -> test eax,eax / je on / out: jmp 0x44a709
+    {0x44a3fb, "dead killer", 9, {0x83, 0xf8, 0x01, 0x0f, 0x85, 0x05, 0x03, 0x00, 0x00},
+     {0x85, 0xc0, 0x74, 0x05, 0xe9, 0x05, 0x03, 0x00, 0x00}},
 };
 
 // The split for two members or more, 0x44a62e to 0x44a6e1: its first bytes become a call to Split and a jump to the end.
@@ -98,9 +109,10 @@ void InstallPartyExp(const D2RL::PluginContext* context, char* report, size_t si
     const auto split = reinterpret_cast<uint64_t>(&Split);
     std::memcpy(code + SplitAddress, &split, sizeof(split));
     if (!context->PatchBytes(SplitRva, SplitExpected, sizeof(SplitExpected), code, sizeof(code))) {
-        std::snprintf(report, size, "failed: 0x%llx (party split) could not be written; the range stays off",
+        std::snprintf(report, size, "failed: 0x%llx (party split) could not be written; the other changes stay",
                       static_cast<unsigned long long>(SplitRva));
         return;
     }
-    std::snprintf(report, size, "on: party experience by level in the same area, no party bonus, killer +10%%");
+    std::snprintf(report, size,
+                  "on: party experience by level in the same area, no party bonus, killer +10%%, none for a dead killer");
 }

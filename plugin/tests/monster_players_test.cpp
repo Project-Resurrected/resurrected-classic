@@ -1,6 +1,8 @@
 // monplayers: 1.06b's life and experience for 1 to 8 players, and the bytes that carry them.
 #include "monster_players.cpp"
 
+#include <cstring>
+
 int main() {
     using namespace monster_players;
     int failed = 0;
@@ -23,5 +25,12 @@ int main() {
     check(life.rva == 0x1d3d4a8 + 24 && life.size == 12, "slot 6 of the life table");
     check(life.expected[0] == 250 && life.expected[4] == 44 && life.expected[5] == 1, "D2R's values are expected");
     check(life.bytes[0] == 0xf4 && life.bytes[1] == 1 && life.bytes[8] == 0xbc && life.bytes[9] == 2, "little-endian values");
+
+    const byte_patch::Patch& revive = Patches[5];
+    int32_t call = 0;
+    std::memcpy(&call, revive.bytes + 8, 4);
+    check(revive.rva == 0x55e9c6 && revive.rva + 12 + call == 0x2f48c0, "revive reads the base stat");
+    check(revive.bytes[6] == 7, "of the maximum life");
+    check(revive.rva + 16 + revive.bytes[15] == 0x55e9f8, "and goes on where the current life is set");
     return failed;
 }

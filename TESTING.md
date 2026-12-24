@@ -37,8 +37,10 @@ raises the count, not the party. Levels, life and experience are the 1.06b cells
 | Hell Skeleton life at 1, 2, 8 players | 321-445, 642-890, 2568-3560 | 50% more for each player |
 | Hell Skeleton experience stat at 1, 2, 8 players | 2442, about 4078, about 13846 | 50% more for each player |
 | Valkyrie or golem, summoned at 8 players | Eight times its life at 1 player; a mercenary's life does not change | No change |
+| Revive a Hell Skeleton killed at 8 players, at its level or above | 2568-3560 life before the skill's bonus | 321-445 |
 | `/players 8` | No message; the next monsters have life for the real player count | Message, more life |
 | Two level 40 characters in a party, two screens apart in one area, kill a level 35 to 40 monster | Killer 55%, the other 50% of its experience | Killer 100%, the other nothing |
 | The same in two areas | The killer gets 100% | - |
+| Poison a monster, die, and let the poison kill it | Nobody gets experience | The dead player gets it |
 | A level 10 character alone kills a monster of level 20 or more | 5% of its experience | 2% |
 | Die in Nightmare, pick up the corpse | Experience does not change | 75% of the loss returns |

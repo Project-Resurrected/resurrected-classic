@@ -7,3 +7,5 @@ still plays like D2R's Classic mode; what is not ported yet is not a deviation a
 | --- | --- | --- | --- |
 | Horadric Cube | Accepts extra items and destroys them | Exact recipes only | Owner decision: it can eat a player's items |
 | Experience for each extra player | Two thirds of the monster's, exact | The nearest whole percent (67, 133, 200, ...) | D2R's table holds whole percents; the total is within 0.2% |
+| Physical resist of the Itchies class (swarms) | Caps at 99 percent | Caps at 95 percent, like every monster | Needs a hook of its own; only a swarm with a bonus such as Stone Skin goes past 95 |
+| A minion kills while its owner is dead | The dead owner gets a share on top of the living members' | D2R's split: nothing for the owner beside two or more living members in the area, all of it beside one | Paying a dead player looks like an oversight |

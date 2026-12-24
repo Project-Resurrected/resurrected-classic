@@ -55,6 +55,16 @@ class MergeTests(unittest.TestCase):
         with self.assertRaises(KeyError):
             merge_106b.convert(RULE, src, d2r())
 
+    def test_two_classic_rows_for_one_key_stop_the_merge(self):
+        twice = d2r()
+        twice.rows.append(list(twice.rows[1]))
+        with self.assertRaisesRegex(ValueError, "two Classic rows"):
+            merge_106b.convert(RULE, source(), twice)
+
+    def test_a_reference_row_wider_than_its_header_is_refused(self):
+        with self.assertRaisesRegex(reference.BaselineError, "more cells"):
+            reference.clean(Table.parse("t", "name\tcode\nAxe\taxe\tx\n"))
+
     def test_damage_pairs(self):
         src = {"2handed": "1", "mindam": "2", "2handmindam": "8"}
         self.assertEqual(one_hand("mindam")(src, {"1or2handed": "1"}), "2")

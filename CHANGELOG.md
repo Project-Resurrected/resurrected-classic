@@ -7,4 +7,5 @@
 - Weapon damage and reach from 1.06b. Base items have no level requirement.
 - 1.06b combat rules: full speed bonuses, attack rating, dual wield, block, crushing blow, open wounds, Cold Mastery, and
   Energy Shield and Bone Armor after resistances.
-
+- New characters are Classic characters of the five classes only, in both graphics modes.
+- Physical resistance caps at 95 percent, as in 1.06b.

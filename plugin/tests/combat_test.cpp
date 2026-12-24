@@ -1,8 +1,9 @@
-// The 1.06b combat formulas and the open wounds patch encoding.
+// The 1.06b combat formulas and the block branch patch.
 #include "attack_rating.cpp"
+#include "block_lock.cpp"
 #include "cold_mastery.cpp"
-#include "crushing_blow.cpp"
-#include "open_wounds.cpp"
+#include "conviction.cpp"
+#include "melee_hit.cpp"
 
 namespace {
 int g_failed = 0;
@@ -27,30 +28,43 @@ int main() {
     Check(cold_mastery::Apply(50, 85) == 8, "level 20: 50 -> 8");
     Check(cold_mastery::Apply(100, 23) == 77, "100 is not immune to it");
     Check(cold_mastery::Apply(0, 85) == 0 && cold_mastery::Apply(-30, 85) == -30, "0 and below stay");
+    Check(cold_mastery::Apply(-120, 85) == -120, "also below D2R's old floor of -100 (part monresist)");
     Check(cold_mastery::Apply(75, 0) == 75, "no Cold Mastery");
 
-    Check(crushing_blow::Applies(0, 1, false), "a player's melee hit on a monster");
-    Check(!crushing_blow::Applies(0, 1, true), "not a missile");
-    Check(!crushing_blow::Applies(0, 0, false) && !crushing_blow::Applies(1, 1, false), "not players, not by monsters");
-    Check(crushing_blow::LifeLeft(1001 * 256) == 1001 * 128, "half of the life is left");
+    // Conviction alone, level 1 (26%) and 20 (57%), then with Lower Resist's flat 70. Each pulse reads the resistance
+    // without the aura, so the order of the two only matters until the next pulse.
+    const auto withAura = [](int32_t resist, int32_t percent) { return resist + conviction::Change(resist, percent); };
+    Check(withAura(50, 26) == 37 && withAura(50, 57) == 22, "50 -> 37, 22");
+    Check(withAura(100, 57) == 43 && withAura(0, 57) == 0, "100 is not spared, 0 stays");
+    for (int32_t resist = 0; resist <= 200; ++resist) {
+        Check(withAura(resist, 65) >= 0, "never below 0 alone");
+    }
+    Check(withAura(50 - 70, 57) == -9, "Lower Resist first: -20 -> -9");
+    Check(withAura(50, 57) - 70 == -48, "Conviction first, until its next pulse: 22 -> -48");
+    Check(withAura(100 - 70, 57) == 13, "Lower Resist first: 30 -> 13");
+
+    Check(melee_hit::Raises(0, 0x01) && melee_hit::Raises(0, 0x05), "a melee hit that landed");
+    Check(!melee_hit::Raises(1, 0x01) && !melee_hit::Raises(0, 0x10) && !melee_hit::Raises(0, 0x21), "missile, block, no events");
+    Check(melee_hit::LifeLeft(1001 * 256) == 1001 * 128, "half of the life is left");
+    Check(melee_hit::WoundFrames(1) == 102 && melee_hit::WoundFrames(30) == 160, "100 + 2 x level frames");
 
     Check(elite::BossClass(156) && elite::BossClass(243) && elite::BossClass(288) && elite::BossClass(402), "bosses");
     Check(!elite::BossClass(250) && !elite::BossClass(289) && !elite::BossClass(0), "the Summoner is not in 1.06b's list");
 
-    Check(open_wounds::Frames(1) == 102 && open_wounds::Frames(30) == 160, "100 + 2 x level frames");
-    uint8_t code[open_wounds::PatchSize];
-    open_wounds::BuildPatch(code);
-    const auto target = [&code](size_t at) {
+    Check(!block_lock::HardEnough(0, 60 * 256), "a blocked melee hit carries no damage");
+    Check(!block_lock::HardEnough(5 * 256, 60 * 256) && block_lock::HardEnough(5 * 256 + 1, 60 * 256), "over a twelfth of 60");
+    Check(block_lock::ModeAllows(7, 3, 0) && block_lock::ModeAllows(10, 1, 36), "may cut an attack or a cast short");
+    Check(!block_lock::ModeAllows(0xc, 3, 0) && !block_lock::ModeAllows(0x12, 4, 151), "not a kick or a sequence");
+    Check(block_lock::ModeAllows(0x12, 1, 41), "but Inferno");
+    Check(!block_lock::ModeAllows(0xd, 0, 0) && block_lock::ModeAllows(0xd, 4, 0), "not an Amazon's skill 1");
+    const byte_patch::Patch patch = block_lock::BuildPatch(&g_failed);
+    const auto target = [&patch](size_t at) {
         int32_t displacement = 0;
-        std::memcpy(&displacement, code + at, sizeof(displacement));
-        return open_wounds::CurveRva + at + 4 + displacement;
+        std::memcpy(&displacement, patch.bytes + at, sizeof(displacement));
+        return patch.rva + at + 4 + displacement;
     };
-    Check(target(13) == open_wounds::SlotRva, "the call reads the slot");
-    Check(target(23) == open_wounds::LeaveRva, "no wound leaves");
-    Check(target(40) == open_wounds::BlockRva, "the timed stat's fields");
-    Check(target(59) == open_wounds::ResumeRva, "the jump back");
-    int32_t amount = 0;
-    std::memcpy(&amount, code + 54, sizeof(amount));
-    Check(code[53] == 0xbb && amount == -20, "20 regeneration less");
+    const void* called = nullptr;
+    std::memcpy(&called, patch.bytes + 8, sizeof(called));
+    Check(called == &g_failed && target(22) == block_lock::LeaveRva && target(27) == block_lock::StartRva, "the call and both exits");
     return g_failed;
 }

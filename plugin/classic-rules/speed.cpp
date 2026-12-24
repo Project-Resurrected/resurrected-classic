@@ -1,11 +1,12 @@
 // speed: speed bonuses add in full, as in 1.06b.
 //
 // 1.06b D2Common 0x6fdd6aa0 sets a unit's animation rate from the plain sum of its speed stats (0x6fdd7090): cast 100 + sum,
-// hit recovery 50 + sum, block 50 or 100 + sum, attack weapon speed + sum with a floor of 15. It has no diminishing returns,
-// no upper cap and no penalty for sequence skills (Jab, Impale, Double Swing, Frenzy...).
-// D2R 0x350b40 turns a bonus of x into 120x / (120 + x), 150 for walking (0x3516c0), caps attacks and casts at 175 and takes
-// 30 off a sequence. 0x7fff is the cap D2R's own code puts on the result.
-// Whirlwind's hit timer (0x56ac00) has its own copy of the formula and keeps it: 1.06b's Whirlwind is not read yet.
+// hit recovery 50 + sum, block 50 or 100 + sum, attack weapon speed + sum with a floor of 15. It has no diminishing returns
+// and no upper cap. A sequence (Jab, Impale, Double Swing, Frenzy, Whirlwind...) does not use that rate: it always plays one
+// frame each game frame (step 0x100, set in 0x6fdd6060 and 0x6fdd6780, added in 0x6fdd6890).
+// D2R 0x350b40 turns a bonus of x into 120x / (120 + x), 150 for walking (0x3516c0), caps attacks and casts at 175 (0x7fff
+// is the cap its own code puts on the result), and plays a sequence at the weapon's rate less 30. At a rate of 100 a D2R
+// sequence plays one frame each game frame too.
 #include "byte_patch.h"
 
 namespace {
@@ -20,9 +21,9 @@ constexpr byte_patch::Patch Patches[] = {
     // test cl,cl / mov eax,175 -> 0x7fff / mov edx,250 (wereforms) -> 0x7fff / cmovne eax,edx
     {0x35145e, "attack cap", 15, {0x84, 0xc9, 0xb8, 0xaf, 0x00, 0x00, 0x00, 0xba, 0xfa, 0x00, 0x00, 0x00, 0x0f, 0x45, 0xc2},
      {0x84, 0xc9, 0xb8, 0xff, 0x7f, 0x00, 0x00, 0xba, 0xff, 0x7f, 0x00, 0x00, 0x0f, 0x45, 0xc2}},
-    // cmp dword [rsi+0xc],18 / jne / sub r15d,30 -> nop
-    {0x351431, "sequence penalty", 10, {0x83, 0x7e, 0x0c, 0x12, 0x75, 0x04, 0x41, 0x83, 0xef, 0x1e},
-     {0x83, 0x7e, 0x0c, 0x12, 0x75, 0x04, 0x0f, 0x1f, 0x40, 0x00}},
+    // cmp dword [rsi+0xc],18 / jne / sub r15d,30 -> push 100 / pop r15
+    {0x351431, "sequence rate", 10, {0x83, 0x7e, 0x0c, 0x12, 0x75, 0x04, 0x41, 0x83, 0xef, 0x1e},
+     {0x83, 0x7e, 0x0c, 0x12, 0x75, 0x04, 0x6a, 0x64, 0x41, 0x5f}},
 };
 
 }  // namespace

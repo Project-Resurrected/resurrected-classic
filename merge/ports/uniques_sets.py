@@ -4,6 +4,7 @@
 set (D2Common 0x6fdb9cb0, case 4). There is no bonus for a part of a set (0x6fdc11d0).
 """
 from modkit.tsv import Table
+from prices import Prices
 from properties import mod
 from reference import d2r_table
 from rules import CODING, NOT_ITEMS, ROW, Rule, absent, always, port, requirement
@@ -37,14 +38,16 @@ def set_items(reference) -> Table:
     bases = [[row[f"item{n}"] for n in range(1, int(row["numitems"]) + 1)] for row in sets]
     d2r = d2r_table("setitems")
     order = [d2r.get(row, "item") for row in d2r.records()]
+    prices = Prices(reference)
     rows = []
     for number, row in enumerate(sets):
         theirs = order[len(rows):len(rows) + len(bases[number])]
         for base in theirs:
             item = bases[number].index(base)
             gap = next(g for g in range(1, len(sets) + 1) if base in bases[(number + g) % len(sets)])
-            rows.append([base, row["level"], str(gap), *slots(row, range(2 * item + 1, 2 * item + 3))])
-    return Table("setitems", ["item", "level", "gap", *header(2)], rows)
+            mods = slots(row, range(2 * item + 1, 2 * item + 3))
+            rows.append([base, row["level"], str(gap), prices.add(base, [mods[:3], mods[3:]], unique=False), *mods])
+    return Table("setitems", ["item", "level", "gap", "price", *header(2)], rows)
 
 
 def set_bonuses(reference) -> Table:
@@ -59,9 +62,13 @@ def unique_items(reference) -> Table:
     """The mods past `nummods` are never applied (0x6fdb9cb0): SuperKhalimFlail lists six and counts five."""
     table = reference.table("uniqueitems")
     names = [column.lower() for column in table.header]
+    prices = Prices(reference)
     for row in table.records():
         for n in range(int(row[names.index("nummods")]) + 1, 11):
             row[names.index(f"itemmod{n}code")] = ""
+        row.append(prices.add(row[names.index("code")], [
+            [row[names.index(f"itemmod{n}{part}")] for part in ("code", "min", "max")] for n in range(1, 11)], unique=True))
+    table.header.append("price")
     return table
 
 
@@ -73,11 +80,6 @@ for n in range(1, 9):
 ITEM_MODS = mod("mod1", ("prop1", "par1", "min1", "max1")) | mod("mod2", ("prop2", "par2", "min2", "max2"))
 
 
-# D2R adds 5,000 gold for a unique item, 2,500 or 5,000 for a set item. 1.06b prices both by their properties alone, as it
-# does a magic item (D2Common 0x6fdbe190).
-NO_SURCHARGE = {"cost mult": always("0"), "cost add": always("0")}
-
-
 def empty(*names: str) -> dict:
     return {name: absent for name in names}
 
@@ -86,12 +88,13 @@ port({
     "uniqueitems": Rule(
         key=("name", "index"),
         source=unique_items,
-        cols=UNIQUE_MODS | NO_SURCHARGE | empty(*(f"{part}{n}" for n in (11, 12) for part in ("prop", "par", "min", "max"))) | {
+        cols=UNIQUE_MODS | empty(*(f"{part}{n}" for n in (11, 12) for part in ("prop", "par", "min", "max"))) | {
             "code": "code", "diablocloneweight": absent, "lvl": ANY_LEVEL,
             "lvl req": absent,  # 0x6fdbd2c0 takes no level from the unique itself, only from + skills and exceptional bases
             # 1.06b has no switch for a row (loader 0x6fd8d590). It takes the first unique of a base that this game has
             # not dropped yet; until a hook does that, the rings and amulets are equally likely.
             "spawnable": always("1"), "rarity": always("1"),
+            "cost mult": always("0"), "cost add": "price",
         },
         kept={"itemmod*": TAKEN, "nummods": TAKEN, "name": D2R_NAME, "type": NOT_ITEMS,
               "transform": CODING, "transformcolor": CODING, "invtransform": CODING,
@@ -105,10 +108,11 @@ port({
     "setitems": Rule(
         key=(ROW, ROW),
         source=set_items,
-        cols=ITEM_MODS | NO_SURCHARGE | empty("add func", *(f"{part}{n}" for n in range(3, 10) for part in ("prop", "par", "min", "max")),
+        cols=ITEM_MODS | empty("add func", *(f"{part}{n}" for n in range(3, 10) for part in ("prop", "par", "min", "max")),
                                *(f"a{part}{n}{half}" for n in range(1, 6) for half in "ab"
                                  for part in ("prop", "par", "min", "max"))) | {
             "item": "item", "lvl": ANY_LEVEL, "lvl req": requirement("level"), "rarity": "gap",
+            "cost mult": always("0"), "cost add": "price",
         },
         kept={"mod*": TAKEN, "level": TAKEN},
         new={"index": D2R_NAME, "set": CODING, "spawnable": CODING,

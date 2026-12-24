@@ -6,6 +6,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import merge_106b
+from prices import Prices
 from properties import PROPERTY, mod
 from reference import BaselineError, Reference, d2r_table
 from rules import RULES, load, requirement
@@ -181,6 +182,44 @@ class PatchTests(unittest.TestCase):
             for end in ("min", "max"):
                 row = patched("021-throw-damage.json", "itemstatcost", f"item_{end}damage_percent", bank)
                 self.assertEqual([row[f"op stat{n}"] for n in (1, 2, 3)], [f"{end}damage", f"secondary_{end}damage", ""])
+
+
+@unittest.skipUnless(REFERENCE, "needs the 1.06b reference and D2R's tables")
+class PriceTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.prices = Prices(REFERENCE)
+        cls.items = []  # name, base, mods, unique, cost add
+        for row in dicts(merge_106b.source_table("uniqueitems", REFERENCE)):
+            mods = [[row[f"itemmod{n}{part}"] for part in ("code", "min", "max")] for n in range(1, 11)]
+            cls.items.append((row["name"], row["code"], mods, True, int(row["price"])))
+        for name, row in zip(dicts(d2r_table("setitems")), dicts(merge_106b.source_table("setitems", REFERENCE))):
+            mods = [[row[f"mod{n}{part}"] for part in ("code", "min", "max")] for n in (1, 2)]
+            cls.items.append((name["index"], row["item"], mods, False, int(row["price"])))
+        cls.bases = {row["code"]: row for table in ("weapons", "armor", "misc") for row in dicts(build(table))
+                     if row.get("version") in (None, "", "0")}
+
+    def test_worked_by_hand(self):
+        prices = {name: self.prices.both(base, mods, unique)[0] for name, base, mods, unique, _ in self.items}
+        # base + for each stat value * Add + base * Multiply / (4 * Divide)
+        self.assertEqual(prices["Bonesob"], 1670 + 2 * (200 * 25 + 1252) + (40 * 500 + 626) + 2 * (30 * 11 + 626))
+        self.assertEqual(prices["Vidala's Snare"], 2400 + (15 * 9 + 900) + (20 * 11 + 900))
+        # a buckler, 4 to 6 defense: a unique with plain defense starts at 7, plus 40. All of it times 47 / 4
+        self.assertEqual(prices["Pelta Lunata"],
+                         (68 + (40 * 300 + 25) + (10 * 9 + 25) + (2 * 100 + 25) + (10 * 9 + 25)) * 47 // 4)
+
+    def test_every_unique_and_set_item(self):
+        """D2R: cost * defense / most defense, and `cost add` on top. Within 1% or 25 gold at average rolls."""
+        self.assertEqual(len(self.items), 191)
+        for name, base, mods, unique, add in self.items:
+            row = self.bases[base]
+            price, _ = self.prices.both(base, mods, unique)
+            cost, least, most = int(row["cost"] or 0), int(row.get("minac") or 0), int(row.get("maxac") or 0)
+            if least:
+                defense = most + 1 if any(mod[0] == "ar02" for mod in mods) else (least + most) // 2
+                cost = cost * defense // most
+            self.assertGreaterEqual(add, 0, name)
+            self.assertAlmostEqual(cost + add, price, delta=max(25, price // 100), msg=name)
 
 
 class ReasonTests(unittest.TestCase):

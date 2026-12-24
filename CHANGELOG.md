@@ -25,4 +25,5 @@
 - All resistances rolls each of the four separately, and enhanced damage also raises the weapon's own minimum and maximum
   damage by one, as in 1.06b. It no longer raises throw damage.
 - Vendors, prices and the gamble window from 1.06b: vendors pay a quarter of the price, a gamble costs the same at any level.
-- Unique and set items cost what their properties cost, as in 1.06b, without D2R's flat 2,500 or 5,000 gold on top.
+- Unique and set items cost what 1.06b asks for them at average rolls. An item with gems costs twice its base price plus a
+  tenth of each gem, a low-quality item a quarter.

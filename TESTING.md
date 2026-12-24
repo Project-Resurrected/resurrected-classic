@@ -43,6 +43,31 @@ Not run in game yet. Each line names the part's off word in classic-rules-off.tx
 | Raise Skeleton, walk away | The skeletons keep up like the mages (speed 6) once 1.06b's monster speeds are in; without the port they crawl at 3 |
 | `ltngmastery`: the same with less mana than Nova's full cost | It cannot be cast: 1.06b asks for the full cost |
 
+## Area radii (#29)
+
+Not run in game yet. 1.06b reaches 1.73 times the radius in its tables (D2Common 0x6fdd498e), D2R the radius itself, so ours
+are larger. A yard is 1.5 subtiles, and a floor tile is 5. Measure from the centre to the monster's position. 1.06b's own
+panels print the smaller table radius; ours print what the skill reaches, so a longer radius than in 1.06b's panel is right.
+
+| Do | Expected |
+| --- | --- |
+| Fire Ball and Exploding Arrow into a loose group | Hits to 5 subtiles from the blast, 3 before; Fire Ball's panel says 3.3 yards (1.06b's radius is 2) |
+| Freezing Arrow | 9 subtiles, panel 6 yards (1.06b's radius is 3.3) |
+| Immolation Arrow, the blast; the fire on the ground is as before | 5 subtiles |
+| Glacial Spike | 7 subtiles, panel 4.6 yards |
+| Meteor, level 1 | 10 subtiles, panel 6.6 yards |
+| Static Field, level 1 and 5 | 9 and 16 subtiles, panel 6 and 10.6 yards |
+| Thunder Storm, Chain Lightning, Lightning Strike, Lightning Fury | Find targets up to 26, 14, 17 and 26 subtiles away |
+| Corpse Explosion, level 1 and 20 | 7 and 23 subtiles, panel 4.6 and 15.6 yards |
+| Amplify Damage, level 1; Iron Maiden | 5 and 12 subtiles, panel 3.3 and 8 yards |
+| Might and the other party auras, level 1 and 20 | 19 and 85 subtiles, panel 12.6 and 56.6 yards |
+| Holy Fire, Holy Freeze and Holy Shock, level 1 | 10 subtiles, panel 6.6 yards |
+| Fist of the Heavens | Holy bolts seek undead up to 35 subtiles from the target |
+| Leap, level 1 | Knocks back to 7 subtiles from the landing |
+| Oil, Explosive and Fulminating Potion | 3, 5 and 10 subtiles |
+| A Fire Golem dies | 100 damage to monsters up to 10 subtiles away; the first skill port left it without a blast |
+| Vampire fireball beside the player or a pet | Only the one it strikes takes damage; Desert Mage fireballs reach 3 subtiles, vampire meteors 9 at level 1 |
+
 ## Skill tables (#8)
 
 Not run in game yet. merge/table_gate.py compares the damage of every skill and missile, and every mana cost, with 1.06b at

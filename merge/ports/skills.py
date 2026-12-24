@@ -33,6 +33,19 @@ def golem(damage: str = "") -> dict[str, str]:
             **blank("passivestat2", "passivecalc2", "passivestat4", "passivecalc4")}
 
 
+def area(radius: str) -> str:
+    """D2R's radius for a 1.06b one: 1.06b keeps a target at dx2+dy2 <= 3*r2 (D2Common 0x6fdd498e), D2R at r2 (0x3b2b98).
+
+    26/15 is the square root of 3; the result covers the subtiles closest to 1.06b's (test_area_radius).
+    """
+    return f"({radius}*26+7)/15"
+
+
+# skills whose aurarangecalc is the radius of 1.06b's unit search (D2Common ordinal 10396 with its default filter)
+AREA = {"8", "17", "26", "34", "35", "42", "53", "55", "56", "171", "121",
+        "66", "71", "72", "74", "76", "77", "81", "82", "86", "87", "91",  # curses 0x6fd468f0, Corpse Explosion 0x6fd41730
+        "98", "99", "100", "102", "103", "104", "105", "108", "109", "110", "113", "114", "115", "118", "119", "120", "122",
+        "123", "124", "125"}  # auras 0x6fd46ba0
 NO_MAX_RESIST = blank("aurastat2", "aurastatcalc2", "passivestat1", "passivecalc1")
 NO_ATTACK_BONUS = blank("passivestat1", "passivecalc1", "passivestat2", "passivecalc2")
 
@@ -47,6 +60,7 @@ SKILL: dict[str, dict[str, str]] = {
         "aurastatcalc3")},
     "24": {"calc1": "par1"},  # 0x6fd391e0
     "26": {"calc1": "ln34", "calc3": "1"},  # D2R's calc1 is the most arrows, calc3 the fewest
+    "27": {"Param2": "5"},  # the blast, 3 in 1.06b (0x6fccfa20)
     "28": {"calc1": "", "calc3": "100", **blank(  # 0x6fd398f0: the caster's full life, no resistances
         "aurastat1", "aurastatcalc1", "aurastat2", "aurastatcalc2", "aurastat3", "aurastatcalc3", "aurastat4", "aurastatcalc4")},
     "32": {  # 0x6fd399e0
@@ -56,14 +70,16 @@ SKILL: dict[str, dict[str, str]] = {
             "aurastat3", "aurastatcalc3", "aurastat4", "aurastatcalc4", "aurastat5", "aurastatcalc5", "aurastat6", "aurastatcalc6",
             "passivestat2", "passivecalc2", "sumskill1", "sumsk1calc", "sumskill2", "sumsk2calc", "sumskill3", "sumsk3calc",
             "sumskill4", "sumsk4calc", "tohitcalc")},
+    "31": {"Param1": "9"},  # 5 in 1.06b, 0x6fccf2d0
+    "34": {"calc1": area("par1")},  # the first jump, 0x6fd397e0
     # Sorceress
     "38": {"calc1": "ln12"},
     "45": {"ELen": "75", "ELevLen1": "5", "ELevLen2": "5", "ELevLen3": "5"},  # Param1 and Param2, 0x6fccfb20
     "46": blank("passivestat1", "passivecalc1"),
-    "47": {"Param1": "3"},  # the missile's Param1, 0x6fcceee0
+    "47": {"Param1": "5"},  # the missile's Param1, 3 in 1.06b (0x6fcceee0)
     "49": {"seqtrans": "SQ"}, "53": {"seqtrans": "SQ", "calc1": "par2"},  # 0x6fd483e0
     "52": {"Param3": "33"},  # a third for missiles, 0x6fdcf2e0
-    "57": {"Param7": "15"},  # radius, 0x6fd479e0
+    "57": {"Param7": "26"},  # radius, 15 in 1.06b (0x6fd479e0)
     "58": {"calc1": "dm34", "calc2": "par5*4"},  # 0x6fd48820: mana per damage in quarters, D2R's in sixteenths
     "61": {"passivecalc1": "dm12"},
     # 0x6fd47dd0: no limit on heads; 99 is out of reach. Fire Mastery is the caster's only (0x6fd48950).
@@ -91,7 +107,8 @@ SKILL: dict[str, dict[str, str]] = {
                "passivecalc4")},
     "91": {"aurastat5": "magicresist", "aurastatcalc5": "-dm56"},  # 0x6fd43250
     "94": golem("ln34") | {"aurastatcalc2": "100", "sumsk1calc": "min(ln56,20)", **blank(
-        "aurastat3", "aurastatcalc3", "aurastat4", "aurastatcalc4", "srvmissilea", "calc2", "calc3", "calc4")},
+        "aurastat3", "aurastatcalc3", "aurastat4", "aurastatcalc4", "srvmissilea")} | {
+            "calc2": "100", "calc3": "100", "calc4": "10"},  # the death blast's damage and radius, 6 in 1.06b (0x6fcdc1d0)
     "95": {"calc1": "par1", "aurastatcalc1": "100+lvl*skill('Skeleton Mastery'.par2)", "passivestat2": "maxhp",
            "passivecalc2": "lvl*skill('Skeleton Mastery'.par1)*256"},  # 0x6fd42000: Revive's own level
     # Paladin
@@ -125,9 +142,10 @@ SKILL: dict[str, dict[str, str]] = {
     "152": {"Param1": "56", "Param2": "10", "ToHit": "56", "LevToHit": "16"},  # 0x6fd3c050: twice a mastery of base 28
     "155": {"Param3": "1"},
 }
+SKILL["177"] = {"Param4": "22"}  # 10 in 1.06b (0x6fd3f770); both games add 2 a level, 22 is closest over levels 1 to 5
 SKILL["194"] = {"ELen": "150"}  # Diablo's cold: 1.06b's Param2
 # D2R's leaps read their arc from these cells; 1.06b's distances for them are the same or in code
-SKILL["132"], SKILL["143"] = {"Param5": "8"}, {"Param1": "", "Param2": "", "Param5": "12", "Param6": ""}
+SKILL["132"], SKILL["143"] = {"Param5": "8", "calc1": area("ln34")}, {"Param1": "", "Param2": "", "Param5": "12", "Param6": ""}
 
 FORMULAS = ["calc1", "calc2", "calc3", "calc4", "calc5", "auralencalc", "aurarangecalc", "petmax", "tohitcalc",
             *(f"aurastatcalc{i}" for i in range(1, 7)), *(f"passivecalc{i}" for i in range(1, 7)),
@@ -142,6 +160,11 @@ def skill(column: str, otherwise):
 
 def no_synergy(column: str):
     return lambda src, d2r: SYNERGY.sub("0", d2r[column.lower()])
+
+
+def aura_range(src: Row, d2r: Row) -> str:
+    calc = no_synergy("aurarangecalc")(src, d2r)
+    return area(calc) if src["id"] in AREA else calc
 
 
 def param(column: str):
@@ -168,6 +191,7 @@ def spread(column: str, take, count: int = 5) -> dict:
 
 SKILL_COLS = {
     **{c: skill(c, no_synergy(c)) for c in FORMULAS},
+    "aurarangecalc": skill("aurarangecalc", aura_range),
     **{c: skill(c, lambda src, d2r, c=c.lower(): d2r[c]) for c in WIRING},
     **{c: skill(c, param(c.lower())) for c in (f"Param{i}" for i in range(1, 7))},
     **{c: skill(c, lambda src, d2r, c=c.lower(): src[c]) for c in ("ToHit", "LevToHit", "ELen")},
@@ -209,6 +233,11 @@ def missile_element(src: Row, d2r: Row) -> str:
     return d2r["etype"] if number(src["skill"]) or d2r["etype"] == "frze" else ELEMENT[src["etype"]]
 
 
+def blast(src: Row, d2r: Row) -> str:
+    """Potions, Desert Mage fireballs and hell meteors: 1.06b's radius is the missile's Param1 (0x6fccf0e0, 0x6fcceee0, 0x6fcd28b0)."""
+    return str((int(src["param1"]) * 26 + 7) // 15) if src["id"] in {"44", "45", "46", "283", "336"} else d2r["shitpar1"]
+
+
 def own(column: str, **always_one):
     return missile(lambda src: src[column], **always_one)
 
@@ -231,6 +260,7 @@ MISSILE_COLS = {
     "pSrvDmgFunc": keep_unless(NOT_CONVERTED, "psrvdmgfunc"), "DmgCalc1": keep_unless(NOT_CONVERTED, "dmgcalc1"),
     "dParam1": keep_unless(NOT_CONVERTED, "dparam1"),
     "dParam2": keep_unless(NOT_CONVERTED | {"92"}, "dparam2"),  # 0x6fccfb40: half as much again to undead, not to demons
+    "sHitPar1": blast, "pSrvHitFunc": keep_unless({"129"}, "psrvhitfunc"),  # 1.06b's vampire fireball hits one target
     "sHitPar2": keep_unless({"55", "234"}, "shitpar2", "1"), "Holy": keep_unless({"234"}, "holy", "1"),  # undead only, 0x6fccf3b0
 }
 
@@ -264,7 +294,7 @@ DESC: dict[str, dict[str, str]] = {
     "109": {"dsc2line1": ""}, "120": {"dsc2line1": ""}, "112": {"desctexta2": "StrSkill4", "desccalca2": "pnma", "desccalcb2": "pxma"},
     "114": NO_COMMENT, "122": blank("descline3", "descline4"), "123": {"desccalca2": "-dm34"},
     "135": blank("descline1", "descline2", "descline3", "descline4"), "139": {"dsc2line2": ""}, "140": {"descline1": ""},
-    "143": {"descline3": ""}, "144": {"desccalca1": "ln12", "descline2": "", "dsc2line2": ""},
+    "132": {"desccalca1": area("ln34") + "*2"}, "143": {"descline3": ""}, "144": {"desccalca1": "ln12", "descline2": "", "dsc2line2": ""},
     "147": {"desccalca2": "15*(par4-par3)/100+par3", "desccalcb2": "dm34", "dsc2calca2": "ln12", "descline3": "", "dsc2line3": ""},
     "149": {"desccalca2": "dm34", "desccalca3": "dm34", "desccalca4": "dm34"}, "150": {"descline1": "", "dsc2line3": ""},
 }
@@ -278,6 +308,16 @@ def desc_line(line: str):
         gone = d2r[text].startswith(("StrSkillCastingDelay", "Convphy2")) or (
             d2r[calc] == "toht" and not number(expected_skill(src, d2r, "ToHit")) and not number(expected_skill(src, d2r, "LevToHit")))
         return DESC.get(src["id"], {}).get(line, "" if gone else d2r[line])
+    return value
+
+
+def desc_calc(column: str):
+    def value(src: Row, d2r: Row) -> str:
+        calc = no_synergy(column)(src, d2r)
+        if src["id"] not in AREA or "calca" not in column or d2r[column.replace("calca", "calcb")] != "3":
+            return calc
+        radius = calc.removesuffix("*2")  # a line over 3 is the radius in yards; it shows what the area covers
+        return area(radius) + calc[len(radius):]
     return value
 
 
@@ -296,7 +336,7 @@ def desc(column: str, otherwise):
 
 DESC_COLS = {
     **{c: c for c in ("SkillPage", "SkillRow", "SkillColumn", "IconCel")},
-    **{c: desc_line(c) for c in LINES}, **{c: desc(c, no_synergy(c)) for c in CALCS},
+    **{c: desc_line(c) for c in LINES}, **{c: desc(c, desc_calc(c)) for c in CALCS},
     **{c: desc(c, lambda src, d2r, c=c: d2r[c]) for c in (*TEXTS, "str short", "str long")},
     **{f"dsc3line{i}": (lambda src, d2r: "") for i in range(1, 8)},  # "receives bonuses from"
 }
@@ -371,7 +411,8 @@ OWN_SKILLS = {
 }
 OWN_MISSILES = {
     "643": NOVA,  # 0x6fd3f540: the lightning spire fires missile 90
-    "656": {"sHitPar1": "3"},  # 0x6fcceee0: the radius is Exploding Arrow's Param1
+    "656": {"sHitPar1": "5"},  # 0x6fcceee0: the radius is Exploding Arrow's Param1, 3
+    "657": {"sHitPar1": "9"},  # 0x6fccf2d0: Freezing Arrow's Param1, 5
     "675": element("fire", 0, 512, 1024, 512),  # 0x6fd400b0: megademons breathe FetishInferno1
     "676": element("fire", 7, 6, 12, 3),  # the trap's MissA1 is Fire Bolt's missile
     "677": element("pois", 0, 32, 48, 16, 75),  # the trap's MissA1 is Poison Javelin's cloud
@@ -387,7 +428,7 @@ NEW_SKILLS = {
     "366": "the cells are 1.06b's Leap already", **dict.fromkeys(OWN_SKILLS, "1.06b's values below"), "[2-9]??": UNREACHED,
 }
 NEW_MISSILES = {
-    "653": "no longer used: skill 321", "657": "radius 5 is 1.06b's (Freezing Arrow's Param1)", "67[0-4]": EVENT,
+    "653": "no longer used: skill 321", "67[0-4]": EVENT,
     "679": "skill 346", "68[23]": "the weapon's damage like 1.06b's Multiple Shot missiles", "685": "Leap Attack's own damage",
     **dict.fromkeys(OWN_MISSILES, "1.06b's values below"), "[3-9]??": UNREACHED,
 }

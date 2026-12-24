@@ -6,6 +6,7 @@ void InstallChampionDamage(const D2RL::PluginContext* context, char* report, siz
 void InstallEnchanted(const D2RL::PluginContext* context, char* report, size_t size) noexcept;  // enchanted.cpp
 void InstallFireBurst(const D2RL::PluginContext* context, char* report, size_t size) noexcept;  // fire_burst.cpp
 void InstallDollBurst(const D2RL::PluginContext* context, char* report, size_t size) noexcept;  // doll_burst.cpp
+void InstallBossDeath(const D2RL::PluginContext* context, char* report, size_t size) noexcept;  // boss_death.cpp
 void InstallHitRecovery(const D2RL::PluginContext* context, char* report, size_t size) noexcept;  // hit_recovery.cpp
 
 #define CLASSIC_PLUGIN_FLAGS D2RL::PluginFlags::Shared | D2RL::PluginFlags::ModScopedOnly | D2RL::PluginFlags::NativeHooks
@@ -16,6 +17,7 @@ parts::Part g_parts[] = {
     {"enchanted", true, InstallEnchanted},
     {"fireburst", true, InstallFireBurst},
     {"dollburst", true, InstallDollBurst},
+    {"bossdeath", true, InstallBossDeath},
     {"hitrecovery", true, InstallHitRecovery},
 };
 }

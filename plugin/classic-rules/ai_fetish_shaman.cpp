@@ -11,7 +11,6 @@ namespace {
 
 using namespace ai;
 
-constexpr int32_t FetishAura = 177, FetishInferno = 178, FetishResurrect = 181;
 constexpr int32_t StateInferno = 12, StateFetishAura = 25;
 
 Think g_fetishShaman = nullptr;
@@ -36,7 +35,8 @@ auto FetishMembers(Game* game, Unit* unit) noexcept -> FetishGroup {
 }
 
 void FetishShamanThink(Game* game, Unit* unit, Context* c) noexcept {
-    const int32_t reach = (std::max)(1, move.skillLevel(unit, FetishInferno));
+    // D2R's row: Skill1 breathes fire, Skill2 is Fetish Aura and Skill3 raises (327, not 1.06b's 181, which he does not own).
+    const int32_t reach = Ready(c) ? (std::max)(1, move.skillLevel(unit, c->Skill(1))) : 0;
     if (!Ready(c) || (c->dist < reach && !move.hasState(unit, StateInferno))) {
         g_fetishShaman(game, unit, c);
         return;
@@ -50,7 +50,7 @@ void FetishShamanThink(Game* game, Unit* unit, Context* c) noexcept {
     corpses.radius = 100;
     move.search(game, unit, &corpses, nullptr, SearchOwnCorpses);
     if (corpses.found != nullptr && Chance(unit, c->Aip(1) + corpses.count * 8) &&
-        move.canUse(game, unit, FetishResurrect, corpses.found, 0, 0) != 0) {
+        move.canUse(game, unit, c->Skill(3), corpses.found, 0, 0) != 0) {
         if (corpses.dist > 15) {
             move.chase(game, unit, corpses.found, 10, 0);
         } else {
@@ -59,7 +59,7 @@ void FetishShamanThink(Game* game, Unit* unit, Context* c) noexcept {
             raising.aboutType = 1;
             raising.aboutId = d2r::At<uint32_t>(corpses.found, d2r::rva::UnitIdField);
             move.tellGroup(game, unit, &raising);
-            move.castSequence(game, unit, FetishResurrect, corpses.found, 0, 0);
+            move.castSequence(game, unit, c->Skill(3), corpses.found, 0, 0);
         }
         return;
     }
@@ -70,7 +70,7 @@ void FetishShamanThink(Game* game, Unit* unit, Context* c) noexcept {
             return;
         }
         if (group.toBless != nullptr && c->dist < 20 && Chance(unit, c->Aip(2))) {
-            move.cast(game, unit, SC, FetishAura, group.toBless, 0, 0, 0);
+            move.cast(game, unit, SC, c->Skill(2), group.toBless, 0, 0, 0);
             return;
         }
     }

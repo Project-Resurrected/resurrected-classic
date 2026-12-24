@@ -63,8 +63,15 @@ int32_t g_mode = 12;                         // of any unit
 int32_t g_fire = 0, g_cold = 0;              // resistances
 bool g_line = true;
 bool g_spot = true;  // a frog can surface here
+const uint8_t* g_record = nullptr;  // the monstats row of the monster that thinks
 
 void Log(const char* what, int32_t a) { g_log += std::string(g_log.empty() ? "" : " ") + what + std::to_string(a); }
+// The game finds no skill that the monster's row does not give it, so a cast of one does nothing.
+bool Owns(int32_t skill) {
+    int16_t owned[8];
+    std::memcpy(owned, g_record + 0x1c4, sizeof(owned));
+    return std::find(owned, owned + 8, skill) != owned + 8;
+}
 int32_t Walk(const char* what, int32_t a) {
     Log(what, a);
     const bool blocked = g_blocked;
@@ -95,12 +102,12 @@ void Record() {
     move.wander = [](Game*, Unit*, uint8_t dist) noexcept { return Walk("wander", dist); };
     move.chase = [](Game*, Unit*, Unit*, uint8_t dist, int32_t) noexcept { return Walk("chase", dist); };
     move.cast = [](Game*, Unit*, uint8_t mode, int32_t skill, Unit*, int32_t, int32_t, uint8_t) noexcept {
-        Log(("cast" + std::to_string(skill) + "/").c_str(), mode);
+        Log(((Owns(skill) ? "cast" : "NOT-OWNED") + std::to_string(skill) + "/").c_str(), mode);
         return uint8_t {1};
     };
-    move.castSequence = [](Game*, Unit*, int32_t skill, Unit*, int32_t, int32_t) noexcept { Log("sequence", skill); };
-    move.canUse = [](Game*, Unit*, int32_t, Unit*, int32_t, int32_t) noexcept { return 1; };
-    move.skillLevel = [](Unit*, int32_t) noexcept { return g_level; };
+    move.castSequence = [](Game*, Unit*, int32_t skill, Unit*, int32_t, int32_t) noexcept { Log(Owns(skill) ? "sequence" : "NOT-OWNED", skill); };
+    move.canUse = [](Game*, Unit*, int32_t skill, Unit*, int32_t, int32_t) noexcept -> int32_t { return Owns(skill); };
+    move.skillLevel = [](Unit*, int32_t skill) noexcept { return Owns(skill) ? g_level : 0; };
     move.setState = [](Unit*, int32_t state, int32_t on) noexcept { Log(on != 0 ? "state" : "clear", state); };
     move.search = [](Game*, Unit*, Search* out, SearchFn, int32_t) noexcept {
         *out = g_found;
@@ -181,6 +188,7 @@ struct Monster {
     void Run(Think think, std::vector<int32_t> rolls, const char* expected, const char* what) {
         g_log.clear();
         g_rolls = std::move(rolls);
+        g_record = record;
         think(reinterpret_cast<Game*>(g_game), reinterpret_cast<Unit*>(body), &c);
         if (g_log != expected || !g_rolls.empty()) {
             std::printf("FAILED: %s: \"%s\", expected \"%s\", %zu rolls left\n", what, g_log.c_str(), expected, g_rolls.size());
@@ -197,6 +205,7 @@ void Check(bool ok, const char* what) {
 
 void Mephisto() {
     Monster m(2, true);
+    m.Skills({185, 186, 192, 334}, A2);
     m.Run(MephistoThink, {10, 1}, "circle3", "Mephisto in reach starts a volley on 10 and circles first");
     Check(m.c.Memory(0) == 3 && m.c.Memory(1) == 2 && m.c.Memory(2) == 2, "the volley counts from 1 + 3, minus this think");
     m.c.contact = 0;
@@ -207,6 +216,7 @@ void Mephisto() {
     Check(m.c.Memory(2) == 0 && m.c.Memory(1) == 0, "the count ends the volley, a roll under 50 the casting");
 
     Monster melee(1, true);
+    melee.Skills({185, 186, 192, 334}, A2);
     melee.Run(MephistoThink, {11, 79, 79}, "attack4", "Mephisto in reach strikes");
     melee.Run(MephistoThink, {11, 79, 80}, "cast192/5", "or casts the nova");
     melee.Run(MephistoThink, {11, 80}, "speed50 circle3", "or circles");
@@ -221,6 +231,7 @@ void Mephisto() {
 
     g_life = 20;
     Monster weak(4, false);
+    weak.Skills({185, 186, 192, 334}, A2);
     weak.Run(MephistoThink, {39}, "speed50 flee8", "at 20% life he runs");
     g_blocked = true;
     weak.Run(MephistoThink, {39}, "speed50 flee8 circle3", "a blocked retreat becomes the volley's first move");
@@ -247,6 +258,7 @@ void FetishShaman() {
     Monster m(6, false);
     m.Aip(1, 30);
     m.Aip(2, 45);
+    m.Skills({178, 177, 327}, A1);
     m.Run(FetishShamanThink, {}, "d2r0", "a shaman breathes fire below the skill's level in distance");
     g_states = {12};
     m.Run(FetishShamanThink, {49}, "clear12 circle4", "and stops breathing before anything else");
@@ -265,7 +277,7 @@ void FetishShaman() {
     g_found.found = reinterpret_cast<Unit*>(corpse);
     g_found.count = 2;
     g_found.dist = 15;
-    m.Run(FetishShamanThink, {45}, "tell10 sequence181", "30 + 8 for each of two corpses raises one");
+    m.Run(FetishShamanThink, {45}, "tell10 sequence327", "30 + 8 for each of two corpses raises one");
     g_found.dist = 16;
     m.Run(FetishShamanThink, {45}, "chase10", "or walks to it");
     m.c.dist = 7;

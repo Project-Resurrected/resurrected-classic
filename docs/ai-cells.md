@@ -32,6 +32,7 @@ D2R's think with 1.06b's numbers:
 | Fallen | P1 | P3 | P4 | P2 | | | | | 0x6fd2f2f0 |
 | Wraith | P1 | P3 | P2 | | | | | | 0x6fd2c960 |
 | CorruptRogue | P1 | P3 | P2 | 100 | 15d | | | | 0x6fd2ed60 |
+| Baboon | 33 | P3 | P1 | P2 | 1 | | | | 0x6fd28d50 |
 | Goatman | 75 | 10 | 80 | | | | | | 0x6fd28370 |
 | QuillRat | P1 | P2 | P3 | P4 | | | | | 0x6fd2fca0 |
 | Swarm | 60 | 20 | 50 | | | | | | 0x6fd30990 |
@@ -57,6 +58,7 @@ D2R's think with 1.06b's numbers:
 | EvilHole | 10 | 25 | | | | | | | 0x6fd331e0 |
 | InvisoSpawner | 4 | 5 | 0 | | | | | | 0x6fd35880 |
 | MosquitoNest | 16 | 25 | 199 | | | | | | 0x6fd31130 |
+| Sarcophagus | 125 | | 16 | | | | | | 0x6fd31050 |
 | Trap-RightArrow, Trap-LeftArrow | 6 | 14 | 30 | 200 | | | | | 0x6fd352e0, 0x6fd35420 |
 | Trap-Missile, Trap-Poison, Trap-Nova | 19 | 1 | | | | | | | 0x6fd35100, 0x6fd35160, 0x6fd35220 |
 | Trap-Melee | 70 | 20 | | | | | | | 0x6fd35560 |

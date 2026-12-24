@@ -31,7 +31,7 @@ the 1st, 100th and 10,000th time it thinks; the byte patches (`ai-greater-mummy`
 
 | Check | Expected |
 | --- | --- |
-| classic-rules log at start | 32 `ai-*` parts say `on`, none `failed` |
+| classic-rules log at start | 33 `ai-*` parts say `on`, none `failed` |
 | Diablo | Casts his fire wall (skill 197) in mode S1, not S3 |
 | Mephisto, in reach and at 10 tiles | Strikes or casts the nova up close, one volley in nine thinks; volleys of three different missiles; beyond 20 he comes closer; at 20% life he runs |
 | Oblivion Knight | One curse in six is Iron Maiden |
@@ -39,6 +39,9 @@ the 1st, 100th and 10,000th time it thinks; the byte patches (`ai-greater-mummy`
 | Clay Golem | Follows, fights and returns by 1.06b's leash |
 | Bats | Swoop in, bite and flutter off; no straight chase |
 | Fallen | Run when one dies within 20 along the map's x axis (screen upper left to lower right) or 40 along y (upper right to lower left); their shaman raises only his own |
+| Gloam that appears beside you | Strikes at once, or shoots if you stepped back; never drifts off first |
+| Hurt baboon (below 33% life) | On half its thinks runs up to 15 tiles, for a few moves, then comes back |
+| Mummy sarcophagus (Act II tombs), within 25 | One mummy every 125 frames in every difficulty; dies after 17 |
 | Corpulent beside a corpse | Eats it, spits once, then runs 16 |
 | Frog demon at 20 tiles | Stays up; it dives again only beyond 32 |
 | Zakarum priest in reach | Never casts; below 33% life teleports past you |

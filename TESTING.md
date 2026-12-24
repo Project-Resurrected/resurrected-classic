@@ -429,3 +429,8 @@ touches any of them, and none of the code read asks for the expansion.
 | Shift-click transfer | Bag, 6x4 stash and cube only; a Classic game has no shared stash | Move an item each way |
 | Quick cast, controller | Settings; both send the same skill commands, so mana, range and hit rolls stay the server's | One skill of each class with a target, on both |
 | Item comparison | Shows the same stat lines as the item | Hold Shift over a weapon and over a mercenary's |
+
+## No respec (#43)
+
+D2R offers Akara's reset to a Classic character too. Part `respec` of classic-ui takes the entry out of every NPC's menu (see
+World rules). The other way in, the Token of Absolution, is an item and a recipe of version 100, which the checks below keep out.

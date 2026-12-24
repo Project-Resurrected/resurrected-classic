@@ -76,6 +76,8 @@ def clean(table: Table) -> Table:
     """1.06b cells carry stray spaces and quotes, and tables end in blank rows."""
     table.header = [c.strip() for c in table.header]
     table.rows = [[c.strip().strip('"') for c in row] for row in table.rows if any(c.strip() for c in row)]
+    if any(any(row[len(table.header):]) for row in table.rows):
+        raise BaselineError(f"{table.name}: a row has more cells than the header")
     return Table(table.name, table.header, table.rows)
 
 

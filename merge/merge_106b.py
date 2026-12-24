@@ -25,7 +25,10 @@ def classic_rows(rule: Rule, target) -> dict[str, list[str]]:
     for row in target.records():
         cells = as_dict(target, row)
         if cells.get("version", "0") in ("", "0") and cells[rule.key[1].lower()]:
-            classic.setdefault(cells[rule.key[1].lower()].lower(), row)
+            key = cells[rule.key[1].lower()].lower()
+            if key in classic:
+                raise ValueError(f"{target.name}: two Classic rows for {key!r}")
+            classic[key] = row
     return classic
 
 

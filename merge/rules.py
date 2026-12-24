@@ -36,7 +36,7 @@ def one_hand(column: str):
 
 
 def two_hand(column: str, shot: str):
-    """`shot`: 1.06b takes an arrow's damage from the one-hand pair (D2Common 0x6fcce3ce reads stats 21 and 22)."""
+    """`shot`: 1.06b takes an arrow's damage from the one-hand pair (D2Game 0x6fcce3ce, stats 21 and 22)."""
     return lambda src, d2r: src[shot if src["type"] in LAUNCHERS else column] if src["2handed"] == "1" else ""
 
 
@@ -62,10 +62,10 @@ RULES: dict[str, Rule] = {
         },
         kept={
             "type": CODING, "hit class": CODING, "ubercode": CODING, "name": CODING,
-            "uniqueinvfile": "picture", "hasinv": CODING, "missiletype": CODING, "unique": CODING,
-            "rarity": M6, "level": M6, "spawnable": M6, "cost": M6, "nightmareupgrade": M6, "hellupgrade": M6,
+            "uniqueinvfile": "picture", "missiletype": CODING,
+            "unique": M6, "rarity": M6, "level": M6, "spawnable": M6, "cost": M6, "nightmareupgrade": M6, "hellupgrade": M6,
             "*min": M6, "*max": M6, "*magiclvl": M6,  # vendor stock
-            "strbonus": M3, "dexbonus": M3, "reqstr": M3, "reqdex": M3, "1or2handed": M3, "gemsockets": M3,
+            "strbonus": M3, "dexbonus": M3, "reqstr": M3, "reqdex": M3, "1or2handed": M3, "gemsockets": M3, "hasinv": M3,
             "durability": M3, "nodurability": M3, "minstack": M3, "maxstack": M3,
             "throwable": CODING, "bodyloc?": CODING, "sound": CODING,
             "completed": "development flag; unfinished rows still drop",

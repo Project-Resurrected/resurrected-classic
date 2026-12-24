@@ -5,7 +5,7 @@ Mappings, stable ID lists and curated transforms from the 1.06b tables (106b-bas
 ```text
 python merge/merge_106b.py        # reference tables + D2R's tables -> generated/data/
 python tools/project.py build     # layers generated/ and patches/ into out/
-python merge/table_gate.py        # compares out/ with the reference; exit 0 only when every difference is accounted for
+python merge/table_gate.py        # compares out/ with the reference; exit 0 only when every difference in a ported table is accounted for
 python -m unittest discover -s merge/tests
 ```
 

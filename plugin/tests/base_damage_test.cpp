@@ -27,7 +27,7 @@ int g_applied = 0;
 auto Mods(Unit*, int32_t, int32_t flag) -> void* { return flag == MagicList ? &g_item.mod : nullptr; }
 auto Flag(Unit*) -> uint8_t { return 1; }
 auto Record(uint32_t, int32_t) -> const uint8_t* { return g_item.record; }
-auto Mod(uint32_t, void*, int32_t stat, int32_t) -> int32_t { return g_item.mod[stat]; }
+auto ListMod(uint32_t, void*, int32_t stat, int32_t) -> int32_t { return g_item.mod[stat]; }
 auto Base(Unit*, int32_t stat, int32_t) -> int32_t { return g_item.base[stat]; }
 void SetBase(Unit*, int32_t stat, int32_t value, int32_t) { g_item.base[stat] = value; }
 void SetMod(uint32_t, void*, int32_t stat, int32_t value, int32_t) {
@@ -37,6 +37,18 @@ void SetMod(uint32_t, void*, int32_t stat, int32_t value, int32_t) {
 auto Apply(uint32_t, void*, Unit*, void*, int32_t, int32_t, void*, int32_t, int32_t, void*) noexcept -> uint64_t {
     ++g_applied;
     return 1;
+}
+// The game's tooltip helper colours a damage above the item's own.
+void Tooltip(Unit*, Unit*, int32_t least, int32_t, int32_t*, int32_t*, uint8_t* coloured) noexcept {
+    if (least == 21 && g_item.base[21] * g_item.mod[18] / 100 > 0) {
+        *coloured = 1;
+    }
+}
+auto Coloured(int32_t least) -> bool {
+    uint8_t coloured = 0;
+    int32_t low = 0, high = 0;
+    OnTooltip(nullptr, reinterpret_cast<Unit*>(g_item.unit), least, least + 1, &low, &high, &coloured);
+    return coloured != 0;
 }
 auto Item() -> Unit* { return reinterpret_cast<Unit*>(g_item.unit); }
 
@@ -76,7 +88,7 @@ int main() {
     fake_engine::Set(rva::UnitFlagList, Mods);
     fake_engine::Set(rva::UnitDataFlag, Flag);
     fake_engine::Set(rva::ItemRecord, Record);
-    fake_engine::Set(rva::ListStatValue, Mod);
+    fake_engine::Set(rva::ListStatValue, ListMod);
     fake_engine::Set(rva::UnitBaseStat, Base);
     fake_engine::Set(rva::SetUnitStat, SetBase);
     fake_engine::Set(rva::SetListStat, SetMod);
@@ -114,6 +126,15 @@ int main() {
     Check(g_item.mod[17] == 40 && g_item.mod[18] == 40, "the item still says 40%");
     Make({0, 0}, {0, 0}, 0);
     Check(OneHand() == Pair {0, 0} && TwoHand() == Pair {0, 0}, "a helm without enhanced damage gives none");
+
+    g_tooltip = Tooltip;
+    Make({35, 55}, {35, 55}, 100);
+    Check(Coloured(23), "Great Maul, 100%: the two-hand damage is blue");
+    Make({1, 4}, {0, 0}, 5);
+    Check(Coloured(21), "a Dagger with 5%: blue, though the percentage adds no point");
+    Check(!Coloured(159), "throw damage keeps the game's colour");
+    Make({35, 55}, {35, 55}, 0);
+    Check(!Coloured(23), "a plain Great Maul stays white");
 
     g_apply = Apply;
     int32_t player = 0;

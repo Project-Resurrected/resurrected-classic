@@ -208,6 +208,7 @@ reference files.
 | Superior throwing weapon with enhanced damage | The percentage and the point raise its melee damage; its throw damage is the base type's |
 | Great Sword with 100% enhanced damage | 39 to 62 in two hands, 26 to 38 in a Barbarian's one hand. Tooltip, character screen (no strength bonus) and hits agree |
 | Great Maul, Hunter's Bow with 100% enhanced damage | 72 to 112 and 6 to 16: the full bonus |
+| Damage numbers of those weapons in the tooltip | Blue with enhanced damage, both lines of a Barbarian's Great Sword too; white on a plain Great Maul |
 | War Bonnet on and off with a weapon in hand | One point more minimum and maximum damage, no 40% |
 | Vidala's complete set | Its 100% enhanced damage changes no damage |
 | Gull, a weapon of Craftsmanship | Plain + to damage gives no extra point: Gull works from the dagger's 1-4 |

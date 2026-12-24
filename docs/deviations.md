@@ -11,4 +11,5 @@ still plays like D2R's Classic mode; what is not ported yet is not a deviation a
 | Cube: shield of Spikes, sword of the Leech | Also accept a rare, set or unique shield or sword | Magic ones only | Exact recipes: a better item is not used up by mistake |
 | Throwing potions on the ground | One at a time | A stack of 1 to 9 | D2R rolls the amount in code; the table sets only the smallest |
 | Gamble window | Keeps its items until you leave town | New items each time it is opened | D2R ties the items to the open trade; keeping them needs a larger hook |
-| Price of magic properties | From each property and skill by 1.06b's formula, plus 100 gold when you buy | D2R's formula; usually within a factor of two | Different in form, similar in size; the vendor's quarter and the caps matter more |
+| Price of magic properties | From each property and skill by 1.06b's formula, plus 100 gold when you buy | D2R's formula. A skill of the last tier at +3 adds about 322,000, in 1.06b about 131,000 | Another formula for each property and skill; what a vendor pays is capped at 25,000 |
+| Price of an item with gems | Twice the base price plus a tenth of each gem, whatever the gems do | The base price, a tenth of each gem, and D2R's price for the gems' properties | D2R adds the properties in many places before it looks at the gems |

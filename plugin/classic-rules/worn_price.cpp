@@ -1,7 +1,10 @@
-// wornprice: a worn item sells for less, as in 1.06b.
+// wornprice: what a vendor pays for a worn item, a stack and an item with gems, as in 1.06b (D2Common 0x6fdbe190).
 //
-// 1.06b D2Common 0x6fdbe190 multiplies the price a vendor pays by durability / maximum durability. D2R 0x37041f only pays
-// nothing for a broken ethereal item; the patches open that branch to every item and put the formula in it.
+// 1.06b multiplies the price a vendor pays by durability / maximum durability. D2R 0x37041f only pays nothing for a broken
+// ethereal item; the patches open that branch to every item and put the formula in it.
+// A stack sells for quantity * price / 4. D2R rounds the quarter of one piece down first, and takes the cost of a refill off
+// a stack that smiths refill; patches/030-vendors.json ends the refills, so the exact sum takes that code's place.
+// A gem in a socket adds a tenth of its price to the item, in D2R a half.
 #include "byte_patch.h"
 
 namespace worn_price {
@@ -13,12 +16,23 @@ constexpr byte_patch::Patch Patches[] = {
     //   imul r15d / idiv ebx / xchg eax,r15d / nop      64 bits in between, so no price overflows
     {0x37049a, "price", 13, {0x85, 0xdb, 0x74, 0x09, 0x85, 0xc0, 0x7f, 0x05, 0x33, 0xc0, 0x44, 0x8b, 0xf8},
      {0x85, 0xdb, 0x74, 0x09, 0x41, 0xf7, 0xef, 0xf7, 0xfb, 0x41, 0x97, 0x66, 0x90}},
+    // [rbp-0x41] price of one, r12d quantity, [rbp-0x19] the vendor's npc.txt row, r14d the result:
+    //   mov eax,[rbp-0x41] / mov rcx,[rbp-0x19] / imul eax,r12d / imul dword [rcx+8] / shrd eax,edx,10 / mov r14d,eax / jmp on
+    {0x3706c8, "stack", 16, {0x48, 0x8b, 0xcf, 0xe8, 0x70, 0xa4, 0xff, 0xff, 0x85, 0xc0, 0x74, 0x43, 0x48, 0x8b, 0xcf, 0xe8},
+     {0x8b, 0x45, 0xbf, 0x48, 0x8b, 0x4d, 0xe7, 0x41, 0x0f, 0xaf, 0xc4, 0xf7, 0x69, 0x08, 0x0f, 0xac}},
+    {0x3706d8, "stack, rest", 7, {0x04, 0x13, 0x00, 0x00, 0x44, 0x8b, 0xf8}, {0xd0, 0x0a, 0x44, 0x8b, 0xf0, 0xeb, 0x3c}},
+    // rax the gem's items row; ebx, r15d and edi each take the sum, [rbp-0x21] keeps it:
+    //   mov eax,[rax+0xe8] / push 10 / pop rcx / cdq / idiv ecx / add [rbp-0x21],eax / mov ebx,[rbp-0x21] / add r15d,eax /
+    //   add edi,eax / nop
+    {0x36fda4, "gem", 16, {0x8b, 0x5d, 0xdf, 0x8b, 0x80, 0xe8, 0x00, 0x00, 0x00, 0x99, 0x2b, 0xc2, 0xd1, 0xf8, 0x03, 0xd8},
+     {0x8b, 0x80, 0xe8, 0x00, 0x00, 0x00, 0x6a, 0x0a, 0x59, 0x99, 0xf7, 0xf9, 0x01, 0x45, 0xdf, 0x8b}},
+    {0x36fdb4, "gem, rest", 8, {0x44, 0x03, 0xf8, 0x89, 0x5d, 0xdf, 0x03, 0xf8}, {0x5d, 0xdf, 0x44, 0x03, 0xf8, 0x03, 0xf8, 0x90}},
 };
 
 }  // namespace worn_price
 
 void InstallWornPrice(const D2RL::PluginContext* context, char* report, size_t size) noexcept {
     if (byte_patch::Apply(*context, worn_price::Patches, report, size)) {
-        std::snprintf(report, size, "on: vendors pay less for a worn item");
+        std::snprintf(report, size, "on: worn items, stacks and gems at 1.06b's prices");
     }
 }

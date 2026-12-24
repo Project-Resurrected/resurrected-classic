@@ -1,5 +1,6 @@
 // The monster AI parts: each whole think runs against recorders and scripted rolls, and the moves it made are compared.
 #include "ai_mephisto.cpp"
+#include "ai_oblivion_knight.cpp"
 
 #include <cstring>
 #include <string>
@@ -110,10 +111,22 @@ void Mephisto() {
     g_life = 100;
 }
 
+void OblivionKnight() {
+    g_knightCurse = [](Game*, Unit*, int32_t skill, int32_t) noexcept { Log("random", skill); };
+    g_commonCurse = [](Game*, Unit*, int32_t skill, int32_t) noexcept { Log("curse", skill); };
+    g_log.clear();
+    g_rolls = {0, 1, 5};
+    for (int i = 0; i < 3; ++i) {
+        KnightCurse(nullptr, nullptr, 212, 3);
+    }
+    Check(g_log == "curse76 random212 random212", "one knight's curse in six is Iron Maiden");
+}
+
 }  // namespace
 
 int main() {
     Record();
     Mephisto();
+    OblivionKnight();
     return g_failed;
 }

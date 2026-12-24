@@ -5,7 +5,9 @@
 
 #define AI_PART(name) void name(const D2RL::PluginContext* context, char* report, size_t size) noexcept
 AI_PART(InstallAiMephisto);
+AI_PART(InstallAiOblivionKnight);
 #undef AI_PART
 
 #define AI_PARTS \
-    {"ai-mephisto", true, InstallAiMephisto},
+    {"ai-mephisto", true, InstallAiMephisto}, \
+    {"ai-oblivion-knight", true, InstallAiOblivionKnight},

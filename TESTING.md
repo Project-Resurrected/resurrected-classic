@@ -63,3 +63,4 @@ is what D2R does then. The other rows are cells and have no word.
 | Corpulents | A Corpulent near a dead skeleton | It eats it | |
 | Crows' nests | Stony Field, ten new games | About one group of crows in five is a single nest | |
 | Mercenary stun | A mercenary stunned by Smite or Duriel | 10 seconds at most | |
+| Falling meteors | The meteors of Act 4, Normal and Hell, two minutes each | As many in Hell as in Normal | |

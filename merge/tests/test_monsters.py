@@ -171,6 +171,8 @@ class MonsterTests(unittest.TestCase):
         self.assertEqual([self.aip("zombie1", d)[:2] for d in DIFFICULTIES], [[70, 10], [80, 15], [90, 20]])  # by difficulty
         self.assertEqual(self.aip("zombie4", "(H)")[:2], [100, 255])  # a row of its own
         self.assertEqual(self.aip("doomknight3", "(H)"), [6, 25, 500, 50, 80, 30, 30, 9])  # numbers 1.06b has in code
+        self.assertEqual([self.aip("hellmeteor", d)[0] for d in DIFFICULTIES], [50, 50, 50])
+        self.assertEqual(self.aip("iceglobe", "(H)")[:3], [25, 16, 18])
         self.assertEqual(self.aip("arach1")[1], 33)  # not named: D2R's
 
     def test_every_monster_with_a_think_of_its_own_gets_its_cells(self):
@@ -196,6 +198,44 @@ class MonsterTests(unittest.TestCase):
         self.assertEqual(set(ai_cells.SAME) - counts.keys(), set())  # no name of a think is misspelt
         self.assertEqual(set(ai_cells.THINKS) - counts.keys(), {"zombie4", "firetower"})
         self.assertLessEqual({"zombie4", "firetower"}, {row["id"] for row in self.new})
+
+    def test_every_cell_a_think_of_d2r_reads_is_ported_or_left_for_a_reason(self):
+        # The aips each think reads, from D2R's code (table 0x2396e90). An `ai-*` part replaces the think of those in `replaced`; the test above has their cells.
+        reads = {
+            "": "Idle NpcOutOfTown Npc Towner Vendor Diablo NpcStationary Navi BloodRaven TownRogue NecroPet JarJar BoneWall Hydra "
+                "7TIllusion Griswold DarkWanderer Spirit Smith TrappedSoul Buffy",
+            "12": "MaggotEgg SandMaggotQueen EvilHole Trap-Melee FetishBlowgun",
+            "13": "FoulCrowNest Sarcophagus",
+            "23": "GoodNpcRanged",
+            "123": "Wraith Goatman Swarm HellMeteor ElementalBeast VileDog Trap-Missile Trap-Poison Trap-Nova InvisoSpawner MosquitoNest",
+            "124": "Zombie QuillRat",
+            "345": "Mosquito",
+            "1234": "Skeleton Bighead Fallen SandLeaper GreaterMummy Andariel FlyingScimitar ZakarumZealot Hireable GargoyleTrap "
+                    "DoomKnight QuillMother Trap-RightArrow Trap-LeftArrow",
+            "12345": "BloodHawk CorruptRogue Baboon SandMaggot Scarab Mummy SkeletonBow Duriel DesertTurret",
+            "123456": "Izual Megademon ArcaneTower",
+            "1234567": "VileMother",
+            "12345678": "CorruptArcher CorruptLancer AbyssKnight OblivionKnight",
+        }
+        replaced = set("Brute SandRaider FallenShaman ClawViper PantherWoman Vulture WillOWisp Arach ThornHulk Vampire BatDemon Fetish "
+                       "MaggotLarva PinHead ZakarumPriest Mephisto FrogDemon Summoner Tentacle TentacleHead SkeletonMage FetishShaman "
+                       "FingerMage Regurgitator HighPriest PantherJavelin".split())
+        left = {
+            "CorruptLancer": {8},  # empty, so its skill is never rolled; 1.06b has no such roll (0x6fd2f170)
+            "Trap-Missile": {3}, "Trap-Poison": {3}, "Trap-Nova": {3},  # the wait between shots; one shot is all, as in 1.06b
+            "DesertTurret": {1, 2, 3, 4, 5},  # turret1 to 3, which only idle in 1.06b (0x6fd27c10)
+            "GoodNpcRanged": {2, 3},  # empty, so the town rogue casts nothing
+            "Hireable": {1, 2, 3, 4},  # numbers of D2R's own mercenary code, which is kept
+        }
+        cells = {ai: {int(n) for n in numbers} for numbers, names in reads.items() for ai in names.split()}
+        found = {}
+        for old, new in zip(rows(merge_106b.source_table("monstats", REFERENCE)), self.new):
+            if (ai := new["ai"]) and ai not in replaced:
+                self.assertIn(ai, cells, new["id"])
+                given = {n for n, value in enumerate(ai_cells.think_cells(old, new, 2), 1) if value is not None}
+                found.setdefault(ai, set()).update(cells[ai] - given)
+        self.assertEqual(found.keys(), cells.keys())
+        self.assertEqual({ai: missing for ai, missing in found.items() if missing}, left)
 
     def test_bosses_cast_as_in_106b(self):
         row = {r["id"]: r for r in self.new}

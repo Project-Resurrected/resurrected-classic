@@ -1,9 +1,9 @@
 """The monstats cells D2R's monster AI reads, aip1 to aip8, for a monster to think as in 1.06b.
 
 `p[1]` to `p[5]` are the row's AIParam1 to 5, `d` is 0, 1, 2 for Normal, Nightmare and Hell. The numbers come from 1.06b's
-thinks (D2Game, the address beside each); docs/ai-cells.md of #17 has the same list for the `ai-*` parts that rely on it.
-None, and any aip not listed, stays D2R's: the think that reads it is D2R's own and 1.06b has no number for it, or an `ai-*`
-part replaces that think and never reads the cell.
+thinks (D2Game, the address beside each); the `ai-*` parts of #17 rely on the same cells.
+None, and any aip not listed, stays D2R's: an `ai-*` part replaces the think that reads it, or no think reads it. The cells that
+D2R's own thinks read are listed in tests/test_monsters.py, with the few of them that are left alone and why.
 """
 from treasure import DIFFICULTIES
 
@@ -12,7 +12,7 @@ SAME = {
     **dict.fromkeys(("SandRaider", "PantherWoman", "ClawViper", "Vampire", "PinHead", "Tentacle", "TentacleHead", "PantherJavelin",
                      "SandMaggot", "SkeletonBow"), 5),
     **dict.fromkeys(("ThornHulk", "MaggotLarva", "FingerMage", "HighPriest", "SandLeaper", "FlyingScimitar"), 4),
-    **dict.fromkeys(("Brute", "FallenShaman", "ZakarumPriest", "WillOWisp"), 3),
+    **dict.fromkeys(("Brute", "FallenShaman", "ZakarumPriest", "WillOWisp", "HellMeteor"), 3),  # HellMeteor: 0x6fd32460
     **dict.fromkeys(("FetishShaman", "MaggotEgg", "SandMaggotQueen"), 2),
     "SkeletonMage": 1,
 }
@@ -54,6 +54,7 @@ THINKS = {  # by AI; a row of its own comes first, by id
     "QuillMother": lambda p, d: (p[1], p[2], p[3], p[3]),  # 0x6fd2fde0
     "GargoyleTrap": lambda p, d: (p[1], p[2], p[3], p[3]),
     "FoulCrowNest": lambda p, d: (p[1], _, p[3]),
+    "ElementalBeast": lambda p, d: (p[1], 16, p[3]),  # 0x6fd30650
     "Sarcophagus": lambda p, d: (125, _, 16),  # 0x6fd31050
     "Megademon": lambda p, d: (0, 100 - p[1], 100, 80, 0, 0),  # 0x6fd2d440: 1.06b rolls for the blow, D2R for the fire
     "EvilHole": lambda p, d: (10, 25),  # 0x6fd331e0

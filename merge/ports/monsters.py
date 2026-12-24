@@ -120,8 +120,8 @@ MOVED = ("restore", "pixheight", "compositedeath", "shadow", "is*", "corpsesel",
          "sh", "s[1-8]", "overlayheight", "height", "size[xy]", "bloodlocal", "light", "nouniqueshift", "neversel", "nomap", "meleerng",
          "a1move", "s[1-4]move", "cmove", "hittest*", "nogfxhittest")
 AI = "1.06b has no such column; #17 read its thinks and names no other value"
-SKILLS = "the same skills, by name; D2R's own copies of some, which its thinks and skill code are built on (a bolt takes its level "\
-         "from the monster: #8's hook)"
+SKILLS = "the same skills, by name; D2R's own copies of some, which its thinks and skill code are built on. The level of a bolt's copy "\
+         "has no say: 1.06b makes the missile at the monster's own level (0x6fd3e9f0), and so does the part monsterbolts (#29)"
 MISSILES = "the same missiles; traps have their own copies, megademons cast their fire as a skill"
 CLASSIC_OFF = "Terror Zones and Heralds, which D2R keeps out of Classic games"
 CODE = "1.06b has it in code; D2R's Classic value"

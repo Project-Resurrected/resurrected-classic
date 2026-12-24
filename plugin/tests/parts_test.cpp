@@ -7,6 +7,7 @@
 #include <D2RLPlugin/api.h>
 #include "audio_and_pickup.h"
 #include "build_guard.h"
+#include "byte_patch.h"
 #include "label_pipeline.h"
 #include "minimap_pipeline.h"
 
@@ -252,11 +253,13 @@ int main(int argc, char** argv) {
         g_ranges.clear();
     }
 
+    Check(!g_realImage || byte_patch::ReplacedByLoader(g_image, 0x4369ef), "0x436830, the server's mana charge, is the loader's");
     LootFilterSites();
     all.insert(all.end(), g_ranges.begin(), g_ranges.end());
 
     for (size_t i = 0; i < all.size(); ++i) {
         Check(!all[i].part.empty(), "every range has a part");
+        Check(!all[i].write || !byte_patch::ReplacedByLoader(g_image, all[i].rva), all[i].part + " patches a function the loader replaced");
         for (size_t j = i + 1; j < all.size(); ++j) {
             const Range &a = all[i], &b = all[j];
             if (a.part != b.part && (a.write || b.write) && a.rva < b.rva + b.size && b.rva < a.rva + a.size) {

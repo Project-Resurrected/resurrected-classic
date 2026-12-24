@@ -6,7 +6,7 @@ Only these are run. The sections below them are reference values for looking int
 
 A. On the final build:
 - All parts say "on".
-- One Nightmare and one Hell monster: life, damage and experience.
+- One Nightmare and one Hell monster: life, damage and experience; the shown hit chance in Hell.
 - What Nova costs at Lightning Mastery 0 and 20, and what Prayer costs.
 - A Corpulent eats a corpse in its room.
 - The reach of one skill, one aura and one fire enchanted corpse.
@@ -90,6 +90,7 @@ raises the count, not the party.
 | Hell Skeleton alone, server stats | Life 321-445, defence 305, attack rating 964, damage 25-57, experience 2442 | 160-222, 254, 642, 20-47, 939 (seen in game 2026-12-24, before the part) |
 | Nightmare Skeleton alone | Life 102-141, defence 147, attack rating 352, damage 11-25, experience 454 | 51-70, 122, 234, 9-20, 267 (seen likewise) |
 | Hell Hungry Dead (zombie2) alone | Life 367-662, experience 3147 | 183-331, 1210 (seen likewise) |
+| Character screen in Hell after fighting a Skeleton, your defence 500: hover Defense, then Attack Rating | It hits you 65.8% of the time at equal levels; your chance counts its defence as 305 | 56.2%; 254 |
 | Hit by a monster with an elemental attack | Elemental damage taken | None |
 | Kill one of Rakanishu's Carvers | The experience of a plain Carver | Five times as much, 3 levels higher |
 | Kill Rakanishu; a champion | 5 times the experience of the plain monster; 3 times | The same |

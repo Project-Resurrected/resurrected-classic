@@ -162,7 +162,7 @@ def skill(column: str, otherwise):
 
 
 def pulse(src: Row, d2r: Row) -> str:
-    """1.06b's auras pulse every 75 frames (0x6fd45860). D2R's effects last until the next pulse, so they follow (0x434cc0)."""
+    """1.06b's auras pulse every 75 frames (0x6fd45860). The part auralength sets how long an effect lasts."""
     return "75" if src["periodic"] == "1" and d2r["perdelay"] else d2r["perdelay"]
 
 

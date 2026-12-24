@@ -40,6 +40,7 @@ void InstallDollBurst(const D2RL::PluginContext* context, char* report, size_t s
 void InstallBossDeath(const D2RL::PluginContext* context, char* report, size_t size) noexcept;  // boss_death.cpp
 void InstallHitRecovery(const D2RL::PluginContext* context, char* report, size_t size) noexcept;  // hit_recovery.cpp
 void InstallAuraMana(const D2RL::PluginContext* context, char* report, size_t size) noexcept;  // aura_mana.cpp
+void InstallAuraLength(const D2RL::PluginContext* context, char* report, size_t size) noexcept;  // aura_length.cpp
 void InstallLightningMastery(const D2RL::PluginContext* context, char* report, size_t size) noexcept;  // lightning_mastery.cpp
 void InstallFreezingArrow(const D2RL::PluginContext* context, char* report, size_t size) noexcept;  // freezing_arrow.cpp
 void InstallIronMaidenMerc(const D2RL::PluginContext* context, char* report, size_t size) noexcept;  // iron_maiden_merc.cpp
@@ -89,6 +90,7 @@ parts::Part g_parts[] = {
     {"hitrecovery", true, InstallHitRecovery},
     {"ltngmastery", true, InstallLightningMastery},
     {"auramana", true, InstallAuraMana},
+    {"auralength", true, InstallAuraLength},
     {"mercmaiden", true, InstallIronMaidenMerc},
     {"monsterbolts", true, InstallMonsterBolts},
     {"freezearrow", true, InstallFreezingArrow},

@@ -18,6 +18,7 @@ Player-visible differences from 1.06b that this mod keeps on purpose.
 | Attack rating on the character screen | Shown without the class factor (80 to 120%) that the hit roll applies | Shown with it | The screen should show the number that is rolled |
 | Attack rating against demons and undead | The class factor also applies to these flat bonuses | It does not | One hook for the roll and the screen; the bonus is off by at most a fifth |
 | Two Conviction auras of different level | A monster keeps the one that pulsed last | It keeps the higher one | D2R's own rule for equal auras; only a party with two of them can see it |
+| The same aura at a lower level than the one still on somebody (another Paladin, or gear taken off) | Replaces it on the next pulse (D2Game 0x6fd444b0) | Waits until the higher one runs out, at most 8 seconds after its last pulse | D2R's own rule for equal effects (0x433d20) |
 | Andariel, Duriel, Mephisto, Diablo, Izual, Hephasto | Exact life, defence, attack rating, experience | Up to 1.1% off, life up to 0.3% | Some values are over 32,767, the most a D2R monster cell holds; theirs are whole percents of another table |
 | Enchanted uniques' missiles with damage of their own | The missile's damage is added once more as the element, for Spectral Hit a random one | Only the shooter's damage is | Few uniques shoot one; it needs a hook on every missile hit |
 | Claw viper cold | On its charge only | On its bite | D2R gives the charge the bite's element |
@@ -58,4 +59,3 @@ Player-visible differences from 1.06b that this mod keeps on purpose.
 | Fetish Shaman's aura | Reaches 21 to 35 subtiles at levels 1 to 5 (D2Game 0x6fd3f770) | 24 to 32 | D2R's code adds 2 a level |
 | Second target of Double Swing, Frenzy and Leap Attack | Within 5 subtiles, whatever the weapon (D2Game 0x6fd3a040) | In melee reach and within 4 subtiles plus the weapon's reach | D2R's code asks for both; the difference is about a subtile |
 | Charge, next target when the first is gone | In melee reach and within 5 subtiles (D2Game 0x6fd4af20) | In melee reach and within 3 | One register holds the radius and the target filter in D2R's code (0x5622c0); melee reach is nearly the same limit |
-| An aura's effect on somebody who leaves its range, or when the Paladin changes auras | Each pulse sets it for 200 frames, so it stays 5 to 8 seconds, on enemies too (D2Game 0x6fd49530 and the other aura functions, 0x6fd444b0) | Until the next pulse would have come, at most 3 seconds | D2R works the time out from the pulse (0x434cc0) and reads no cell for it |

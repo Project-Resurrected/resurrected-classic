@@ -328,6 +328,7 @@ Each line names the part's off word in classic-rules-off.txt.
 | `ltngmastery`, after the fix of the server's charge: Nova level 1 with Lightning Mastery 0, 1 and 20, and Fire Ball | Nova takes 15, 13 and 6 mana on the server and the client, Fire Ball 5 each time; the globe does not jump back after a cast |
 | `ltngmastery` at 20: a Charged Bolt, Teleport, Thunder Storm and Telekinesis each; then Prayer active while hurt, and a Double Throw | The first four take what their panel shows; the others take their full cost |
 | Holy Fire, then Holy Freeze and Conviction, a monster in reach for 15 seconds | Holy Fire hurts it once every 3 seconds. The other two never flicker: it stays slowed, and the aura stays on it, from pulse to pulse |
+| `auralength`: Holy Freeze on a monster, then change to Might | Your own Holy Freeze is gone at once; the monster stays slowed for 5 to 8 seconds more and then walks at its normal speed. With the word: at most 3 seconds |
 
 ## Area radii (#29)
 

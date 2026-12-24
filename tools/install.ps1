@@ -10,10 +10,17 @@ if (-not (Test-Path (Join-Path $Game 'D2R.exe'))) { throw 'Not a D2R game folder
 if (Get-Process D2R, D2RLoader -ErrorAction SilentlyContinue | Where-Object { $_.Path -and $_.Path.StartsWith($Game, 'OrdinalIgnoreCase') }) {
     throw 'Close the game before installing'
 }
+foreach ($dll in (Get-Content (Join-Path $root 'mod.json') -Raw | ConvertFrom-Json).plugins) {
+    if (-not (Test-Path (Join-Path $root $dll))) { throw "Missing ${dll}: run plugin/build.ps1 first" }
+}
 Push-Location $tk
 try {
+    python (Join-Path $root 'merge/merge_106b.py')
+    if ($LASTEXITCODE -ne 0) { throw 'Table conversion failed' }
     python -m modkit build $root
     if ($LASTEXITCODE -ne 0) { throw 'modkit build failed' }
+    python (Join-Path $root 'merge/table_gate.py')
+    if ($LASTEXITCODE -ne 0) { throw 'Table gate failed' }
     $slot = python -c "import sys; from pathlib import Path; from modkit.install import configured_slot; print(configured_slot(Path(sys.argv[1])) or '')" $Game
     if ($LASTEXITCODE -ne 0) { throw 'Unable to read slot configuration' }
     if ($slot) {

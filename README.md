@@ -38,7 +38,9 @@ ABI 4: loader 1.3.1 refuses newer ones). The game is D2R 3.4 (build 95032) under
 git submodule update --init third_party/PluginSDK
 python tools/project.py doctor
 python tools/project.py fetch
+python merge/merge_106b.py
 python tools/project.py build
+python merge/table_gate.py
 powershell -ExecutionPolicy Bypass -File plugin/build.ps1
 ```
 
@@ -49,6 +51,7 @@ build artifacts and machine testing settings are excluded from git.
 
 ```text
 python -m unittest discover -s tools/tests -v
+python -m unittest discover -s merge/tests -v
 ```
 
 These portable tests use temporary synthetic files with the real pinned modkit Build class; they do not run or

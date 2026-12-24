@@ -27,6 +27,9 @@ STEPS = [  # each list runs side by side once the one before has passed
      [PYTHON, "-m", "unittest", "discover", "-s", "tools/tests"],
      ["powershell", "-ExecutionPolicy", "Bypass", "-File", "plugin/build.ps1"]],
 ]
+# What a player reads, at the paths the README links to. stage.py adds LICENSE and NOTICE.md itself.
+PLAYER_DOCS = ("README.md", "CHANGELOG.md", "docs/player-notes.md", "docs/deviations.md", "docs/loot-filter.md",
+               "docs/images/readme-banner.svg")
 
 
 class Refused(Exception):
@@ -73,7 +76,9 @@ def package(version: str, commit: str, toolkit: Path) -> Path:
     work.mkdir(parents=True)
     mod = stage.stage(ROOT, work, release_config.load(config, required=True))
     shutil.copytree(ROOT / "companions/config/filter", mod / "d2rloader/config/filter")  # as tools/install.ps1 does
-    shutil.copy2(ROOT / "docs/player-notes.md", mod / "README.md")
+    for doc in PLAYER_DOCS:
+        (mod / doc).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(ROOT / doc, mod / doc)
     for license_file in ("third_party/loot-filter/LICENSE", "third_party/PluginSDK/LICENSE"):  # where NOTICE.md links to
         (mod / license_file).parent.mkdir(parents=True)
         shutil.copy2(ROOT / license_file, mod / license_file)

@@ -1,0 +1,31 @@
+name: Bug report
+description: Something is broken, wrong or crashes.
+labels: ["bug"]
+body:
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened?
+      description: Class, area or item if it matters.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+      description: Optional.
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we make it happen again?
+      description: Optional.
+  - type: input
+    id: mod-version
+    attributes:
+      label: Mod version
+      description: Optional. In the download file name, e.g. 0.1.0.
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Screenshots or video
+      description: Optional. Drag files in here. Hide your Windows username first.

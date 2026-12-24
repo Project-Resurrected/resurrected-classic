@@ -1,5 +1,4 @@
 # Triage
 
-Use needs-triage, needs-info, ready-for-agent, ready-for-human and wontfix when configured.
-No labels or automation are created by this scaffold.
-
+The repository has GitHub's default labels. The issue forms set `bug` and `enhancement`. Create no other label or
+automation unless the owner asks for it.

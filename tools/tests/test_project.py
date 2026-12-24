@@ -1,4 +1,4 @@
-"""Portable scaffold checks using the real toolkit Build with synthetic input, never a game install."""
+"""Portable checks of the project with the real toolkit Build and synthetic input, never a game install."""
 import json
 import shutil
 import sys
@@ -20,16 +20,15 @@ class SyntheticBase:
             raise FileNotFoundError(path)
         return b"93847"
 
-class ScaffoldTests(unittest.TestCase):
+class ProjectTests(unittest.TestCase):
     def project(self, parent):
         project = Path(parent) / "project"
         project.mkdir()
         shutil.copy2(ROOT / "mod.json", project / "mod.json")
-        (project / "patches").mkdir()  # the layout patches need the game's own files
-        shutil.copy2(ROOT / "patches/000-scaffold.json", project / "patches")
+        (project / "patches").mkdir()  # empty: the project's own patches need the game's files
         return project
 
-    def test_scaffold_build_changes_no_gameplay_files(self):
+    def test_a_build_without_patches_changes_no_game_files(self):
         with tempfile.TemporaryDirectory() as tmp:
             project = self.project(tmp)
             Build(project, SyntheticBase()).run()

@@ -1,62 +1,124 @@
-# Deviations
+# Known differences from 1.06b
 
-Player-visible differences from 1.06b that this mod keeps on purpose.
+Resurrected Classic follows Diablo II 1.06b. This page lists where it does not, on purpose, as far as a player can
+notice. Crashes, item duplication and corrupt saves of 1.06b are not brought back either.
 
-| Feature | 1.06b | Here | Reason |
+Distances are in yards, as in the skill texts. "D2R" is Diablo II: Resurrected.
+
+## Not a fault: 1.06b really does this
+
+The owner decided to keep these rules, although they surprise players of today's game.
+
+| Rule | What you see |
+| --- | --- |
+| Enhanced damage on two-handed weapons | It raises only the one-hand damage. A Great Sword with 100% does 39 to 62 in two hands, not double |
+| Enhanced damage on armour, and from Vidala's complete set | It does not raise your attack. A piece of armour adds one point of damage |
+| Mercenaries | They lose the levels they gained when you leave the game |
+| Monsters with Multiple Shots and Lightning Enchanted | Their bolts are multiplied too: one hit can release 24 |
+
+## Items and the Horadric Cube
+
+| What | In 1.06b | Here | Why |
 | --- | --- | --- | --- |
-| Horadric Cube | Accepts extra items and destroys them | Exact recipes only | Owner decision: it can eat a player's items |
-| Experience for each extra player | Two thirds of the monster's, exact | The nearest whole percent (67, 133, 200, ...) | D2R's table holds whole percents; the total is within 0.2% |
-| Physical resist of the Itchies class (swarms) | Caps at 99 percent | Caps at 95 percent, like every monster | Needs a hook of its own; only a swarm with a bonus such as Stone Skin goes past 95 |
-| A minion kills while its owner is dead | The dead owner gets a share on top of the living members' | D2R's split: nothing for the owner beside two or more living members in the area, all of it beside one | Paying a dead player looks like an oversight |
-| Mercenary hire level | The level is a sum of random traits, so the middle of the range is likelier | Same range, every level equally likely | The hire list has one draw per hireling |
-| Town portal after hostility | No wait found | Portals stay shut for 5 seconds after a hostility change | D2R's player-kill protection |
-| Loot filter | None | A filter colours the names of gems and skulls and hides nothing unless the player adds a rule; `/filter off` turns it off | Owner decision (ADR 0003): a convenience, drops do not change |
-| Cube: Garnet Ring | Needs 4 or more Exploding Potions, counted over their stacks | One stack of exactly 4 | Exact recipes: D2R uses a stack up whole, and a recipe cannot add stacks together |
-| Cube: Antidote Potion | Needs 1 or more Rancid Gas Potions | A stack of exactly 1 | Exact recipes: D2R uses a stack up whole |
-| Cube: shield of Spikes, sword of the Leech | Also accept a rare, set or unique shield or sword | Magic ones only | Exact recipes: a better item is not used up by mistake |
-| Throwing potions on the ground | One at a time | A stack of 1 to 9 | D2R rolls the amount in code; the table sets only the smallest |
-| Attack rating on the character screen | Shown without the class factor (80 to 120%) that the hit roll applies | Shown with it | The screen should show the number that is rolled |
-| Attack rating against demons and undead | The class factor also applies to these flat bonuses | It does not | One hook for the roll and the screen; the bonus is off by at most a fifth |
-| Two Conviction auras of different level | A monster keeps the one that pulsed last | It keeps the higher one | D2R's own rule for equal auras; only a party with two of them can see it |
-| The same aura at a lower level than the one still on somebody (another Paladin, or gear taken off) | Replaces it on the next pulse (D2Game 0x6fd444b0) | Waits until the higher one runs out, at most 8 seconds after its last pulse | D2R's own rule for equal effects (0x433d20) |
-| Andariel, Duriel, Mephisto, Diablo, Izual, Hephasto | Exact life, defence, attack rating, experience | Up to 1.1% off, life up to 0.3% | Some values are over 32,767, the most a D2R monster cell holds; theirs are whole percents of another table |
-| Enchanted uniques' missiles with damage of their own | The missile's damage is added once more as the element, for Spectral Hit a random one | Only the shooter's damage is | Few uniques shoot one; it needs a hook on every missile hit |
-| Claw viper cold | On its charge only | On its bite | D2R gives the charge the bite's element |
-| Drops of the Preserved Dead in Act 3 (sewers, dungeon) | Act 3's | Act 2's, where they live too | A D2R monster has one treasure class for a difficulty; every other kind lives in one act |
-| Mercenary stats | Life, defence, weapon and skill drawn apart | They rise together with the level, between the same ends | D2R has one gain per level |
-| Mercenary cost | A sum of the traits | Right in the middle of the range; 40% high for the cheapest rogue, 12% low for the dearest | D2R adds 15% a level |
-| Mercenary kinds | One rogue in three has no skill; half of the iron wolves cast faster | Every rogue has an arrow, no fast casters; a rogue's arrow is level 1 in Normal, not 0 | D2R's list has a fixed kind per number, and no skill level 0 |
-| Iron wolf spells | The monster versions (Prime Bolt, Prime Spike and so on) | The player spells D2R gives them, at 1.06b's levels | D2R's mercenary code is built on them |
-| Flee, blind and freeze on hit | Every hit, whatever number the item holds | Flee on every hit; blind at most 99%, and less against monsters far above your level. The item shows its own number (blind and freeze +25) | D2R turns the number into a chance |
-| Magic and exploding arrow items | No level | Shown as level 1 | D2R needs a level |
-| The Eye of Etlich, cold length | 50 to 299 frames | 50 to 255 frames | D2R saves this in 8 bits |
-| Enhanced damage on an item | Minimum and maximum damage roll their percentage separately | One roll for both | D2R has one roll. The range is the same, and so is the extra point on the weapon's own damage |
-| Vidala's complete set, 100% enhanced damage | The percentage does nothing; one piece adds a single point of damage | Nothing at all | Which piece carries the point depends on the order they are put on |
-| The point of damage from enhanced damage on armor (War Bonnet, Venomsward, Frostburn, Tancred's Skull) | Raises melee damage only | Raises bow and crossbow damage too | D2R gives an archer all plain damage that armor adds |
-| Names of rare items | Own list of item types for each word | D2R's list, slightly different for about one word in four | Only the name changes |
-| Gamble window | Keeps its items until you leave town | New items each time it is opened | D2R ties the items to the open trade; keeping them needs a larger hook |
-| Price of a magic, rare or superior item | 1.06b's formula for each property and skill, times defense / least defense on armor, plus 100 gold when you buy; ten names of rare belts add the belt's base price | D2R's formula; no name adds to it. A skill of the last tier at +3 adds about 322,000, in 1.06b about 131,000 | Another formula for each property and skill; what a vendor pays is capped at 25,000 |
-| Price of a unique or set item | Follows what the item rolled | The 1.06b price at average rolls; a poor or good roll costs the same, so the price is 0.68 to 1.76 times 1.06b's; 171 of the 191 items always stay within a tenth | D2R has one price a row for these items and none for their properties |
-| Price of unidentified armor with bonus defense | Counts the bonus: an unidentified Pelta Lunata sells for 199 | Base defense only: it sells for about 21 | D2R's price reads the base defense (0x36f6a5) |
-| Price of an item with gems | Scepters and staves lose their threefold price; wear takes nothing off the gems' share when you sell | They keep it; wear counts for the whole price | No room for it in D2R's code without a larger hook |
+| Extra items in the cube | Accepted and destroyed | The recipe does nothing | Owner's decision: a recipe should not eat your items |
+| Garnet Ring recipe | Needs 4 or more Exploding Potions over any number of stacks | Needs one stack of exactly 4 | Exact recipes. D2R uses up a whole stack |
+| Antidote Potion recipe | Needs 1 or more Rancid Gas Potions | Needs a stack of exactly 1 | Exact recipes. D2R uses up a whole stack |
+| Recipes for a shield of Spikes and a sword of the Leech | Also take a rare, set or unique item | Take magic items only | Exact recipes: a better item is not used up by mistake |
+| Enhanced damage on an item | Minimum and maximum damage each roll a percentage | One roll for both | D2R has one roll. The range is the same |
+| Vidala's complete set | One of the pieces adds a single point of damage | No point | Which piece adds it depends on the order you put them on |
+| The point of damage from enhanced damage on armour | Counts for melee only | Counts for bows and crossbows too | D2R gives archers all plain damage from armour |
+| Items that make monsters flee, blind or freeze them | Work on every hit, whatever number the item shows | Flee on every hit. Blind 99% at most, and less against monsters far above your level | D2R treats the number as a chance |
+| Magic and exploding arrow items | Show no level | Show level 1 | D2R needs a level |
+| The Eye of Etlich, length of the cold | 2 to 12 seconds | 2 to 10 seconds | D2R cannot save more |
+| Names of rare items | Each word has its own list of item types | D2R's lists, different for about one word in four | Only the name changes |
+
+## Drops
+
+| What | In 1.06b | Here | Why |
+| --- | --- | --- | --- |
+| Which unique ring or amulet drops | They come in a fixed order: Nagelring, Manald Heal, Stone of Jordan; Nokozan Relic, Eye of Etlich, Mahim-Oak Curio. One that a player carries counts as dropped | Any of them, by rarity. If the one rolled has already dropped in this game, the item is rare | Owner's decision: in 1.06b you could carry the first two and force a Stone of Jordan |
+| Exceptional items 3 or more levels above the monster, from the act's own list (1 drop in 20) | They stay at 3 levels; above that, nothing drops | A random item of that type that the monster is high enough for | The game does not remember which list an item came from |
+| Find Item | Uses only the monster's own list | Uses the act's list 1 time in 20 | One list holds both |
+| Preserved Dead in Act III | Drop Act III's items | Drop Act II's items | D2R gives a monster one list for each difficulty |
+| Throwing potions on the ground | One at a time | Stacks of 1 to 9 | D2R rolls the amount |
+| Corpses, crates and stashes whose list gives an item 1.06b does not have (1 in 26 to 30) | Stay closed, and you can try again | Open empty | D2R opens them whatever falls |
+
+## Vendors and prices
+
+| What | In 1.06b | Here | Why |
+| --- | --- | --- | --- |
+| Gambling window | Keeps its items until you leave town | New items each time you open it, and a refresh button | Owner's decision: D2R's way stays |
+| Magic, rare and superior items | A price formula for each property and skill | D2R's formula. A skill of the last tier at +3 adds about 322,000 instead of 131,000 | Another formula for every property. What a vendor pays you is capped anyway |
+| Unique and set items | The price follows the rolls | The price at average rolls, 0.68 to 1.76 times 1.06b's. 171 of the 191 items are always within a tenth | D2R has one price for each of them |
+| Unidentified armour with bonus defence | The price counts the bonus: an unidentified Pelta Lunata sells for 199 | It counts the base defence only: about 21 | D2R reads the base defence |
+| Items with gems | Scepters and staves lose their threefold price. Wear does not lower the gems' share when you sell | They keep it. Wear lowers the whole price | It would need a much larger change |
+
+## Combat and skills
+
+| What | In 1.06b | Here | Why |
+| --- | --- | --- | --- |
+| Radius in the skill texts | Shows less than the skill reaches | Shows what it reaches | Owner's decision: show the real radius |
+| Attack rating on the character screen | Leaves out your class's bonus or penalty (80 to 120%) | Includes it | The screen should show the number that is rolled |
+| Attack rating against demons and undead | The class bonus also counts for these | It does not | Off by a fifth of that bonus at most |
+| Two Conviction auras of different level | A monster keeps the one that came last | It keeps the higher one | D2R's rule. Only a party with two of them sees it |
+| The same aura at a lower level than the one still on you | Replaces it at the next pulse | Waits until the higher one ends, 8 seconds at most | D2R's rule |
+| Area skills inside one room | Can stop at the edge of the room, for example after 13 yards instead of 17 | Reach the full circle | D2R looks into the next rooms |
+| Corpse Explosion | At some levels, the physical and the fire blast differ a little in size | Both have the middle size | D2R uses one size for both |
+| Taunt without a target | Finds a monster up to 23 yards away | Up to 13 | Fixed in D2R |
+| Double Swing, Frenzy and Leap Attack, second target | Within 3.3 yards, whatever the weapon | In melee reach, and within 2.7 yards plus the weapon's reach | D2R's rule. The difference is under a yard |
+| Charge, next target when the first is gone | In melee reach and within 3.3 yards | In melee reach and within 2 | D2R's rule |
+| Mace Mastery | Scepters, wands, clubs, hammers and maces | Staves too | D2R counts staves as blunt weapons |
+| Blessed Hammer | Gains from Might and Fanaticism too | Gains from Concentration only | D2R's rule |
+| Fend | Strikes every monster in reach | 12 at most | D2R's limit. More do not fit around you |
 | Thorns and Iron Golem against players | Return a smaller share than against monsters | The same share | D2R has one number for both |
-| Mace Mastery | Scepters, wands, clubs, hammers and maces (D2Common 0x6fe01b14) | Staves too | D2R's item type for blunt weapons includes them, and other rules use the same type |
-| Blessed Hammer | Takes the caster's whole damage bonus, Might and Fanaticism too (D2Game 0x6fccfb40) | Only Concentration's | D2R's hit function reads that one aura |
-| Fend | Strikes every monster in reach | At most 12 | D2R's own limit; more do not fit around a player |
-| Which unique ring or amulet drops | In table order: Nagelring, Manald Heal, Stone of Jordan; Nokozan Relic, Eye of Etlich, Mahim-Oak Curio. One that a player in the game carries counts as dropped | D2R's roll by rarity among all of them. If the one it picks has already dropped in the game, the item becomes rare | Players could carry the first two and force a Stone of Jordan; open question for the owner (#14) |
-| Exceptional item 3 or more levels above the monster, from the act's own list (1 drop in 20) | It stays at 3 levels, above that nothing drops | A random item of its type that the monster is high enough for, as from the monster's own lists | The drop code does not know which list an item came from |
-| Find Item | Only the monster's own lists | Also the act's list, 1 time in 20 | One treasure class holds both |
-| Oblivion Knight (monster AI) | Shields the last ally its search finds | Shields the nearest | D2R's own think, which is 1.06b's otherwise |
-| Pets without an owner (monster AI) | Stand still | Go to the last owner | D2R's code; seen only as the owner leaves |
-| Izual, fire towers (monster AI) | Fixed waits of 48 and shots every 32 frames | Within 10 frames of that | D2R's own thinks with 1.06b's numbers; no patch for a difference nobody sees |
-| Baboons (monster AI) | A hurt one runs for 1 to 5 moves, and always claws with its first attack when cornered | 2 to 6 moves, and either attack | D2R's own think with 1.06b's numbers; one move more is not seen |
-| Mummy sarcophagi (monster AI) | Look for a target every 20 frames | Every 25 | D2R's own think; the mummies come at 1.06b's pace of 125 frames |
-| Crow nests (monster AI) | Look for a target every 20 frames | Every 25, or 20 to 29 when no bird can come out | D2R's own think; the birds come at 1.06b's pace of 100 frames |
-| Corpse, crate or stash whose list gives the item 1.06b does not have (1 time in 26 to 30) | Stays closed and can be tried again | Opens empty | D2R opens it whatever falls |
-| Radius in the skill panels | Two thirds of the table radius in yards (D2Client 0x6fbb71e0), less than the skill reaches | What the skill reaches | The panel should not understate the area; 1.06b's search reaches 1.73 times its radius |
-| Areas inside one room | When a box of the plain radius lies wholly inside the caster's room, only that room is searched, so an area with radius 15 stops at the room's edge, 19 to 20 subtiles away, instead of 25. If the box touches a border, all neighbours are searched (D2Common 0x6fdd46f0) | The full circle | D2R picks rooms with the full radius |
-| Corpse Explosion, levels where the radius is odd | Two blasts a step apart, half physical and half fire (D2Game 0x6fd41730) | Two blasts of about the middle radius | D2R halves one cell |
-| Taunt without a target | Finds the nearest monster up to 34 subtiles away (D2Game 0x6fd44020) | Up to 20 | Fixed number in D2R's code |
-| Fetish Shaman's aura | Reaches 21 to 35 subtiles at levels 1 to 5 (D2Game 0x6fd3f770) | 24 to 32 | D2R's code adds 2 a level |
-| Second target of Double Swing, Frenzy and Leap Attack | Within 5 subtiles, whatever the weapon (D2Game 0x6fd3a040) | In melee reach and within 4 subtiles plus the weapon's reach | D2R's code asks for both; the difference is about a subtile |
-| Charge, next target when the first is gone | In melee reach and within 5 subtiles (D2Game 0x6fd4af20) | In melee reach and within 3 | One register holds the radius and the target filter in D2R's code (0x5622c0); melee reach is nearly the same limit |
+
+## Monsters
+
+| What | In 1.06b | Here | Why |
+| --- | --- | --- | --- |
+| Experience for each extra player | Two thirds of the monster's | The nearest whole percent: 67, 133, 200 | The total is within 0.2% |
+| A minion kills while its owner is dead | The owner gets a share | Nothing beside two or more living party members in the area. Beside one, all of it goes to the owner | D2R's rule. Paying a dead player looks like an oversight |
+| Andariel, Duriel, Mephisto, Diablo, Izual, Hephasto | Exact life, defence, attack rating and experience | Up to 1.1% off, life up to 0.3% | Their numbers are too large for D2R's table |
+| Swarms, physical resistance | Stops at 99% | Stops at 95%, as for every other monster | Only a swarm with a bonus such as Stone Skin gets there |
+| Missiles of enchanted uniques | Missiles with damage of their own add it once more as the element | Only the shooter's damage is added | Few uniques shoot one |
+| Claw Vipers | Cold on the charge only | Cold on the bite too | D2R uses one element for both |
+| Fetish Shaman's aura | Reaches 14 to 23 yards by level | 16 to 21 | Fixed steps in D2R |
+| Oblivion Knights | Shield the last ally they find | Shield the nearest | D2R's rule |
+| Pets whose owner leaves the game | Stand still | Go to where the owner was | D2R's rule. Seen for a moment only |
+| Izual and the fire towers | Wait and shoot at a fixed pace | Up to 0.4 seconds off | Nobody sees it |
+| Baboons | A hurt one runs 1 to 5 times and uses its claws first when cornered | 2 to 6 times, and either attack | One move more is not seen |
+| Mummy sarcophagi and crow nests | Look for you every 0.8 seconds | About every second | Mummies and birds still come at 1.06b's pace |
+
+## Mercenaries
+
+| What | In 1.06b | Here | Why |
+| --- | --- | --- | --- |
+| Level for hire | The middle of the range is likelier | Every level is equally likely | D2R draws once |
+| Life, defence, damage and skill | Drawn apart | Rise together with the level, between the same ends | D2R's table |
+| Price | A sum of its traits | Right in the middle; 40% high for the cheapest rogue, 12% low for the dearest | D2R adds 15% a level |
+| Kinds | One rogue in three has no skill. Half of the iron wolves cast faster | Every rogue has an arrow skill, at least at level 1. No fast casters | D2R's fixed list |
+| Iron wolves' spells | Weaker versions for monsters | The player's spells at 1.06b's levels | D2R's mercenaries are built on them |
+
+## World and comforts
+
+| What | In 1.06b | Here | Why |
+| --- | --- | --- | --- |
+| Town portals after hostility | No waiting time found | Shut for 5 seconds after someone declares it | D2R's protection against player killers |
+| Loot filter | None | Colours gems and skulls and hides nothing by default. `/filter` turns it off | Owner's decision: a comfort that changes no drops |
+
+## For developers: where 1.06b's side was read
+
+| Row | 1.06b | D2R |
+| --- | --- | --- |
+| The same aura at a lower level | D2Game `0x6fd444b0` | `0x433d20` |
+| Unidentified armour, price | | `0x36f6a5` |
+| Mace Mastery | D2Common `0x6fe01b14` | |
+| Blessed Hammer | D2Game `0x6fccfb40` | |
+| Radius in the skill texts | D2Client `0x6fbb71e0`: two thirds of the table's radius, where the search reaches 1.73 times it | |
+| Area skills inside one room | D2Common `0x6fdd46f0` | |
+| Corpse Explosion | D2Game `0x6fd41730` | |
+| Taunt | D2Game `0x6fd44020` | |
+| Fetish Shaman's aura | D2Game `0x6fd3f770` | |
+| Double Swing, Frenzy, Leap Attack | D2Game `0x6fd3a040` | |
+| Charge | D2Game `0x6fd4af20` | `0x5622c0` |
+| Swarms, physical resistance | D2Game `0x6fd1c026` | |

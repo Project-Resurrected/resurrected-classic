@@ -1,0 +1,26 @@
+name: Different from 1.06b
+description: Something does not work as it did in Diablo II 1.06b.
+labels: ["bug"]
+body:
+  - type: textarea
+    id: actual
+    attributes:
+      label: What is missing or different from 1.06b?
+      description: "Planned differences are on the [list of known differences](https://github.com/Project-Resurrected/resurrected-classic/blob/HEAD/docs/deviations.md)."
+    validations:
+      required: true
+  - type: textarea
+    id: original
+    attributes:
+      label: What does 1.06b do?
+      description: Optional. How you know helps, for example the old game itself, a guide or a video.
+  - type: input
+    id: mod-version
+    attributes:
+      label: Mod version
+      description: Optional. In the download file name, e.g. 0.1.0.
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Screenshots or video
+      description: Optional. Drag files in here. Hide your Windows username first.

@@ -14,8 +14,9 @@ void Check(bool ok, const char* what) {
 }
 
 using Stats = std::map<int32_t, int32_t>;
-auto Enchanted(const uint8_t (&modifiers)[9], Stats stats) -> Stats {
-    enchanted::Enchant(modifiers, [&](int32_t stat) { return stats[stat]; }, [&](int32_t stat, int32_t value) { stats[stat] = value; });
+auto Enchanted(const uint8_t (&modifiers)[9], Stats stats, uint32_t rolled = 0) -> Stats {
+    enchanted::Enchant(modifiers, [&](int32_t stat) { return stats[stat]; }, [&](int32_t stat, int32_t value) { stats[stat] = value; },
+                       [&](uint32_t below) { return below == 5 ? rolled : 99; });
     return stats;
 }
 }  // namespace
@@ -30,6 +31,11 @@ int main() {
     Check(Enchanted({5, 17}, plain)[51] == 40 && Enchanted({17, 5}, plain)[51] == 20, "strong counts only when it comes first");
     Check(Enchanted({25}, plain)[63] == 80, "mana burn: four times");
     Check(Enchanted({17}, {{19, 100}, {50, 3}, {51, 4}, {21, 1}, {22, 2}})[51] == 6, "added to lightning it already has");
+    Stats both = Enchanted({9, 27}, plain, 0);
+    Check(both[48] == 20 && both[49] == 40 && both[19] == 400, "spectral adds to the fire that is there");
+    Stats poison = Enchanted({27}, {{19, 100}, {21, 40}, {22, 80}, {59, 10}}, 4);
+    Check(poison[57] == 2 && poison[58] == 5 && poison[59] == 50 && poison[19] == 200, "spectral poison: a sixteenth, 40 frames more");
+    Check(Enchanted({27}, plain, 2)[53] == 20 && Enchanted({27}, plain, 3)[56] == 40, "spectral magic and cold");
     Check(Enchanted({9}, {{19, 100}})[19] == 100, "a mode without damage changes nothing");
     Check(Enchanted({6, 7, 8}, plain) == plain, "other modifiers");
 

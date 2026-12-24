@@ -126,15 +126,17 @@ class MonsterTests(unittest.TestCase):
         self.assertEqual(found, {"4": "crownest1", "6": "crownest2", "43": "crownest3"})
 
     def test_rules_of_monster_combat(self):
-        self.assertEqual({row["crit"] for row in self.new}, {""})
+        self.assertEqual({row["crit"] for row in self.new}, {"5"})
         constants = [row["constants"] for row in rows(self.built("monumod"))]
         self.assertEqual({constants[i] for i in (*range(16, 22), *range(28, 32))}, {"0"})  # part `enchanted` adds the damage
-        looks = {row["id"].lower(): row["soft"] for row in rows(self.built("monstats2"))}
-        self.assertEqual({looks[row["monstatsex"].lower()] for row in self.new}, {"1"})
+        looks = {row["id"].lower(): row for row in rows(self.built("monstats2"))}
+        self.assertEqual({looks[row["monstatsex"].lower()]["soft"] for row in self.new}, {"1"})
+        self.assertEqual({looks[f"maggotqueen{n}"]["corpsesel"] for n in range(1, 6)}, {"1"})
         for row in rows(self.built("difficultylevels")):
             self.assertEqual([row[c] for c in ("playerhitreactbuffervsplayer", "playerhitreactbuffervsmonster", "mercenarymaxstunlength",
                                                "monstercedamagepercent", "monsterfireenchantexplosiondamagepercent")],
-                             ["0", "0", "250", "100", "200"])
+                             ["0", "0", "250", "25", "800"])
+            self.assertEqual(25 * 800 // 100, 200)  # a quarter of life x both: half of it for each kind of damage
 
     def test_elite_classes_have_the_shape_the_hook_of_issue_14_reads(self):
         # It takes a class with Magic 1024 for an elite's: item, then potion, then the boss's own item.
@@ -242,6 +244,9 @@ class MonsterTests(unittest.TestCase):
         self.assertEqual((row["diablo"]["sk4mode"], row["diablo"]["sk7mode"]), ("S1", "S3"))
         self.assertEqual([row["duriel"][c] for c in ("skill4", "sk4lvl", "sk4mode")], ["Holy Freeze", "5", "NU"])
         self.assertEqual([row["izual"][f"aidel{d}".lower()] for d in DIFFICULTIES], ["16"] * 3)
+        self.assertEqual([row["summoner"][f"skill{n}"] for n in range(1, 6)], ["Glacial Spike", "Frost Nova", "Fire Ball", "Fire Wall", "Weaken"])
+        self.assertEqual([row["summoner"][f"sk{n}lvl"] for n in range(1, 6)], ["1", "3", "3", "3", "2"])
+        self.assertEqual(row["summoner"]["sk4mode"], "SC")
         self.assertEqual([row["mephisto"][f"sk{n}lvl"] for n in (1, 2)], ["35", "10"])
         self.assertEqual([row[f"clawviper{n}"]["sk1lvl"] for n in range(1, 6)], ["1", "2", "3", "4", "5"])  # D2R's copy of the skill
         self.assertEqual([row[f"megademon{n}"]["sk1lvl"] for n in range(1, 4)], ["2", "3", "4"])

@@ -98,10 +98,10 @@ def stored(column: str, value: str) -> str:
     return value
 
 
-def soft_source(reference):
-    """1.06b's `soft` by the id of the monster's row in monstats2."""
+def corpse_source(reference):
+    """1.06b's `soft` and `corpsesel` by the id of the monster's row in monstats2."""
     pairs = zip(rows(reference.table("monstats")), rows(d2r_table("monstats")))
-    return Table("monstats2", ["id", "soft"], [[new["monstatsex"], old["soft"]] for old, new in pairs])
+    return Table("monstats2", ["id", "soft", "corpsesel"], [[new["monstatsex"], old["soft"], old["corpsesel"]] for old, new in pairs])
 
 
 def monster_source(reference):
@@ -116,7 +116,7 @@ def monster_source(reference):
 RESISTANCES = {"ResDm": "damageresist", "ResMa": "magicresist", "ResFi": "fireresist", "ResLi": "lightresist",
                "ResCo": "coldresist", "ResPo": "poisonresist"}
 KINDS = ("TreasureClass", "TreasureClassChamp", "TreasureClassUnique", "TreasureClassQuest")
-MOVED = ("restore", "pixheight", "compositedeath", "shadow", "is*", "corpsesel", "mode*", "basew", "totalpieces", "hd", "tr", "lg", "[rl][ah]",
+MOVED = ("restore", "pixheight", "compositedeath", "shadow", "is*", "mode*", "basew", "totalpieces", "hd", "tr", "lg", "[rl][ah]",
          "sh", "s[1-8]", "overlayheight", "height", "size[xy]", "bloodlocal", "light", "nouniqueshift", "neversel", "nomap", "meleerng",
          "a1move", "s[1-4]move", "cmove", "hittest*", "nogfxhittest")
 AI = "1.06b has no such column; #17 read its thinks and names no other value"
@@ -146,8 +146,9 @@ port({
             # A monster blocks with a shield in hand, Diablo and the first Doom Knight without one, the iron wolf never
             # (0x6fcd39e0). D2R tests the same (0x347df9, 1 and 2 in the second cell), so the others' chance does nothing.
             **{f"ToBlock{d}": "toblock" for d in DIFFICULTIES},
-            # Only Critical Strike and deadly strike double a hit (0x6fd1e0b0); D2R gives every monster 5% critical hits.
-            "Crit": always(""),
+            # One hit in twenty of any monster, mercenary or pet doubles, melee and missiles, all damage but burning
+            # (0x6fcd4d80). D2R's 0x5889e0 is the same code with this cell for the chance; it leaves 132 of these monsters out.
+            "Crit": always("5"),
             "ShieldBlockOverride": lambda src, d2r: {DIABLO: "1", DOOM_KNIGHT: "1", IRON_WOLF: "2"}.get(int(src[ROW]), ""),
             "Velocity": "velocity", "Run": "run", "MinGrp": "mingrp", "MaxGrp": "maxgrp",
             **{f"Party{m}": (lambda c: lambda src, d2r: src[f"{c}grp"] if d2r["minion1"] == d2r["id"] else d2r[f"party{c}"])(m.lower())
@@ -158,9 +159,10 @@ port({
             **{f"aidel{d}": only("izual", f"aidel{d}", "16") for d in DIFFICULTIES},  # 0x6fd35710
             **{f"Sk{slot}lvl": skill_level(slot) for slot in (1, 2, 3, 5)},
             "Sk4mode": only("diablo", "sk4mode", "S1"),  # his fire wall, in mode 8 (0x6fd33e60)
-            # Duriel's aura is the paladin's, skill 114 at level 5 (0x6fd30b00); D2R's monster has a skill of its own.
-            "Skill4": only("duriel", "skill4", "Holy Freeze"),
-            "Sk4lvl": lambda src, d2r: "5" if d2r["id"] == "duriel" else skill_level(4)(src, d2r),
+            # Duriel's aura is the paladin's, skill 114 at level 5 (0x6fd30b00); D2R's monster has a skill of its own. The Summoner
+            # casts the sorceress's Fire Wall, skill 51 at level 3; D2R gives him the Ghoul Lords' at level 7.
+            "Skill4": lambda src, d2r: {"duriel": "Holy Freeze", "summoner": "Fire Wall"}.get(d2r["id"], d2r["skill4"]),
+            "Sk4lvl": lambda src, d2r: {"duriel": "5", "summoner": src["skill4lvl"]}.get(d2r["id"]) or skill_level(4)(src, d2r),
         },
         kept={
             "elmode": CODING, "eltype": CODING, "elpct": CODING, "elmind": CODING, "elmaxd": CODING, "eldur": CODING,
@@ -179,9 +181,9 @@ port({
             "namco": CODING, "descriptor": CODING, "code": CODING, "spawned": CODING, "class": CODING, "type": CODING, "deathdamage": CODING,
             "beta": "development flag", "baseid": CODING, "clientonly": CODING,
             ROW: "the row's number", "spawncomponents": CODING, "comment": "note", "killable": "differs only on rows neither game spawns",
-            **dict.fromkeys(MOVED, "the same values in D2R's monstats2"),
+            **dict.fromkeys(MOVED, "the same values in D2R's monstats2, but for one Unraveler's looks and rows never spawned"),
             **dict.fromkeys(("hitclass", "bleed", "light[rgb]"), "sound or picture"),
-            "soft": "in monstats2, below",
+            "soft": "in monstats2, below", "corpsesel": "in monstats2, below",
             **dict.fromkeys(("deadcollision", "unflatdead", "a2move"), "differs only on turrets, town folk and rows never spawned"),
         },
         new={
@@ -201,10 +203,11 @@ port({
     ),
     "monstats2": Rule(
         key=("id", "Id"),
-        source=soft_source,
+        source=corpse_source,
         # Whose corpse serves Find Potion and Grim Ward (D2Common 0x6fdce730, D2R 0x33a510) and feeds the Corpulents (0x6fd339d0).
         # Every monster's in 1.06b; D2R leaves out 142: skeletons, wraiths, skeleton mages, Thorned Hulks and so on.
-        cols={"soft": "soft"},
+        # A corpse must also be selectable: D2R's maggot queens are not.
+        cols={"soft": "soft", "corpseSel": "corpsesel"},
         new={"*": "looks, sizes and modes: 1.06b's monstats has the same values"},
         new_rows={"*": "a look no 1.06b monster has"},
     ),

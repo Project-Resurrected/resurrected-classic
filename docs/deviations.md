@@ -7,7 +7,8 @@ still plays like D2R's Classic mode; what is not ported yet is not a deviation a
 | --- | --- | --- | --- |
 | Horadric Cube | Accepts extra items and destroys them | Exact recipes only | Owner decision: it can eat a player's items |
 | Andariel, Duriel, Mephisto, Diablo, Izual, Hephasto | Exact life, defence, attack rating, experience | Up to 1.1% off, life up to 0.3% | Some values are over 32,767, the most a D2R monster cell holds; theirs are whole percents of another table |
-| Enchanted uniques' missiles with damage of their own | The missile's damage is added once more as the element | Only the shooter's damage is | Few uniques shoot one; it needs a hook on every missile hit |
+| Enchanted uniques' missiles with damage of their own | The missile's damage is added once more as the element, for Spectral Hit a random one | Only the shooter's damage is | Few uniques shoot one; it needs a hook on every missile hit |
+| Hit recovery during Concentrate and Smite | A hard hit interrupts them (D2Game 0x6fced6d0) | It never does | D2R asks the skill's `interrupt` cell, which is 0 for both; 1.06b has the same cell but asks only for the kind of move |
 | Claw viper cold | On its charge only | On its bite | D2R gives the charge the bite's element |
 | Act 4 bosses' extra item (Izual, Diablo) | Always magic | Rare one time in eight | #14's hook takes every elite class in Act 4 alike |
 | Blood Raven's extra item | Magic while her quest is open, superior on later kills | Always magic | #14's hook makes every item of a unique's class magic |

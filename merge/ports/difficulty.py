@@ -14,12 +14,14 @@ port({
             "MercenaryDamagePercentVSBoss": always("100"),
             "PrimeEvilDamagePercentVSPet": always("1000"), "PrimeEvilDamagePercentVSMercenary": always("1000"),
             "ChampionDamageBonus": always("100"), "UniqueDamageBonus": always("100"),  # scales monumod's constants: none in 1.06b
-            # A hit may cut the last recovery short (0x6fd1d0f0); part `hitrecovery` has the rest of the rule.
+            # No wait after a recovery, but a hit never cuts a running one short (0x6fced6d0, mode 4; D2R 0x42d700 too). Part
+            # `hitrecovery` has the rest of the rule.
             "PlayerHitReactBufferVSPlayer": always("0"), "PlayerHitReactBufferVSMonster": always("0"),
             "MercenaryMaxStunLength": always("250"),  # the cap for everyone (0x6fd1c440)
-            # A fire enchanted monster's corpse: half its Normal life as physical and half as fire damage, times 60 to 100%
-            # (0x6fcdc0e0). D2R takes a quarter of life x these two (0x49f650, their only reader); part `fireburst` makes it Normal's.
-            "MonsterCEDamagePercent": always("100"), "MonsterFireEnchantExplosionDamagePercent": always("200"),
+            # An undead doll's death: an eighth of its life as physical damage, times 60 to 100% (0x6fcd6ae8). D2R takes half of
+            # life x the first (0x44540f). A fire enchanted monster's corpse: half its Normal life as physical and half as fire
+            # damage, times 60 to 100% (0x6fcdc0e0). D2R takes a quarter of life x both (0x49f650); part `fireburst` makes it Normal's.
+            "MonsterCEDamagePercent": always("25"), "MonsterFireEnchantExplosionDamagePercent": always("800"),
             "StaticFieldMin": always("0"),  # 1.06b's skill has no floor but one point (skills.txt, Param3)
         },
         kept={

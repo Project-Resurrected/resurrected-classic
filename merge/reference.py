@@ -20,6 +20,7 @@ sys.path.insert(0, str(TOOLKIT))
 from modkit.tsv import Table
 from shared.classic_import import mpq
 
+COMMON = "Classic/1.06b/D2Common.dll"  # loads every table
 D2R_BUILD = "95032"  # D2R 3.4, the data players run
 
 
@@ -51,9 +52,15 @@ def verify(folder: Path, hashes: dict[str, str]) -> None:
 class Reference:
     def __init__(self, folder: Path | None = None):
         folder = folder or patches_dir()
-        archives = json.loads((ROOT / "106b-baseline.json").read_text("utf-8"))["archives"]
-        verify(folder, archives)
+        baseline = json.loads((ROOT / "106b-baseline.json").read_text("utf-8"))
+        archives = baseline["archives"]
+        verify(folder, archives | {COMMON: baseline["binaries"][COMMON]})
+        self._common = (folder / COMMON).read_bytes().lower()
         self.archives = [mpq.Archive(folder / name) for name in archives]  # the patch first, as the game reads them
+
+    def reads(self, column: str) -> bool:
+        """Does 1.06b look this column up in any table? Designers' notes and spreadsheet helpers are not in the DLL."""
+        return b"\0" + column.lower().encode("latin-1") + b"\0" in self._common
 
     def table(self, name: str) -> Table:
         for archive in self.archives:

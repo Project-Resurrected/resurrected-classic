@@ -19,13 +19,19 @@ def as_dict(table, row: list[str]) -> Row:
     return {name.lower(): value for name, value in reversed(list(zip(table.header, row)))}  # the first of a repeated name
 
 
-def pairs(rule: Rule, source, target):
-    """(1.06b row as a dict, D2R row) for each 1.06b row, D2R row None when it has none."""
+def classic_rows(rule: Rule, target) -> dict[str, list[str]]:
+    """The rows a Classic character uses, by lower-case key."""
     classic = {}
     for row in target.records():
         cells = as_dict(target, row)
         if cells.get("version", "0") in ("", "0") and cells[rule.key[1].lower()]:
             classic.setdefault(cells[rule.key[1].lower()].lower(), row)
+    return classic
+
+
+def pairs(rule: Rule, source, target):
+    """(1.06b row as a dict, D2R row) for each 1.06b row, D2R row None when it has none."""
+    classic = classic_rows(rule, target)
     for row in source.records():
         cells = as_dict(source, row)
         key = cells[rule.key[0].lower()]

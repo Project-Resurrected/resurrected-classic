@@ -11,7 +11,7 @@ import table_gate
 from reference import Table
 from rules import Rule, one_hand, two_hand
 
-RULE = Rule(key=("code", "code"), cols={"dam": "dam"}, kept={"co*": "price"})
+RULE = Rule(key=("code", "code"), cols={"dam": "dam"}, kept={"co*": "price"}, new={"new": "D2R"})
 
 
 def source(dam="5", speed="1"):
@@ -59,8 +59,26 @@ class MergeTests(unittest.TestCase):
         src = {"2handed": "1", "mindam": "2", "2handmindam": "8"}
         self.assertEqual(one_hand("mindam")(src, {"1or2handed": "1"}), "2")
         self.assertEqual(one_hand("mindam")(src, {"1or2handed": ""}), "")
-        self.assertEqual(two_hand("2handmindam")(src, {}), "8")
-        self.assertEqual(two_hand("2handmindam")(src | {"2handed": "0"}, {}), "")
+        pair = two_hand("2handmindam", "mindam")
+        self.assertEqual(pair(src | {"type": "28"}, {}), "8")
+        self.assertEqual(pair(src | {"type": "27"}, {}), "2")  # a bow shoots with the one-hand pair
+        self.assertEqual(pair(src | {"type": "28", "2handed": "0"}, {}), "")
+
+    def test_gate_names_columns_and_rows_only_one_side_has(self):
+        built = merge_106b.convert(RULE, source(), d2r())
+        rule = Rule(RULE.key, RULE.cols, RULE.kept)
+        self.assertEqual(table_gate.gate("t", rule, source(), d2r(), built),
+                         ["t.axe.new: only D2R has it ('x'), no rule"])
+        src = Table.parse("t", "name\tcode\tdam\tspeed\tcost\told\nAxe\taxe\t5\t1\t3\t2\n")
+        self.assertIn("t.old", self.gate(built, src)[0])
+        self.assertEqual(table_gate.gate("t", RULE, src, d2r(), built, reads=lambda column: False), [])
+        problems = self.gate(d2r(), Table.parse("t", "name\tcode\tdam\n"))
+        self.assertEqual(problems, ["t.axe: Classic row 1.06b does not have, no rule"])
+
+    def test_gate_names_an_extra_cell(self):
+        built = merge_106b.convert(RULE, source(), d2r())
+        built.rows[1].append("9")
+        self.assertEqual(len(self.gate(built)), 1)
 
     def test_another_version_is_refused(self):
         with tempfile.TemporaryDirectory() as tmp:

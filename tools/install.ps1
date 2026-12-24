@@ -15,8 +15,12 @@ foreach ($dll in (Get-Content (Join-Path $root 'mod.json') -Raw | ConvertFrom-Js
 }
 Push-Location $tk
 try {
+    python (Join-Path $root 'merge/merge_106b.py')
+    if ($LASTEXITCODE -ne 0) { throw 'Table conversion failed' }
     python -m modkit build $root
     if ($LASTEXITCODE -ne 0) { throw 'modkit build failed' }
+    python (Join-Path $root 'merge/table_gate.py')
+    if ($LASTEXITCODE -ne 0) { throw 'Table gate failed' }
     $slot = python -c "import sys; from pathlib import Path; from modkit.install import configured_slot; print(configured_slot(Path(sys.argv[1])) or '')" $Game
     if ($LASTEXITCODE -ne 0) { throw 'Unable to read slot configuration' }
     if ($slot) {

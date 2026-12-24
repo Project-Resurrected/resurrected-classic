@@ -1,0 +1,6 @@
+{
+ "about": "All resistances rolls each of the four on its own, as in 1.06b (D2Common 0x6fdb99d0): function 1 rolls, function 3 repeats the first roll. Listed in merge/ports/resistances.py.",
+ "ops": [
+  {"op": "set", "table": "properties", "key": "res-all", "set": {"func2": "1", "func3": "1", "func4": "1"}}
+ ]
+}

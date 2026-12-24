@@ -30,3 +30,9 @@ still plays like D2R's Classic mode; what is not ported yet is not a deviation a
 | Mercenary cost | A sum of the traits | Right in the middle of the range; 40% high for the cheapest rogue, 12% low for the dearest | D2R adds 15% a level |
 | Mercenary kinds | One rogue in three has no skill; half of the iron wolves cast faster | Every rogue has an arrow, no fast casters; a rogue's arrow is level 1 in Normal, not 0 | D2R's list has a fixed kind per number, and no skill level 0 |
 | Iron wolf spells | The monster versions (Prime Bolt, Prime Spike and so on) | The player spells D2R gives them, at 1.06b's levels | D2R's mercenary code is built on them |
+| Flee, blind and freeze on hit | Every hit, whatever number the item holds | Flee on every hit; blind at most 99%, and less against monsters far above your level. The item shows its own number (blind and freeze +25) | D2R turns the number into a chance |
+| Magic and exploding arrow items | No level | Shown as level 1 | D2R needs a level |
+| The Eye of Etlich, cold length | 50 to 299 frames | 50 to 255 frames | D2R saves this in 8 bits |
+| Enhanced damage on an item | Minimum and maximum damage roll their percentage separately | One roll for both | D2R has one roll. The range is the same, and so is the extra point on the weapon's own damage |
+| Enhanced damage on a two-handed weapon | Multiplies the one-hand damage, then adds the plain difference to the two-hand damage: a Great Sword with 100% does 39 to 62 | Multiplies the two-hand damage: 52 to 86 | Waiting for the owner's decision: 1.06b's rule looks like a bug to players |
+| Names of rare items | Own list of item types for each word | D2R's list, slightly different for about one word in four | Only the name changes |

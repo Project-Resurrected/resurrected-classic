@@ -9,6 +9,7 @@ python merge/table_gate.py        # compares out/ with the reference; exit 0 onl
 python -m unittest discover -s merge/tests
 ```
 
+`properties.py` turns 1.06b item property codes and value ranges into D2R's; every port with item mods uses it.
 `ports/` says what is taken from each table and why the rest stays, one file per area; `rules.py` holds what they share. `reference.py` reads the archives in place and
 refuses them when a hash differs. D2_PATCHES names their folder, MODKIT_CACHE the folder of D2R's extracted tables.
 

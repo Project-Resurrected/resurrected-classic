@@ -4,17 +4,17 @@ Resurrected Classic is a free, non-commercial fan project.
 
 ## What the MIT licence covers
 
-[LICENSE](LICENSE) (MIT) covers only our own original work in this repository: the plugin code (`plugin/`), the tools
-and scripts (`merge/`, `tools/`, `tests/`), the banner, the documentation, and our own changes to game data as far as
-they are ours to license.
+[LICENSE](LICENSE) (MIT) covers only our own original work in this repository: the plugin code (`plugin/`, without the
+loot filter), the tools and scripts (`merge/`, `tools/`, `tests/`), the banner, the documentation, and our own changes
+to game data as far as they are ours to license.
 
 It does **not** cover, and grants no rights to:
 
 - **Diablo II and Diablo II: Resurrected** (Blizzard Entertainment). A built copy of this mod holds tables, texts and
   screen layouts derived from the game's own files, some of them unchanged. This data remains Blizzard's.
-- **The project loot filter** (`loot-filter.dll`) includes work by PyreFly and Lukaszpg (Unhoarder). The project
-  distributes the modified binary by permission. The original authors retain their rights. This permission does not
-  relicense the binary under MIT. PyreFly's licence is below.
+- **The project loot filter** (`plugin/loot-filter/loot-filter.dll`) includes work by PyreFly and Lukaszpg (Unhoarder).
+  The project distributes the modified binary by permission. The original authors retain their rights. This permission
+  does not relicense the binary under MIT. PyreFly's licence is below and in `third_party/loot-filter/LICENSE`.
 - **D2RLoader PluginSDK** (`third_party/PluginSDK`), which the plugins are built with: MIT, D2RLoader contributors, see
   its [licence](https://github.com/D2RLoader/PluginSDK/blob/03a5af9e0feb3f95f95e148e330e01f6635950df/LICENSE). The
   release archive has a copy in `third_party/PluginSDK/LICENSE`.

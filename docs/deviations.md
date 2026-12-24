@@ -27,7 +27,7 @@ The owner decided to keep these rules, although they surprise players of today's
 | Enhanced damage on an item | Minimum and maximum damage each roll a percentage | One roll for both | D2R has one roll. The range is the same |
 | Vidala's complete set | One of the pieces adds a single point of damage | No point | Which piece adds it depends on the order you put them on |
 | The point of damage from enhanced damage on armour | Counts for melee only | Counts for bows and crossbows too | D2R gives archers all plain damage from armour |
-| Items that make monsters flee, blind or freeze them | Work on every hit, whatever number the item shows | Flee on every hit. Blind 99% at most, and less against monsters far above your level | D2R treats the number as a chance |
+| Items that make monsters flee, blind or freeze them | Work on every hit, whatever number the item shows | Flee and freeze on every hit, blind on 99 of 100. Freeze and blind work less often on monsters far above your level. The item shows blind and freeze as +25 | D2R treats the number as a chance |
 | Magic and exploding arrow items | Show no level | Show level 1 | D2R needs a level |
 | The Eye of Etlich, length of the cold | 2 to 12 seconds | 2 to 10 seconds | D2R cannot save more |
 | Names of rare items | Each word has its own list of item types | D2R's lists, different for about one word in four | Only the name changes |
@@ -48,7 +48,7 @@ The owner decided to keep these rules, although they surprise players of today's
 | What | In 1.06b | Here | Why |
 | --- | --- | --- | --- |
 | Gambling window | Keeps its items until you leave town | New items each time you open it, and a refresh button | Owner's decision: D2R's way stays |
-| Magic, rare and superior items | A price formula for each property and skill | D2R's formula. A skill of the last tier at +3 adds about 322,000 instead of 131,000 | Another formula for every property. What a vendor pays you is capped anyway |
+| Magic, rare and superior items | A price formula for each property and skill, and 100 gold more when you buy. Ten names of rare belts add the belt's base price | D2R's formula. No name adds to it. A skill of the last tier at +3 adds about 322,000 instead of 131,000 | Another formula for every property. What a vendor pays you is capped anyway |
 | Unique and set items | The price follows the rolls | The price at average rolls, 0.68 to 1.76 times 1.06b's. 171 of the 191 items are always within a tenth | D2R has one price for each of them |
 | Unidentified armour with bonus defence | The price counts the bonus: an unidentified Pelta Lunata sells for 199 | It counts the base defence only: about 21 | D2R reads the base defence |
 | Items with gems | Scepters and staves lose their threefold price. Wear does not lower the gems' share when you sell | They keep it. Wear lowers the whole price | It would need a much larger change |

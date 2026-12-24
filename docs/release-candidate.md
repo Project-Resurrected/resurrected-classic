@@ -18,11 +18,13 @@ game. It never uploads, tags or publishes. It refuses:
 - a tree with uncommitted or untracked files, before and after the build, and a toolkit checkout with changes;
 - a toolkit or PluginSDK that is not at its pin;
 - a failing table conversion, modkit build, table gate, test of `merge/` or `tools/`, plugin build or plugin test;
+- a `loot-filter.dll` that is not the one `plugin/loot-filter/pin.json` names;
 - a file that must not ship (saves, logs, debug settings), by the toolkit's own list.
 
 The packing is the toolkit's `release/stage.py` and `release/package_release.py`, set up in
-[release.toml](../release.toml). The plugins are not built bit for bit the same twice, so two runs of one commit differ
-in the DLLs. The manifest's `released` date is the commit's, not the day of the build.
+[release.toml](../release.toml). The three classic-* plugins are not built bit for bit the same twice, so two runs of
+one commit differ in those DLLs. `loot-filter.dll` is the same in every build. The manifest's `released` date is the
+commit's, not the day of the build.
 
 The archive also holds the README, the changelog, the player notes, the known differences, the loot filter page, NOTICE
 and the licences. A test checks that every link between them works there.

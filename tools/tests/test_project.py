@@ -1,8 +1,11 @@
 """Portable checks of the project with the real toolkit Build and synthetic input, never a game install."""
+import hashlib
 import json
 import shutil
+import subprocess
 import sys
 import tempfile
+import tomllib
 import unittest
 from pathlib import Path
 
@@ -74,8 +77,29 @@ class ProjectTests(unittest.TestCase):
         self.assertTrue(mod["extendedSaves"])
         self.assertEqual(mod["plugins"], [f"plugin/build/Release/{p}.dll" for p in
                                           ("classic-rules", "classic-maps", "classic-ui", "loot-filter")])
-        self.assertIn("PluginFlags::ModScopedOnly",
-                      (ROOT / "third_party/loot-filter/plugins/pyre-lootfilter/src/plugin.cpp").read_text("utf-8"))
+
+    def test_the_loot_filter_is_the_pinned_build(self):
+        dll = "plugin/loot-filter/loot-filter.dll"
+        tracked = subprocess.run(["git", "ls-files", "*.dll"], cwd=ROOT, check=True, capture_output=True, text=True).stdout
+        self.assertEqual(tracked.split(), [dll])  # the one DLL AGENTS.md allows
+        pin = json.loads((ROOT / "plugin/loot-filter/pin.json").read_text("utf-8"))
+        data = (ROOT / dll).read_bytes()
+        self.assertEqual(hashlib.sha256(data).hexdigest(), pin["sha256"])
+        for site in pin["hook_sites"]:
+            code = site.split()[-1]
+            self.assertTrue(code == "-" or bytes.fromhex(code) in data, site)
+        release = tomllib.loads((ROOT / "release.toml").read_text("utf-8"))
+        self.assertEqual((pin["loader"], pin["image_timestamp"]),
+                         (release["d2rloader"]["version"], release["game"]["image_timestamp"]))
+
+    def test_the_shipped_filters_are_the_ones_tested_with_the_loot_filter(self):
+        pin = json.loads((ROOT / "plugin/loot-filter/pin.json").read_text("utf-8"))
+        self.assertEqual(sorted(pin["tested_filters"]),
+                         sorted(p.relative_to(ROOT).as_posix() for p in (ROOT / "companions").rglob("*.json")))
+        for name, digest in pin["tested_filters"].items():
+            text = (ROOT / name).read_bytes().replace(b"\r\n", b"\n")
+            self.assertEqual(hashlib.sha256(text).hexdigest(), digest,
+                             f"{name} changed: test it in the loot filter's repository, then update pin.json")
 
 if __name__ == "__main__":
     unittest.main()

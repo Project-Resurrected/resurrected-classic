@@ -9,8 +9,9 @@ These notes belong to the first release. It is not published yet.
 
 - Your own copy of Diablo II: Resurrected 3.4 (build 95032). 3.3 (build 93847) should work, but has not been tried.
 - Windows. Linux has not been tried.
-- D2RLoader **1.3.1-beta**, from [Nexus Mods](https://www.nexusmods.com/diablo2resurrected/mods/1119?tab=files). Pick
-  exactly that version: 1.4 and newer change save files, and this mod does not support them.
+- D2RLoader **1.3.1-beta**, from [Nexus Mods](https://www.nexusmods.com/diablo2resurrected/mods/1119?tab=files). Look
+  under "Old files" if it is not among the main files. 1.4 and newer change save files, and this mod does not support
+  them.
 
 Never play with a modified game on Battle.net. It can cost you your account.
 
@@ -18,8 +19,11 @@ Never play with a modified game on Battle.net. It can cost you your account.
 
 1. Close the game. Unpack the archive into `<D2R folder>\mods\`, so that
    `mods\ResurrectedClassic\ResurrectedClassic.mpq\modinfo.json` exists.
-2. Make `ResurrectedClassic` the default mod in D2RLoader's settings, then start `D2RLoader.exe`.
-3. Make a new character. Characters are kept apart from your normal ones, in
+2. Start `D2RLoader.exe`. On the character screen open the gear, choose `ResurrectedClassic` as **Default Mod** and
+   press **Apply**.
+3. Close the game and start `D2RLoader.exe` again. The mod is running if only the five classes and only "Classic" are
+   offered for a new character. If not, look at the Default Mod again.
+4. Make a new character. Characters are kept apart from your normal ones, in
    `Saved Games\Diablo II Resurrected\mods\ResurrectedClassic\`. Do not copy other characters into it.
 
 **To update**, save your own loot filter from `d2rloader\config\filter\` if you made one, delete

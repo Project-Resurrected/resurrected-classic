@@ -7,12 +7,12 @@ they are not run as a plan. Results are from 2026-12-24, with D2RLoader 1.3.1-be
 were set up through the console: monsters, items, levels and most boss kills. The hits, casts and clicks that were
 measured were real.
 
-"Early build" is commit `2b96421`. "First archive" is the release archive of `e2c1d89`, "second archive" that of
-`dcfc6c6`. The change to enhanced damage on two-handed weapons (#49) came after both and has not been seen in the game.
+"Early build" is commit `2b96421`. The release archives are the first of `e2c1d89`, the second of `dcfc6c6` and the
+third of `bfc76a7`.
 
 | Check | Result |
 | --- | --- |
-| All parts say "on" | Passed, second archive: 84 of 84 |
+| All parts say "on" | Passed, second and third archive: 84 of 84 |
 | One Nightmare and one Hell monster: life, damage, experience, shown hit chance | Passed, first archive |
 | Nova's cost at Lightning Mastery 0 and 20 | Passed, first archive |
 | Prayer's cost | Failed on the first archive (charged twice while healing), fixed in #48, passed on the second |
@@ -21,6 +21,8 @@ measured were real.
 | Reach of a skill, an aura and a fire enchanted corpse | Passed, first archive |
 | Monsters die with Andariel | Passed, first archive |
 | Leap Attack in a group; a Fire Golem's death | Passed, first archive |
+| Enhanced damage (#49): Great Sword in one and two hands, Great Maul, Hunter's Bow, War Bonnet; tooltip, character screen and real hits | Passed, third archive |
+| Enhanced damage after reloads: a Large Axe and a Two-Handed Sword bought from Charsi keep their numbers | Passed, third archive |
 | Install the archive, create a character, save and reload | Passed, first archive |
 | Death in softcore and in hardcore | Passed, first archive |
 | Every act boss, the way to the next act, Diablo in Hell, no portal to Act V | Passed, first archive; the bosses were killed through the console |
@@ -36,7 +38,6 @@ Not run:
 - Showing filtered items with Ctrl. The test tool cannot press the real key.
 - The game itself set to Chinese, with its own font.
 - Game build 93847: start the game and load a character.
-- Enhanced damage on two-handed weapons after #49: tooltip, character screen and hits.
 - Poison Dagger and the Amazon's other melee and javelin skills; only Jab was measured.
 - Attack speed with much speed gear on both players over TCP/IP.
 
@@ -152,9 +153,9 @@ What D2R adds and how it is off in a Classic game (read in the code and tables, 
 
 ## Loot filter
 
-Without the game (plugin/build.ps1): loot_filter_test loads two filters on made-up Classic tables. The shipped default
-colours a gem and hides nothing; companions/examples/hide-potions.json hides Antidote and Thawing Potions. A ring is
-untouched, version 100 rows do not count, an `elite` rule matches nothing. The filter's own three test programs run too.
+The filter's own tests, which also load the two filters in `companions/`, run in its private repository. Here
+`tools/tests` and `parts_test` check that the DLL is the pinned build, fits this loader and shares no address with a
+part, and that the two filters are the ones it was tested with.
 
 In game, with a Classic character in a locked slot:
 

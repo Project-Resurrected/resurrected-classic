@@ -1,15 +1,12 @@
 // All parts together: loads the three built plugins on a stand-in for the loader that records what each part reads and writes.
 // No part may write where another one reads, writes or hooks, every word is used once, and every part is on by default.
-// The loot filter is not loaded, because it calls the game while it starts: its sites come from its own headers.
+// The loot filter is not started, because it calls the game while it starts: its sites come from plugin/loot-filter/pin.json.
 //
 // The game image is blank and every byte check passes. `parts_test <game image>` runs the same on a real one, laid out as in
 // memory (RVA = file offset), and compares the bytes.
 #include <D2RLPlugin/api.h>
-#include "audio_and_pickup.h"
 #include "build_guard.h"
 #include "byte_patch.h"
-#include "label_pipeline.h"
-#include "minimap_pipeline.h"
 
 #include <windows.h>
 
@@ -18,6 +15,7 @@
 #include <cstdio>
 #include <cstring>
 #include <fstream>
+#include <sstream>
 #include <string>
 #include <vector>
 
@@ -98,29 +96,34 @@ auto Service(const PluginContext*, D2RL::ServiceId, uint32_t, const void**) noex
     return D2RL::ServiceQueryResult::Unavailable;
 }
 
-// The loot filter's hooks and the calls it wants untouched before it starts.
+// The loot filter's hooks and the calls it wants untouched before it starts: "hook|read <rva> <size> <bytes>" in its pin file,
+// "-" for a function it finds by its bytes, all of which must be the game's.
 void LootFilterSites() {
-    using namespace LootFilter;
-    const auto site = [](uint64_t rva, const auto& bytes, bool hook) {
-        const auto size = static_cast<uint32_t>(bytes.size());
-        Check(Expect(nullptr, rva, bytes.data(), size), "a loot filter site is the expected code");
-        g_ranges.back().write = hook;
-    };
-    site(Labels::Rva::LabelFormatter, Labels::Witnesses::LabelFormatterEntry, true);
-    site(Labels::Rva::InnerNameWriter, Labels::Witnesses::InnerNameWriterEntry, true);
-    site(Labels::Rva::SharedLabelPaint, Labels::Witnesses::SharedLabelPaintEntry, true);
-    site(Labels::Rva::CorrectedGlyphB, Labels::Witnesses::CorrectedGlyphBEntry, true);
-    site(Minimap::Rva::AutomapRenderUnit, Minimap::Witnesses::AutomapRenderUnitEntry, true);
-    site(AudioAndPickup::Rva::NativeDropPlayer, AudioAndPickup::Witnesses::NativeDropPlayerEntry, true);
-    site(AudioAndPickup::Rva::NativeActionDispatch, AudioAndPickup::Witnesses::NativeActionDispatchEntry, true);
-    site(Labels::Rva::LabelFormatterCall1, Labels::Witnesses::LabelFormatterCall1Bytes, false);
-    site(Labels::Rva::LabelFormatterCall2, Labels::Witnesses::LabelFormatterCall2Bytes, false);
-    site(Labels::Rva::InnerNameWriterCaller, Labels::Witnesses::InnerNameCallBytes, false);
-    site(Labels::Rva::CorrectedGlyphBCaller, Labels::Witnesses::CorrectedGlyphBCallBytes, false);
-    g_ranges.push_back({0x76ba70, 0x4d9, true, ""});  // ground_model.h: found by its bytes, all of which must be the game's
-    for (Range& r : g_ranges) {
-        r.part = "loot-filter";
+    std::ifstream pin(LOOT_FILTER_PIN);
+    for (std::string line; std::getline(pin, line);) {
+        std::replace_if(line.begin(), line.end(), [](char c) { return c == '"' || c == ','; }, ' ');
+        std::istringstream text(line);
+        std::string kind, hex;
+        uint64_t rva = 0;
+        uint32_t size = 0;
+        text >> kind;
+        if (kind != "hook" && kind != "read") {
+            continue;
+        }
+        Check(!(text >> std::hex >> rva >> std::dec >> size >> hex).fail() && (hex == "-" || hex.size() == size * 2),
+              "a loot filter site in pin.json is not readable: " + line);
+        std::vector<uint8_t> bytes;
+        for (size_t i = 0; hex != "-" && i + 1 < hex.size(); i += 2) {
+            bytes.push_back(static_cast<uint8_t>(std::stoul(hex.substr(i, 2), nullptr, 16)));
+        }
+        Check(bytes.empty() || Expect(nullptr, rva, bytes.data(), size), "a loot filter site is the expected code");
+        if (bytes.empty()) {
+            g_ranges.push_back({rva, size, false, ""});
+        }
+        g_ranges.back().write = kind == "hook";
+        g_ranges.back().part = "loot-filter";
     }
+    Check(!g_ranges.empty(), "pin.json lists the loot filter's sites");
 }
 
 auto Stamp() -> DWORD& {
@@ -254,6 +257,14 @@ int main(int argc, char** argv) {
     }
 
     Check(!g_realImage || byte_patch::ReplacedByLoader(g_image, 0x4369ef), "0x436830, the server's mana charge, is the loader's");
+    const HMODULE filter = LoadLibraryA((folder + "loot-filter.dll").c_str());
+    Check(filter != nullptr, "loot-filter.dll is not beside this test");
+    if (filter != nullptr) {
+        const auto info = reinterpret_cast<D2RL::GetPluginInfoFn>(GetProcAddress(filter, "D2RLoaderGetPluginInfo"))();
+        Check(info->abiVersion == D2RL_PLUGIN_ABI_VERSION, "the loot filter is built for this loader's plugin version");
+        Check((static_cast<uint32_t>(info->flags) & static_cast<uint32_t>(D2RL::PluginFlags::ModScopedOnly)) != 0,
+              "the loot filter loads for this mod only");
+    }
     LootFilterSites();
     all.insert(all.end(), g_ranges.begin(), g_ranges.end());
 

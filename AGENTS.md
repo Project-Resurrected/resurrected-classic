@@ -4,6 +4,8 @@ Setup, build and pull requests: CONTRIBUTING.md. Read docs/agents/domain.md befo
 docs/agents/issue-tracker.md before tracker operations. Use the pinned d2rAI-toolkit skills for mod work. Prefer data,
 then PluginSDK services, before native hooks. Record build-specific engine facts in the toolkit when reusable;
 project-only facts stay in plugin/common/. Never commit game data, saves, extracted archives, DLLs or generated output.
+The one exception is plugin/loot-filter/loot-filter.dll, as pinned in its pin.json; its source stays in the private
+repository named there.
 Run tools/tests and merge/tests on the final head, plus merge/table_gate.py after a table change, and list the commands
 and results in the PR. A merge also needs an independent review of that head. GitHub Actions is started by hand only,
 when a clean machine is the thing being tested. Gameplay changes need a locked-slot game check and a TESTING.md entry.

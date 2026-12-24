@@ -9,8 +9,8 @@ python merge/table_gate.py        # compares out/ with 1.06b
 python -m unittest discover -s merge/tests
 ```
 
-The gate passes only when every difference in a ported table is accounted for, and when the damage and mana cost of every
-skill match 1.06b at levels 1, 10 and 20 (`skill_damage.py`).
+The gate passes only when every difference in a ported table is accounted for, and when the damage and mana cost of
+every skill match 1.06b at levels 1, 10 and 20 (`skill_damage.py`).
 
 `properties.py` turns 1.06b item property codes and value ranges into D2R's; every port with item mods uses it. `ports/`
 says what is taken from each table and why the rest stays, one file per area; `rules.py` holds what they share.

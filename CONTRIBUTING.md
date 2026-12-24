@@ -21,7 +21,7 @@ private and its licence does not allow others to build it ([NOTICE.md](NOTICE.md
 | `plugin/classic-maps/` | World rules for host and guests: portals, cow level, Atma |
 | `plugin/classic-ui/` | Client only: Classic characters only, no respec |
 | `plugin/common/` | What the three plugins share: the entry point and checked byte patches |
-| `loot-filter.dll` | The Project Resurrected loot filter, a client-only plugin, as a pinned binary |
+| `plugin/loot-filter/loot-filter.dll` | The Project Resurrected loot filter, a client-only plugin, as the binary `pin.json` names |
 | `companions/` | The default loot filter rules and an example |
 | `tools/` | Toolkit entry point, install and release candidate commands, portable tests |
 | `tests/game/` | Checks that run inside the game, through the toolkit |

@@ -56,11 +56,13 @@
 These steps are for the release archive, `ResurrectedClassic-<version>.7z`. It cannot be downloaded yet.
 
 1. Install D2RLoader **1.3.1-beta** from
-   [Nexus Mods](https://www.nexusmods.com/diablo2resurrected/mods/1119?tab=files). Pick exactly that version: newer ones
-   are not supported.
+   [Nexus Mods](https://www.nexusmods.com/diablo2resurrected/mods/1119?tab=files). Look under "Old files" if it is not
+   among the main files. Newer versions are not supported.
 2. Close the game and unpack the archive into the game's `mods` folder, so that
    `mods\ResurrectedClassic\ResurrectedClassic.mpq\modinfo.json` exists.
-3. Set `ResurrectedClassic` as D2RLoader's default mod, start `D2RLoader.exe` and make a new character.
+3. Start `D2RLoader.exe`. On the character screen open the gear, choose `ResurrectedClassic` as **Default Mod**, press
+   **Apply**, then close the game and start `D2RLoader.exe` again.
+4. Make a new character. It worked if only the five classes and only "Classic" are offered.
 
 <details>
 <summary>Game versions, updates and other mods</summary>

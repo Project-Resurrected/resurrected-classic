@@ -1,7 +1,9 @@
 // The monster AI parts: each whole think runs against recorders and scripted rolls, and the moves it made are compared.
+#include "ai_fetish_shaman.cpp"
 #include "ai_mephisto.cpp"
 #include "ai_oblivion_knight.cpp"
 
+#include <algorithm>
 #include <cstring>
 #include <string>
 #include <vector>
@@ -13,6 +15,14 @@ std::string g_log;
 std::vector<int32_t> g_rolls;
 int32_t g_life = 100;
 bool g_blocked = false;  // the next walking move cannot start
+int32_t g_level = 0;     // of any skill
+std::vector<int32_t> g_states;
+Search g_found;  // what a search finds
+struct Member {
+    int32_t baseClass, dist;
+    bool dead, blessed;
+};
+std::vector<Member> g_group;
 
 void Log(const char* what, int32_t a) { g_log += std::string(g_log.empty() ? "" : " ") + what + std::to_string(a); }
 int32_t Walk(const char* what, int32_t a) {
@@ -44,6 +54,35 @@ void Record() {
         Log(("cast" + std::to_string(skill) + "/").c_str(), mode);
         return uint8_t {1};
     };
+    move.castSequence = [](Game*, Unit*, int32_t skill, Unit*, int32_t, int32_t) noexcept { Log("sequence", skill); };
+    move.canUse = [](Game*, Unit*, int32_t, Unit*, int32_t, int32_t) noexcept { return 1; };
+    move.skillLevel = [](Unit*, int32_t) noexcept { return g_level; };
+    move.setState = [](Unit*, int32_t state, int32_t on) noexcept { Log(on != 0 ? "state" : "clear", state); };
+    move.search = [](Game*, Unit*, Search* out, SearchFn, int32_t) noexcept {
+        *out = g_found;
+        return g_found.found;
+    };
+    move.tellGroup = [](Game*, Unit*, GroupEvent* event) noexcept { Log("tell", event->type); };
+    // a member's "unit" is its row in g_group; any other unit has the states of g_states
+    static const auto member = [](Unit* unit) noexcept -> const Member* {
+        const auto* m = reinterpret_cast<const Member*>(unit);
+        return !g_group.empty() && m >= g_group.data() && m < g_group.data() + g_group.size() ? m : nullptr;
+    };
+    move.hasState = [](Unit* unit, int32_t state) noexcept -> int32_t {
+        const Member* m = member(unit);
+        return m != nullptr ? m->blessed : std::find(g_states.begin(), g_states.end(), state) != g_states.end();
+    };
+    move.dead = [](Unit* unit) noexcept -> int32_t { return member(unit)->dead; };
+    move.targetable = [](Unit*) noexcept { return 1; };
+    move.distance = [](Unit*, Unit* to) noexcept { return member(to)->dist; };
+    move.baseClass = [](Game*, Unit* unit) noexcept { return member(unit)->baseClass; };
+    move.group = [](Game* game, Unit* unit, void* out, MemberFn each) noexcept {
+        for (Member& m : g_group) {
+            if (each(game, unit, reinterpret_cast<Unit*>(&m), out)) {
+                return;
+            }
+        }
+    };
 }
 
 // One monster with a target. Run() thinks once with these rolls; it must use them all and make exactly these moves.
@@ -59,6 +98,7 @@ struct Monster {
         c.dist = dist;
         c.contact = contact;
     }
+    void Aip(int n, int16_t value) { std::memcpy(record + 0x90 + (n - 1) * 6, &value, sizeof(value)); }
     void Run(Think think, std::vector<int32_t> rolls, const char* expected, const char* what) {
         g_log.clear();
         g_rolls = std::move(rolls);
@@ -122,11 +162,45 @@ void OblivionKnight() {
     Check(g_log == "curse76 random212 random212", "one knight's curse in six is Iron Maiden");
 }
 
+void FetishShaman() {
+    g_fetishShaman = [](Game*, Unit*, Context*) noexcept { Log("d2r", 0); };
+    g_level = 7;
+    Monster m(6, false);
+    m.Aip(1, 30);
+    m.Aip(2, 45);
+    m.Run(FetishShamanThink, {}, "d2r0", "a shaman breathes fire below the skill's level in distance");
+    g_states = {12};
+    m.Run(FetishShamanThink, {49}, "clear12 circle4", "and stops breathing before anything else");
+    g_states.clear();
+
+    m.c.dist = 8;
+    m.Run(FetishShamanThink, {79}, "chase6", "alone he closes in to 6");
+    g_group = {{141, 40, false, false}, {212, 26, false, false}};
+    m.Run(FetishShamanThink, {44}, "cast177/7", "he blesses a member within 26 while a fetish is left");
+    m.Run(FetishShamanThink, {45, 50}, "idle10", "or not");
+    g_group = {{396, 5, false, true}};
+    m.Run(FetishShamanThink, {50}, "idle10", "a blessed member needs nothing");
+    g_group.clear();
+
+    uint8_t corpse[0x20] {};
+    g_found.found = reinterpret_cast<Unit*>(corpse);
+    g_found.count = 2;
+    g_found.dist = 15;
+    m.Run(FetishShamanThink, {45}, "tell10 sequence181", "30 + 8 for each of two corpses raises one");
+    g_found.dist = 16;
+    m.Run(FetishShamanThink, {45}, "chase10", "or walks to it");
+    m.c.dist = 7;
+    m.Run(FetishShamanThink, {46, 0}, "circle4", "46 does not");
+    g_found = {};
+    g_level = 0;
+}
+
 }  // namespace
 
 int main() {
     Record();
     Mephisto();
     OblivionKnight();
+    FetishShaman();
     return g_failed;
 }

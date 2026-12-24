@@ -2,7 +2,8 @@
 //
 // On one roll in five it goes to eat a random corpse of its room, or of one that starts within 2; on aip5, of any room within 24.
 // 1.06b's search (0x6fd33679, 0x6fd3376e) takes whole rooms: its own filter 0x6fd339d0 tests no distance. A Corpulent that has
-// eaten spits at its target and runs. In 1.06b the corpse's id and the count of tries share one field, so it gives up when its first walk does not reach the corpse.
+// eaten spits at its target and runs. In 1.06b the corpse's id and the count of tries share one field, so it gives up when its
+// first walk does not reach the corpse.
 // aip1, aip3 and aip5 must be 1.06b's AIParam 1, 3 and 5. 1.09d is the same; the hook site is Resurrected 09's.
 #include "ai.h"
 

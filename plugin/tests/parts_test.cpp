@@ -160,12 +160,29 @@ auto MakeImage(const char* path) -> bool {
     return true;
 }
 
+// chests.cpp follows the image's two pointers to the loader's item pickers and looks for their call of the game's filter.
+void MakePickers() {
+    static uint8_t picker[0x180] = {};
+    static const void* filter = nullptr;
+    filter = g_image + 0x4445e0;
+    const uint8_t load[] = {0x4c, 0x8b, 0x15}, call[] = {0x41, 0xff, 0xd2};
+    const auto slot = static_cast<int32_t>(reinterpret_cast<const uint8_t*>(&filter) - (picker + 0x167));
+    std::memcpy(picker + 0x160, load, sizeof(load));
+    std::memcpy(picker + 0x163, &slot, sizeof(slot));
+    std::memcpy(picker + 0x17a, call, sizeof(call));
+    const uint8_t* const address = picker;
+    for (const uint64_t rva : {0x3e2aca8, 0x3e2acb0}) {
+        std::memcpy(g_image + rva, &address, sizeof(address));
+    }
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
     if (!MakeImage(argc > 1 ? argv[1] : nullptr)) {
         return 1;
     }
+    MakePickers();
     D2RL::PluginApi api {};
     api.apiSize = D2RL::PluginApiSize;
     api.logInfo = api.logWarn = api.logError = Log;

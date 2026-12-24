@@ -29,3 +29,4 @@
 - Item quality, magic find, affixes, rares, sockets, set and unique level gates, exceptional upgrades and the drop chance per
   extra player follow 1.06b.
 - Monsters think as in 1.06b, one off switch (`ai-*`) per kind; their numbers are the cells of docs/ai-cells.md.
+- Chests, barrels, corpses and other objects drop one item of 1.06b's lists at a time, and their gold ignores gold find.

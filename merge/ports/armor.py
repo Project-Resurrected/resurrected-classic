@@ -13,7 +13,7 @@ port({
         key=("code", "code"),
         cols={
             "levelreq": levelreq, "magic lvl": absent, "PermStoreItem": absent,  # as in weapons.py
-            "level": drops("level"),
+            "level": drops("level"), "rarity": "rarity",
             "cost": cost, "gamble cost": gamble_cost(share=2),
             **{c: c for c in ("minac", "maxac", "mindam", "maxdam", "block", "reqstr", "durability", "nodurability",
                               "hasinv", "gemsockets", "NightmareUpgrade", "HellUpgrade")},

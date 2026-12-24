@@ -330,3 +330,24 @@ the 1st, 100th and 10,000th time it thinks; the byte patches (`ai-greater-mummy`
 | Izual | Walks in on half his thinks, Frost Nova only within 10, about every other second |
 | Evil Hole | Opens at 10 tiles; ten monsters, one every 50 frames |
 | Arrow trap that shoots a special ball (Act II and later) | Eight seconds between shots; the plain one 30 frames |
+
+## Chests and other objects (#14)
+
+Not run in game. A new game for each round, one player.
+
+| Check | Expected |
+| --- | --- |
+| Plugin log | `chests` says `on:` |
+| 100 plain, unlocked small chests | About 25 empty, the others hold one item or pile of gold. A locked one is never empty and holds two |
+| 60 plain, unlocked large chests (Act 1, tombs, Kurast) | About a quarter empty, of the others half hold two items |
+| 100 caskets, corpses and stashes in the Den of Evil or the Cold Plains | One item each; about 3 in 10 gold, the rest potions, scrolls and plain Act 1 items |
+| 100 barrels or urns | About 21 hold something, always one item |
+| The same chests with 300% gold find | The same piles as without |
+| 60 armor stands and 60 weapon racks in Normal, area level 10 (item level 9) | One item each. 14 armors, each about 7%: ring mail, scale mail, a helm and studded leather as often as a cap. 27 weapons, each about 4% |
+| The same in Nightmare and Hell | Never an exceptional base, bone helm, bone shield or spiked shield |
+| Glowing chest | At least one magic item, 1 in 20 of these chests rare instead |
+| The Countess's chest | Three drops of the area's list, about one of them magic (37% to 43% of what it holds can be), two healing and two mana potions |
+| Cube, staff and scroll chests, sun altar | The quest item only, no gold and no magic item |
+| Khalim's chests | The quest item, 5 to 9 piles of gold and one more drop: magic 35% to 37% of the time, nothing 4% of the time |
+| Nightmare and Hell chests | Normal and, 10% and 20% of the time, exceptional items; no affix above level 66 |
+| The chest of Hell's Act 4 (object 397) | As in D2R: 2% unique, 4% set, 6% rare first tries |

@@ -51,3 +51,4 @@ still plays like D2R's Classic mode; what is not ported yet is not a deviation a
 | Baboons (monster AI) | A hurt one runs for 1 to 5 moves, and always claws with its first attack when cornered | 2 to 6 moves, and either attack | D2R's own think with 1.06b's numbers; one move more is not seen |
 | Mummy sarcophagi (monster AI) | Look for a target every 20 frames | Every 25 | D2R's own think; the mummies come at 1.06b's pace of 125 frames |
 | Crow nests (monster AI) | Look for a target every 20 frames | Every 25, or 20 to 29 when no bird can come out | D2R's own think; the birds come at 1.06b's pace of 100 frames |
+| Corpse, crate or stash whose list gives the item 1.06b does not have (1 time in 26 to 30) | Stays closed and can be tried again | Opens empty | D2R opens it whatever falls |

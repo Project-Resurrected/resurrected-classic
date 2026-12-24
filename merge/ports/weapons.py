@@ -26,6 +26,7 @@ port({
             "2handmindam": two_hand("2handmindam", "mindam"), "2handmaxdam": two_hand("2handmaxdam", "maxdam"),
             "minmisdam": thrown("minmisdam"), "maxmisdam": thrown("maxmisdam"),
             "rangeadder": "rangeadder",
+            "rarity": "rarity",  # only weapon racks and armor stands read it (0x4445e0)
             "StrBonus": bonus("strbonus"), "DexBonus": bonus("dexbonus"),
             "levelreq": levelreq,
             "magic lvl": absent,  # 1.06b's item loader (D2Common 0x6fd8a520) knows no head start on affixes

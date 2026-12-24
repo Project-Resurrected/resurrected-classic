@@ -109,13 +109,13 @@ M3, M6 = "not ported yet: milestone 3", "not ported yet: milestone 6"
 CODING = "same meaning, written another way in D2R"
 ACT5 = "only used in Act 5"
 PICTURE = "picture"
-DROPS = "decides what drops: #14"
+SPAWNABLE = "D2R also marks exceptional bases and three armors; classic-rules leaves them out of drops, stands and racks (item_base.h)"
 UNREACHED = "no 1.06b monster, skill or missile leads to it"  # checked: reach.py
 NOT_ITEMS = "1.06b reads this column in another table"
 
 ITEM_KEPT = {  # the same answer in weapons, armor and misc
     "type": CODING, "name": CODING, "ubercode": CODING, "sound": CODING, "bodyloc?": CODING, "throwable": CODING,
-    "uniqueinvfile": PICTURE, "rarity": DROPS, "spawnable": DROPS,
+    "uniqueinvfile": PICTURE, "spawnable": SPAWNABLE,
     "hralti*": "this spelling is taken as Hratli*",
     "completed": "development flag; unfinished rows still drop",
     "unique": "in D2R it would stop normal drops",

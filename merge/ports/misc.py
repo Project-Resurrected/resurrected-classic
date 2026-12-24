@@ -34,6 +34,7 @@ port({
             "spelldesccalc": lambda src, d2r: POTIONS.get(src["code"], d2r["spelldesccalc"]),
             "cost": lambda src, d2r: d2r["cost"] if src["code"] in PRICED_IN_CODE else src["cost"],
             "gamble cost": lambda src, d2r: gamble_cost()(src, d2r) if d2r["gamble cost"] else "",
+            "rarity": "rarity",
             "levelreq": absent,  # 1.06b's gems have no level requirement
             "minstack": unless_book("minstack", lambda src, d2r: src["minstack"]),
             "spawnstack": unless_book("spawnstack", absent),

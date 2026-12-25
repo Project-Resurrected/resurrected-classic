@@ -66,10 +66,10 @@ It makes the release public first and changes the feed last. The built commit is
 
 The owner decides whether the archive may be given to others. It holds, all built and never committed here:
 
-- 64 tables in `data/global/excel/`: D2R's own, with 1.06b's values in the cells the port takes. Four of them,
+- 66 tables in `data/global/excel/`: D2R's own, with 1.06b's values in the cells the port takes. Four of them,
   `rareprefix.txt` and `raresuffix.txt` in both folders, are the game's files unchanged; the loot filter reads them.
-- 4 string files: D2R's own, with the few texts of `patches/080-texts.json` changed. A mod's string file replaces the
-  whole file.
+- 6 string files: D2R's own, with the few texts of `patches/080-texts.json` and `090-speed-words.json` changed. A mod's
+  string file replaces the whole file.
 - 5 screen layouts, D2R's own with our changes.
 - `dataversionbuild.txt`, the number 93847: the same as that build's own file.
 

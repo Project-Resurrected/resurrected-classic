@@ -15,11 +15,14 @@ differs from 1.06b is in the [known differences](docs/deviations.md).
   twelfth of your life does.
 - Experience lost at death stays lost. Party experience is split by level across the whole area.
 - Below level 25, monsters 10 levels above you give 5% of their experience instead of 2%.
+- Without speed bonuses you walk an eighth slower and run a little faster than in D2R, and Whirlwind moves at your
+  walking speed.
 
 #### Skills
 
 - Damage, mana, masteries and auras of 1.06b, without synergies or casting delays.
 - Jab strikes twice. Jab, Impale, Double Swing, Frenzy, Lightning, Chain Lightning and Leap Attack have 1.06b's timing.
+- Charge and Leap are slower: Charge moves a third faster than you run, not two and a half times as fast.
 - Lightning Mastery makes the skills of its tab cheaper.
 - Auras pulse every 3 seconds, and their effect lasts 8 seconds after the last pulse. Prayer costs mana only when it
   heals. Sanctuary is free.
@@ -37,6 +40,7 @@ differs from 1.06b is in the [known differences](docs/deviations.md).
   its bonus only when complete.
 - Enhanced damage on a two-handed weapon raises only its one-hand damage: a Great Sword with 100% does 39 to 62 instead
   of 50 to 84. On armour it adds one point of damage. It no longer raises throw damage.
+- Speed bonuses are named in 1.06b's words, such as "Fastest Cast Rate", instead of a number. The bonus is the same.
 - "All Resistances" rolls each of the four resistances separately.
 - The Horadric Cube knows 1.06b's recipes and refuses a recipe when anything else lies in it.
 
@@ -46,6 +50,7 @@ differs from 1.06b is in the [known differences](docs/deviations.md).
   full.
 - Vendors have 1.06b's stock and pay a quarter of the price. Gambling costs the same at any level.
 - Unique and set items cost what 1.06b asks for them at average rolls.
+- The stash holds 50,000 gold, and 50,000 more for every ten levels. Gold you already have above that stays.
 
 #### Monsters
 

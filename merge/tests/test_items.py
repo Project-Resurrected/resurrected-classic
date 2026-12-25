@@ -74,9 +74,9 @@ TYPES_106B = {"2": "shield", "24": "scepter", "25": "wand", "26": "staff", "27":
               "16": "gloves", "19": "belt", "10": "ring", "12": "amulet"}
 
 
-def build(name):
+def build(name, bank="base"):
     rule = RULES[name]
-    return merge_106b.convert(rule, merge_106b.source_table(name, REFERENCE), d2r_table(name))
+    return merge_106b.convert(rule, merge_106b.source_table(name, REFERENCE), d2r_table(name, bank))
 
 
 @unittest.skipUnless(REFERENCE, "needs the 1.06b reference and D2R's tables")
@@ -190,6 +190,46 @@ class PatchTests(unittest.TestCase):
         # Great Sword, Great Maul, Bardiche, Claymore, Hunter's Bow: the bases of plugin/tests/base_damage_test.cpp
         self.assertEqual([pairs[c] for c in ("gsd", "gma", "bar", "clm", "hbw")],
                          [[12, 18, 25, 42], [35, 55, 35, 55], [1, 25, 1, 27], [5, 12, 13, 30], [2, 7, 2, 7]])
+
+
+# 1.06b's item text, D2Client 0x6fc17578: the string (ModStr<key>) of each speed stat, 92 to 106.
+SPEED_STRINGS = dict(zip(range(92, 107), "4l 4m 4n 4r 4s 4t 4o 4p 4q 4x 4y 4z 4u 4v 4w".split()))
+
+
+@unittest.skipUnless(REFERENCE, "needs the 1.06b reference and D2R's tables")
+class SpeedWordTests(unittest.TestCase):
+    def test_each_property_has_its_words_and_keeps_its_bonus(self):
+        codes = {int(row["id"]): row["weirdcode"] for row in dicts(REFERENCE.table("itemstatcost"))}
+        ops = json.loads((merge_106b.ROOT / "patches" / "090-speed-words.json").read_text("utf-8"))["ops"]
+        middle = {op["key"]: op["text"] for op in ops if len(op["text"]) > 1}
+        for bank in merge_106b.BANKS:
+            stats = {row["stat"]: row for row in dicts(build("itemstatcost", bank))}
+            properties = {row["code"]: row for row in dicts(build("properties", bank))}
+            # Both D2R and the loader list a stat on items when it has a text function; plugin/classic-ui/speed_words.cpp
+            # gives these ids D2R's back.
+            stock = {row["stat"]: row for row in dicts(d2r_table("itemstatcost", bank))}
+            silent = [row for row in stats.values() if not row["descfunc"] and stock.get(row["stat"], {}).get("descfunc")]
+            self.assertEqual([(row["*id"], stock[row["stat"]]["descfunc"], row["advdisplay"]) for row in silent],
+                             [(n, "19", "2") for n in ("93", "96", "99", "102", "105")])
+            texts = []
+            for number, key in SPEED_STRINGS.items():
+                row = properties[PROPERTY[codes[number]]]
+                self.assertEqual((row["func1"], row["func2"], row["func3"]), ("8", "3", ""))
+                bonus, words = stats[row["stat1"]], stats[row["stat2"]]
+                for column in ("save bits", "save add"):
+                    self.assertEqual(words[column], bonus[column])
+                self.assertEqual(words["descfunc"], "19")
+                self.assertFalse(words["add"] or words["multiply"] or words["advdisplay"])
+                if number % 3 == 0:  # the middle one, whose line in D2R has a number
+                    self.assertEqual(bonus["descstrpos"], f"ModStr{key}")
+                    self.assertEqual(len(middle[words["descstrpos"]]), 13)
+                    self.assertNotIn("%", "".join(middle[words["descstrpos"]].values()))
+                else:
+                    self.assertEqual(words["descstrpos"], f"ModStr{key}")
+                texts.append(words["descstrpos"])
+            self.assertEqual(len(set(texts)), 15)
+            used = [row["descpriority"] for row in stats.values() if row["descfunc"] and 135 <= int(row["descpriority"]) <= 149]
+            self.assertEqual(sorted(used), [str(n) for n in range(135, 150)])
 
 
 @unittest.skipUnless(REFERENCE, "needs the 1.06b reference and D2R's tables")

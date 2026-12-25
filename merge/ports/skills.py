@@ -147,6 +147,8 @@ SKILL["177"] = {"Param4": "22"}  # 10 in 1.06b (0x6fd3f770); both games add 2 a 
 SKILL["194"] = {"ELen": "150"}  # Diablo's cold: 1.06b's Param2
 # D2R's leaps read their arc from these cells; 1.06b's distances for them are the same or in code
 SKILL["132"], SKILL["143"] = {"Param5": "8", "calc1": area("ln34")}, {"Param1": "", "Param2": "", "Param5": "12", "Param6": ""}
+for leap in ("132", "143"):
+    SKILL[leap]["Param7"] = "100"  # the run velocity as it is (0x6fd3ad84), 175% in D2R
 SKILL["143"] |= blank("srvmissilea", "cltmissilea")  # 0x6fd3b2e0 hits the target only; D2R's ring of missiles is the splash
 SKILL["150"]["calc2"] = "ln12+1"  # 0x6fcd0a30 measures to the monster's edge (D2Common 0x6fdd9540), D2R 0x45f920 to its centre
 

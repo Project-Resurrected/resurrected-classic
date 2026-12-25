@@ -104,9 +104,10 @@ class MergeTests(unittest.TestCase):
         def covered(square):
             return {(x, y) for x in range(-90, 91) for y in range(-90, 91) if x * x + y * y <= square}
 
+        circles = [covered(r * r) for r in range(1, 90)]
         for old in (*range(1, 16), 20, 35, 49):  # 49: a level 20 aura
             wanted, ours = covered(3 * old * old), int(eval(skills.area(str(old)).replace("/", "//")))
-            best = min(len(wanted ^ covered(r * r)) for r in range(1, 90))
+            best = min(len(wanted ^ circle) for circle in circles)
             self.assertEqual(len(wanted ^ covered(ours * ours)), best, old)
         d2r = {"aurarangecalc": "ln12", "desccalca1": "ln12*2", "desccalcb1": "3", "desccalca2": "ln34", "desccalcb2": ""}
         might, inferno = {"id": "98"}, {"id": "41"}

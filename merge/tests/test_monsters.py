@@ -2,6 +2,7 @@
 import sys
 import unittest
 from fractions import Fraction
+from functools import cache
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -251,6 +252,7 @@ class MonsterTests(unittest.TestCase):
         self.assertEqual([row[f"clawviper{n}"]["sk1lvl"] for n in range(1, 6)], ["1", "2", "3", "4", "5"])  # D2R's copy of the skill
         self.assertEqual([row[f"megademon{n}"]["sk1lvl"] for n in range(1, 4)], ["2", "3", "4"])
 
+    @cache  # the classes share most of their parts
     def chances(self, name: str) -> tuple[Fraction, dict[str, Fraction]]:
         """The chance that a class drops anything at all, and how many of each code it drops on average."""
         row = self.classes[name]

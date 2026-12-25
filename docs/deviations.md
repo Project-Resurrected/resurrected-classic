@@ -30,6 +30,7 @@ The owner decided to keep these rules, although they surprise players of today's
 | Items that make monsters flee, blind or freeze them | Work on every hit, whatever number the item shows | Flee and freeze on every hit, blind on 99 of 100. Freeze and blind work less often on monsters far above your level. The item shows blind and freeze as +25 | D2R treats the number as a chance |
 | Magic and exploding arrow items | Show no level | Show level 1 | D2R needs a level |
 | The Eye of Etlich, length of the cold | 2 to 12 seconds | 2 to 10 seconds | D2R cannot save more |
+| Enhanced damage, enhanced defence and chance of blocking | The item names them without a number | The item shows the number | Only the speed bonuses are in words as in 1.06b |
 | Names of rare items | Each word has its own list of item types | D2R's lists, different for about one word in four | Only the name changes |
 
 ## Drops
@@ -52,6 +53,7 @@ The owner decided to keep these rules, although they surprise players of today's
 | Unique and set items | The price follows the rolls | The price at average rolls, 0.68 to 1.76 times 1.06b's. 171 of the 191 items are always within a tenth | D2R has one price for each of them |
 | Unidentified armour with bonus defence | The price counts the bonus: an unidentified Pelta Lunata sells for 199 | It counts the base defence only: about 21 | D2R reads the base defence |
 | Items with gems | Scepters and staves lose their threefold price. Wear does not lower the gems' share when you sell | They keep it. Wear lowers the whole price | It would need a much larger change |
+| Gold in the stash above the limit | Lost when you load the character | It stays, and you can take it out but not add to it | Never destroy a player's gold |
 
 ## Combat and skills
 
@@ -67,6 +69,7 @@ The owner decided to keep these rules, although they surprise players of today's
 | Taunt without a target | Finds a monster up to 23 yards away | Up to 13 | Fixed in D2R |
 | Double Swing, Frenzy and Leap Attack, second target | Within 3.3 yards, whatever the weapon | In melee reach, and within 2.7 yards plus the weapon's reach | D2R's rule. The difference is under a yard |
 | Charge, next target when the first is gone | In melee reach and within 3.3 yards | In melee reach and within 2 | D2R's rule |
+| Charge while chilled, under Holy Freeze or in heavy armour | Can slow down to nothing | Keeps at least a third of its normal speed | The same lowest percentage as walking |
 | Mace Mastery | Scepters, wands, clubs, hammers and maces | Staves too | D2R counts staves as blunt weapons |
 | Blessed Hammer | Gains from Might and Fanaticism too | Gains from Concentration only | D2R's rule |
 | Fend | Strikes every monster in reach | 12 at most | D2R's limit. More do not fit around you |
@@ -103,13 +106,28 @@ The owner decided to keep these rules, although they surprise players of today's
 
 | What | In 1.06b | Here | Why |
 | --- | --- | --- | --- |
+| Size of Tristram | About 153 yards on one side | 160 | D2R's own map |
+| Width of the Kurast Causeway | About 107 yards | 160 | D2R's own map |
 | Town portals after hostility | No waiting time found | Shut for 5 seconds after someone declares it | D2R's protection against player killers |
 | Loot filter | None | Colours gems and skulls and hides nothing by default. `/filter` turns it off | Owner's decision: a comfort that changes no drops |
+
+## Never compared with 1.06b
+
+These parts are D2R's own. Nobody has checked how far they differ, so a difference here is possible and not listed:
+
+- the map files and the way the game puts random maps together; only the sizes in the level tables were compared
+- sound and music
+- what the townspeople say
+- quest rewards, except the Hellforge
+- what shrines and wells do
 
 ## For developers: where 1.06b's side was read
 
 | Row | 1.06b | D2R |
 | --- | --- | --- |
+| Enhanced damage, enhanced defence and chance of blocking | D2Client `0x6fb9f6b0`, table `0x6fc17578` | |
+| Gold in the stash above the limit | D2Game `0x6fcf8bbb` | |
+| Size of Tristram, width of the Kurast Causeway | levels.txt, Id 38 SizeY 46 and Id 82 SizeX 32 | SizeY 48 and SizeX 48 |
 | The same aura at a lower level | D2Game `0x6fd444b0` | `0x433d20` |
 | Unidentified armour, price | | `0x36f6a5` |
 | Mace Mastery | D2Common `0x6fe01b14` | |

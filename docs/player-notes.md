@@ -66,6 +66,9 @@ Never play with a modified game on Battle.net. It can cost you your account.
   staves and bows keep all or nearly all of their bonus.
 - **Enhanced damage on armour does almost nothing.** War Bonnet, Venomsward, Frostburn and Tancred's Skull show their
   percentage but add only one point of damage, and the 100% of Vidala's complete set adds nothing.
+- **Speed bonuses on items are words, not numbers**, from "Fast" to "Fastest", and for attacks from "Slightly" to
+  "Greatly Increased". The words belong to the bonus and not to its size: 20% can be "Faster" on one item and "Fastest"
+  on another. The advanced stats page shows your total in percent.
 - Exceptional items need level 25. There are no elite items.
 - Vendors sell no mana potions and pay a quarter of the price. Gambling costs the same at any level.
 - The Horadric Cube knows 1.06b's recipes only.
@@ -92,6 +95,9 @@ The [known differences](deviations.md) are the full list with reasons. What you 
 - Prices of magic and rare items follow D2R's formula and can be off, sometimes by a lot.
 - Skill texts show the radius a skill really reaches. 1.06b showed less.
 - The attack rating on the character screen includes your class's bonus or penalty, so it is the number that is rolled.
+- Tristram is a little larger, and the Kurast Causeway half as wide again.
+- Maps, sound, music, what the townspeople say, most quest rewards, shrines and wells are D2R's. They were never
+  compared with 1.06b.
 - Portals stay shut for 5 seconds after someone declares hostility.
 - Crashes, item duplication and other bugs of 1.06b are not brought back.
 

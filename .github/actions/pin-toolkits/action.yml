@@ -1,7 +1,7 @@
 name: Pin the toolkits
 description: >-
   Checks out the two toolkit commits in worktrees of their own: toolkit.version builds the mod, launcher-toolkit.version
-  packs it for the launcher. Sets LAUNCHER_TOOLKIT, D2R_TOOLKIT, PYTHONPATH, D2R_TOOLKIT_STRICT and MODKIT_CASCLIB.
+  packs it for the launcher. Sets LAUNCHER_TOOLKIT, D2R_TOOLKIT, D2R_TOOLKIT_STRICT and MODKIT_CASCLIB.
 inputs:
   main:
     description: The runner's d2rAI-toolkit checkout (vars.D2R_TOOLKIT). It is only fetched, never moved.
@@ -32,3 +32,5 @@ runs:
             if ($LASTEXITCODE) { exit $LASTEXITCODE }
         }
         Add-Content -Encoding utf8 $env:GITHUB_ENV "LAUNCHER_TOOLKIT=$(Join-Path $base $pin)"
+        # the helper pointed it at the older toolkit, and the newer one's scripts would import modkit from there
+        Add-Content -Encoding utf8 $env:GITHUB_ENV "PYTHONPATH="

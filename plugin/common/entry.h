@@ -20,11 +20,10 @@ constexpr D2RL::PluginInfo Info {
     .id = CLASSIC_PLUGIN_NAME,
     .name = CLASSIC_PLUGIN_NAME,
     .version = CLASSIC_PLUGIN_VERSION,
+    .author = "Synpoo",
 #ifdef CLASSIC_ANY_MOD
-    .author = "Project Resurrected",
     .description = CLASSIC_ANY_MOD,
 #else
-    .author = "Resurrected Classic",
     .description = "Diablo II 1.06b rules for Resurrected Classic.",
 #endif
     .flags = CLASSIC_PLUGIN_FLAGS,

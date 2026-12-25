@@ -69,6 +69,19 @@ def check_loot_filter(dll: Path) -> None:
         raise Refused(f"{dll.name} is not the build plugin/loot-filter/pin.json names")
 
 
+def check_loot_filter_files(mod: Path) -> None:
+    """The filter without its page, settings or effects still loads, so nothing else would notice."""
+    data = mod / "ResurrectedClassic.mpq/data"
+    needed = [mod / "d2rloader/plugins/aa-settings-host.dll", mod / "d2rloader/config/loot-filter.toml",
+              *(mod / "d2rloader/config/filter" / f.name for f in (ROOT / "companions/config/filter").glob("*.json")),
+              data / "global/ui/layouts/pauselayouthd.json", data / "global/ui/layouts/controller/pauselayouthd.json",
+              data / "global/ui/layouts/aa-settings-host/lootfilterhd.json",
+              *(data / "hd/vfx/particles/pd2r_private" / f for f in ("beam.particles", "aura_fanatic_fade.particles"))]
+    missing = [f.relative_to(mod).as_posix() for f in needed if not f.is_file()]
+    if missing:
+        raise Refused("the loot filter's files are not in the package: " + ", ".join(missing))
+
+
 def package(version: str, commit: str, toolkit: Path) -> Path:
     sys.path.insert(0, str(toolkit / "release"))
     import package_release
@@ -83,7 +96,8 @@ def package(version: str, commit: str, toolkit: Path) -> Path:
     work.mkdir(parents=True)
     mod = stage.stage(ROOT, work, release_config.load(config, required=True))
     check_loot_filter(mod / "d2rloader/plugins/loot-filter.dll")
-    shutil.copytree(ROOT / "companions/config/filter", mod / "d2rloader/config/filter")  # as tools/install.ps1 does
+    shutil.copytree(ROOT / "companions/config", mod / "d2rloader/config", dirs_exist_ok=True)  # as tools/install.ps1 does
+    check_loot_filter_files(mod)
     for doc in PLAYER_DOCS:
         (mod / doc).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(ROOT / doc, mod / doc)

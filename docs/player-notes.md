@@ -26,8 +26,8 @@ Never play with a modified game on Battle.net. It can cost you your account.
 4. Make a new character. Characters are kept apart from your normal ones, in
    `Saved Games\Diablo II Resurrected\mods\ResurrectedClassic\`. Do not copy other characters into it.
 
-**To update**, save your own loot filter from `d2rloader\config\filter\` if you made one, delete
-`mods\ResurrectedClassic`, then unpack the new archive.
+**To update** by hand, save `loot-filter.toml` and your own filters from `d2rloader\config\`, delete
+`mods\ResurrectedClassic`, unpack the new archive and put them back. The launcher keeps them.
 
 ## What is different from today's Diablo II: Resurrected
 

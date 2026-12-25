@@ -70,8 +70,8 @@ These steps are for the release archive, `ResurrectedClassic-<version>.7z`. It c
 
 - **Game version:** checked with Diablo II: Resurrected 3.4 (build 95032) on Windows. 3.3 (build 93847) should work, but
   has not been tried.
-- **Updating:** save your own loot filter if you made one, delete `mods\ResurrectedClassic`, then unpack the new
-  archive. Your characters are in another folder and stay.
+- **Updating:** the launcher keeps your loot filter settings. By hand, save `d2rloader\config\` from the mod's folder,
+  delete `mods\ResurrectedClassic`, unpack the new archive and put your loot filter files back. Your characters are in another folder and stay.
 - **Together with PD2 Resurrected:** that mod needs a newer D2RLoader. Use a separate copy of the game for each.
 - **Never play on Battle.net with a modified game.** It can cost you your account.
 </details>

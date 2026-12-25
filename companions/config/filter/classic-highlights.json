@@ -1,0 +1,42 @@
+{
+  "name": "Classic Highlights",
+  "version": 3,
+  "rules": [
+    {
+      "show": {
+        "ruleName": "Unique items",
+        "conditions": { "rarity": "unique" },
+        "dropSound": "item_rune",
+        "minimapIcon": { "shape": "star", "borderColor": "RGBA(255, 255, 255, 1)", "fillColor": "RGBA(199, 179, 119, 1)", "size": 16 },
+        "lightBeam": { "color": "RGBA(199, 179, 119, 1)", "width": 51, "height": 455 },
+        "lightGlow": { "enabled": true, "color": "RGBA(199, 179, 119, 1)" }
+      }
+    },
+    {
+      "show": {
+        "ruleName": "Set items",
+        "conditions": { "rarity": "set" },
+        "dropSound": "item_rune",
+        "minimapIcon": { "shape": "diamond", "borderColor": "RGBA(255, 255, 255, 1)", "fillColor": "RGBA(0, 255, 0, 1)", "size": 14 },
+        "lightBeam": { "color": "RGBA(0, 255, 0, 1)", "width": 39, "height": 330 },
+        "lightGlow": { "enabled": true, "color": "RGBA(0, 255, 0, 1)" }
+      }
+    },
+    {
+      "show": {
+        "ruleName": "Perfect gems and skulls",
+        "conditions": { "code": ["gpv", "gpy", "gpb", "gpg", "gpr", "gpw", "skz"] },
+        "tooltip": { "textColor": "RGBA(200, 120, 255, 1)" },
+        "minimapIcon": { "shape": "circle", "borderColor": "RGBA(255, 255, 255, 1)", "fillColor": "RGBA(200, 120, 255, 1)", "size": 10 },
+        "lightGlow": { "enabled": true, "color": "RGBA(200, 120, 255, 1)" }
+      }
+    },
+    {
+      "show": {
+        "ruleName": "Gems and skulls",
+        "conditions": { "itemType": "Gem" },
+        "tooltip": { "textColor": "RGBA(200, 120, 255, 1)" }
+      }
+    }
+  ]
+}

@@ -77,8 +77,6 @@ jobs:
     runs-on: [self-hosted, windows]
     timeout-minutes: 30
     env:
-      # Contents: write on this repository (the release) and on resurrected-launcher (the shared feed)
-      GH_TOKEN: ${{ secrets.LAUNCHER_FEED_TOKEN }}
       VERSION: ${{ needs.build.outputs.version }}
       RESURRECTED_VALIDATE_RELEASE: ${{ vars.RESURRECTED_VALIDATE_RELEASE }}
     steps:
@@ -93,6 +91,9 @@ jobs:
         with:
           main: ${{ vars.D2R_TOOLKIT }}
       - name: Publish, then point the launcher's feed at it
+        env:
+          # Contents: write on this repository (the release) and on resurrected-launcher (the shared feed)
+          GH_TOKEN: ${{ secrets.LAUNCHER_FEED_TOKEN }}
         run: |
           $v = $env:VERSION
           if (-not $env:GH_TOKEN) { throw "set LAUNCHER_FEED_TOKEN in the release environment" }
@@ -102,6 +103,11 @@ jobs:
           $ErrorActionPreference = 'Stop'
           if ($code -eq 0) { throw "tag v$v already exists: docs/releasing.md, If publishing fails" }
           if ($out -notmatch 'HTTP 404') { throw "could not check tag v${v}: $out" }
+          # github_release.py reuses a draft with the commit and notes it was made with: never one of another commit
+          $drafts = gh api "repos/$env:GITHUB_REPOSITORY/releases?per_page=100" --jq '.[] | select(.draft) | [.tag_name, .target_commitish] | @tsv'
+          if ($LASTEXITCODE) { throw "could not list the releases" }
+          $draft = @($drafts | Where-Object { $_ -like "v$v`t*" } | ForEach-Object { $_.Split("`t")[1] })[0]
+          if ($draft -and $draft -ne $env:GITHUB_SHA) { throw "a draft of v$v from commit $draft is left: delete it on GitHub, then re-run this job" }
           # release.toml with launcher.toml, as tools/release_candidate.py joins them
           $config = "$env:RUNNER_TEMP\launcher-release.toml"
           [IO.File]::WriteAllText($config, (("release.toml", "launcher.toml" | ForEach-Object { [IO.File]::ReadAllText("$env:GITHUB_WORKSPACE\$_") }) -join "`n"))

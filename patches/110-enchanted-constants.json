@@ -1,7 +1,8 @@
 {
- "about": "The last two shares of a level table that D2R adds for an enchanted unique's element (Nightmare and Hell, highest damage). They are 0 like the other ten, which merge/ports/monsters.py empties: plugin classic-rules (part enchanted) adds the monster's own damage instead. These two rows carry version 100, so no rule reaches them.",
+ "about": "The last two shares of a level table that D2R adds for an enchanted unique's element (Nightmare and Hell, highest damage). They are 0 like the other ten, which merge/ports/monsters.py empties: plugin classic-rules (part enchanted) adds the monster's own damage instead. The curse of a Cursed unique comes on half of its hits (D2Game 0x6fcdbfd0), not on 75 in 100: the constant of ai_after_death, row 34, which the loader reads (D2RCore 1.3.1 0x8208a0). These three rows carry version 100, so no rule reaches them.",
  "ops": [
   {"op": "set", "table": "monumod", "key": "firespike_explode", "set": {"constants": "0"}},
-  {"op": "set", "table": "monumod", "key": "suicideminion_explode", "set": {"constants": "0"}}
+  {"op": "set", "table": "monumod", "key": "suicideminion_explode", "set": {"constants": "0"}},
+  {"op": "set", "table": "monumod", "key": "ai_after_death", "set": {"constants": "50"}}
  ]
 }

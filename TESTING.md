@@ -48,7 +48,7 @@ Not run:
 | `tools/tests` | Modkit builds and layers the project, the release command refuses what it must, every link in the documents works | Passed, 2026-12-24, Windows |
 | `merge/tests`, `merge/table_gate.py` | Every difference from 1.06b in a ported table is taken or has a reason | Passed, 2026-12-24 |
 | `plugin/build.ps1` | The plugins compile with the pinned SDK and toolkit; the C++ tests pass | Passed, 2026-12-24, toolkit 59af102, PluginSDK 0.4.0 |
-| `parts_test` | All 88 parts on by default, one word each, no two parts at the same bytes. With a game image as its argument it compares the bytes too | Passed, 2026-12-24, blank and on the loader 1.3.1 image |
+| `parts_test` | All 100 parts on by default, one word each, no two parts at the same bytes. With a game image as its argument it compares the bytes too | Passed, 2026-12-24, blank and on the loader 1.3.1 image |
 | `tools/release_candidate.py` on a clean commit | An archive, `manifest.json` and `SHA256SUMS` in `dist/<version>/`; refused with an untracked file | Passed, 2026-12-24, Windows |
 | `classic-plugins-loaded` (in the game) | The three classic-* plugins load and every part says "on" | Passed, 2026-12-24, early build |
 | `classic-create-a`, `-b`, `-hardcore` (in the game) | The five classes, and a Hardcore Barbarian, save as Classic (version byte 1) | Passed, 2026-12-24 |

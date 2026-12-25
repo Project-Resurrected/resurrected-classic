@@ -18,7 +18,9 @@ RULES = ("drcap", "monbase", "monresist", "monelem", "monplayers", "minions", "n
          "ai-zakarum-priest", "ai-high-council", "ai-summoner", "ai-arrow-trap", "ai-evil-hole", "ai-fallen", "ai-gloam",
          "ai-corrupt-archer", "ai-diablo", "chests",
          "championdamage", "enchanted", "fireburst", "dollburst", "bossdeath", "hitrecovery",
-         "ltngmastery", "mercmaiden", "monsterbolts", "freezearrow", "multishot", "auramana", "auralength")
+         "ltngmastery", "mercmaiden", "monsterbolts", "freezearrow", "multishot", "auramana", "auralength",
+         "throwingdrops", "bossitems", "petstats", "meleedamage", "flatreduction", "castermin", "extrafast", "elitetele",
+         "magicres", "stunresist", "modifierchain", "auraenchanted")
 PLUGINS = {
     "classic-rules": tuple(f"{part} on" for part in RULES),
     "classic-maps": ("cowlock on", "portals on", "atma on"),

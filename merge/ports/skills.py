@@ -340,7 +340,7 @@ DESC: dict[str, dict[str, str]] = {
 # A cry is a ring of missiles in both games, and a level of Howl makes its ring faster, not longer-lived (D2Game 0x6fd3a190,
 # D2R 0x553de1). test_cry_panels_match_their_rings follows the rings; D2R's numbers for the other cries fit within a subtile.
 for _id, _cells in {
-        "130": {"desccalca3": "((lvl<6) ? 4+lvl : 11+((lvl-6)*3+4)/8)*2"},
+        "130": {"desccalca3": "((lvl<6) ? (4+lvl) : (11+((lvl-6)*3+4)/8))*2"},
         "143": {"descline4": "", "str long": "skillsd143"}, "150": {"desccalca2": "(ln12+1)*2"}}.items():
     DESC[_id] = DESC.get(_id, {}) | _cells
 

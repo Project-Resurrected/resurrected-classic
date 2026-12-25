@@ -88,6 +88,14 @@ class MergeTests(unittest.TestCase):
         for table, cols in ((skills.SKILL, skills.SKILL_COLS), (skills.DESC, skills.DESC_COLS)):
             self.assertEqual({c for row in table.values() for c in row} - set(cols), set())
 
+    def test_raise_skeleton_velocity_matches_106b(self):
+        # 1.06b sets the stat to 200 (D2Game 0x6fd424c6);
+        # D2R starts at 75 and adds the skill's passive.
+        old = {"id": "70"}
+        d2r = {"passivestat4": "", "passivecalc4": ""}
+        self.assertEqual(skills.SKILL_COLS["passivestat4"](old, d2r), "velocitypercent")
+        self.assertEqual(75 + int(skills.SKILL_COLS["passivecalc4"](old, d2r)), 200)
+
     def test_skill_formulas_lose_other_skills_only(self):
         cell = "ln12+skill('Stun'.blvl)*par8+skill('Golem Mastery'.lvl)"
         self.assertEqual(skills.no_synergy("calc1")({}, {"calc1": cell}), "ln12+0*par8+skill('Golem Mastery'.lvl)")

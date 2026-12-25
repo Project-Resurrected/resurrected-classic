@@ -1,7 +1,7 @@
 // elitetele: when a Teleporting unique jumps, and what it heals.
 //
-// Both games: 40 in 100 thinks, then a jump to a free spot near the monster itself, if a melee monster is close to its
-// target or any monster is below 30% life.
+// Both games: 40 in 100 thinks, then a jump to a free spot near the monster itself, if a monster that does not fight hand to
+// hand (IsMelee 0 in monstats, the Afflicted and the council aside) is close to its target, or any monster is below 30% life.
 // 1.06b D2Game 0x6fd363e0 (from 0x6fd364ae): "close" is under 5, there is no further roll, and below 30% life 30 in 100
 // heal a sixth of full life before the spot is looked for.
 // D2R 0x4a3350: under 10, a further roll of 15 in 100, and 25 in 100 heal the monster's level in life after a spot is found.

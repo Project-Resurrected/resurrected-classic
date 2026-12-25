@@ -151,6 +151,34 @@ What D2R adds and how it is off in a Classic game (read in the code and tables, 
 | Shared stash and extra tabs | The engine: Classic uses the 6x4 page only |
 | Sunder charms, uber keys and organs, essences, Token of Absolution | The tables: items and recipes are version 100, which a Classic game does not use |
 
+## The 1.06b parity fixes (#57)
+
+One run on commit `3b0c9bb`, 2026-12-24, D2RLoader 1.3.1-beta, image 0x6ab3782c. All 100 parts said "on" and nothing
+crashed. Monsters, items, levels and the boss kills came from the console. Hits, casts and jumps were real, and the
+numbers were read from the server's units.
+
+| Check | Expected | Result |
+| --- | --- | --- |
+| Bonus item: first kill of Mephisto, Duriel, Diablo and the Cow King, Normal, one each | A rare, unique or set item from the boss's own list | Passed: a unique `bhm`, `spt` and `wst`, a rare `gts`. Which of a boss's items is the extra one cannot be told apart |
+| Skeleton, mage, Clay, Fire and Blood Golem of a level 99 Necromancer, Normal | Level 99; defence and attack rating of the monster's row | Passed: skeleton 5 and 12, mage 24 and 12, Clay Golem 20 and 160 |
+| Valkyrie and Decoy of a level 99 Amazon | Level 28 | Passed |
+| Aura Enchanted, 21 uniques in Hell, and two super uniques in Normal | Seven auras; Might, Conviction and Fanaticism at a quarter of the level, the Holy auras at half, Blessed Aim in full | Passed. Lord De Seis, level 33: Conviction 8. Bremm Sparkfist, level 28: Blessed Aim 28 |
+| Death of a Fire and Cold Enchanted unique | 2 explosions, 2 novas | Passed: 2, and 128 missiles, two rings of 64 |
+| Hit recovery of a Fire and Lightning Enchanted unique | Explosion and bolts, no crash | Passed, 2 of 2 recoveries |
+| Bishibosh's minions | Fallen Shamans | Passed |
+| Extra Fast, 4 uniques | Speed +60; attack rate 200 for the leader, 100 for minions | Passed. One zombie in some has 100 more speed; plain zombies have it too |
+| Magic Resistant | 75 to fire, lightning and cold for the leader only; not in Act I | Passed in Act II, Normal: 75, minions 0. None in 87 random uniques of Act I in Hell |
+| Teleporting | An archer jumps when you are close; a melee monster only below 30% life, and may heal a sixth | Passed: 2 archers jumped, 2 of 4 zombies jumped below 30%, one healed 16% |
+| Falchion (7 to 15), strength 100, Blade Mastery +123%, 45 hits | 31.2 to 66.9, criticals 62.4 to 133.8 | Passed: 32.9 to 132.8. D2R's sum would stop at 96.9 |
+| 50% physical resistance and 10 flat reduction, hits of 35 to 61 | 7.5 to 20.5 | Passed: 8.3 to 20.3 for single hits. D2R's order would start at 12.5 |
+| Knockback | Melee only | Passed: a club 12 of 18 hits, a bow 0 of 23 |
+| War Cry's stun | Plain monsters always, uniques half, Mephisto never | Passed: 15 of 15, 16 of 36, 0 of 14 |
+| Throwing items | Drop from monsters | Passed: a Glaive, a throwing knife and an exploding potion |
+| Curse chance of a Cursed unique | 50 | Passed as the value the game has loaded. The rate was not counted |
+
+Not run: the number of rooms in Nightmare and Hell dungeons, checked in the tables only; the other item effects that
+need a melee hit; champions' stun; the reduction for elements.
+
 ## Loot filter
 
 The filter's own tests, which also load the two filters in `companions/`, run in its private repository. Here

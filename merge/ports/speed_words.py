@@ -5,8 +5,8 @@ prints a fixed line for each one that is not zero, without a number. So the prop
 faster cast is "Fastest" from `ca02`. The same stat twice on an item gives one line, two stats give two.
 
 D2R has one stat for each kind. It keeps the whole bonus, and its number on the advanced stats page. Each property also
-sets a stat of its own, which nothing but the item text reads. Part `speedwords` leaves stats without a priority out of
-that text.
+sets a stat of its own, which nothing but the item text reads. D2R's five stats have no text function here, so items leave
+their lines out. Part `speedwords` gives it back once the tables are loaded, for the advanced stats page.
 """
 from modkit.tsv import Table
 from reference import d2r_table
@@ -49,8 +49,7 @@ port({
         key=("Stat", "Stat"), source=words, added=True,
         cols={column: column for column in COPIED + OWN},
         new_rows={"*": ONLY},
-        # The part's test is the priority. Requirements is D2R's only line without one, and stays the last.
-        values={stat: {"descpriority": "0"} for stat, _ in KINDS.values()} | {"item_req_percent": {"descpriority": "1"}},
+        values={stat: {"descfunc": ""} for stat, _ in KINDS.values()},  # no text function, no line on an item
     ),
     "properties": Rule(
         key=("code", "code"), source=setters, cols={"func2": "func2", "stat2": "stat2"},

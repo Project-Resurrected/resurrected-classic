@@ -92,8 +92,17 @@ auto Register(const PluginContext*, const D2RL::ConsoleCommandRegistration* comm
     return true;
 }
 void Console(const PluginContext*, const char* line, D2RL::ConsoleMessageKind) noexcept { g_status.push_back(line); }
-auto Service(const PluginContext*, D2RL::ServiceId, uint32_t, const void**) noexcept -> D2RL::ServiceQueryResult {
-    return D2RL::ServiceQueryResult::Unavailable;
+auto OnTables(const PluginContext*, const D2RL::Lifecycle::DataTablesLoadedListener*, D2RL::Lifecycle::ListenerHandle*) noexcept
+    -> D2RL::Lifecycle::Result {
+    return D2RL::Lifecycle::Result::Success;
+}
+auto Service(const PluginContext*, D2RL::ServiceId id, uint32_t version, const void** service) noexcept -> D2RL::ServiceQueryResult {
+    static const D2RL::LifecycleService lifecycle = {D2RL::LifecycleServiceSize, version, OnTables};
+    if (id != D2RL::LifecycleService::Id) {
+        return D2RL::ServiceQueryResult::Unavailable;
+    }
+    *service = &lifecycle;
+    return D2RL::ServiceQueryResult::Success;
 }
 
 // The loot filter's hooks and the calls it wants untouched before it starts: "hook|read <rva> <size> <bytes>" in its pin file,

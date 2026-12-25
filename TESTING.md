@@ -247,7 +247,7 @@ reference files.
 | Hand Axe with 10-15% enhanced damage | Shows the percentage, not "+1 to maximum damage" |
 | Save, leave and load twice with those weapons | The damage stays the same, not a point more or less |
 | Arcanna's Sign, then a second Arcanna item | Required level 15, +15 mana, 20% mana regeneration; no set bonus until all four are worn |
-| Speed words (`speedwords`): the tooltips of Steeldriver, Culwen's Point, Magefist and Treads of Cthon, then wear Magefist and open the advanced stats | "Greatly Increased Attack Speed", and its Requirements line below that; "Faster Hit Recovery" and "Faster Block Rate"; "Fastest Cast Rate"; "Fastest Run/Walk"; no number on them and no line twice. The advanced stats still say +20% Faster Cast Rate. Make new items: older ones show no speed line |
+| Speed words (`speedwords`): the tooltips of Steeldriver, Culwen's Point, Magefist and Treads of Cthon, also compared with a worn item (Shift) and on a complete set with a speed bonus; then wear Magefist and open the advanced stats | "Greatly Increased Attack Speed"; "Faster Hit Recovery" and "Faster Block Rate"; "Fastest Cast Rate"; "Fastest Run/Walk"; no line with a number and no line twice. The advanced stats still say +20% Faster Cast Rate; with the word in the off file that line is empty. Make new items: older ones show no speed line |
 | Complete Sigon set | 12-24 fire damage, attacker takes 12, damage reduced by 7. Nothing with five pieces |
 | Save, leave and load with those items | Every name and number stays |
 

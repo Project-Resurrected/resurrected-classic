@@ -205,18 +205,20 @@ class SpeedWordTests(unittest.TestCase):
         for bank in merge_106b.BANKS:
             stats = {row["stat"]: row for row in dicts(build("itemstatcost", bank))}
             properties = {row["code"]: row for row in dicts(build("properties", bank))}
-            shown = [row["descpriority"] for row in stats.values() if row["descfunc"] and row["stat"].startswith("item_fast")]
-            self.assertEqual(shown, ["0"] * 5)
-            self.assertFalse([row["stat"] for row in stats.values() if int(row["descpriority"] or 0) > 255])
-            self.assertEqual({row["stat"] for row in stats.values() if row["descfunc"] and not int(row["descpriority"] or 0)},
-                             {row["stat"] for row in stats.values() if row["stat"].startswith("item_fast")})
+            # Both D2R and the loader list a stat on items when it has a text function; plugin/classic-ui/speed_words.cpp
+            # gives these ids D2R's back.
+            stock = {row["stat"]: row for row in dicts(d2r_table("itemstatcost", bank))}
+            silent = [row for row in stats.values() if not row["descfunc"] and stock.get(row["stat"], {}).get("descfunc")]
+            self.assertEqual([(row["*id"], stock[row["stat"]]["descfunc"], row["advdisplay"]) for row in silent],
+                             [(n, "19", "2") for n in ("93", "96", "99", "102", "105")])
             texts = []
             for number, key in SPEED_STRINGS.items():
                 row = properties[PROPERTY[codes[number]]]
                 self.assertEqual((row["func1"], row["func2"], row["func3"]), ("8", "3", ""))
                 bonus, words = stats[row["stat1"]], stats[row["stat2"]]
-                for column in ("save bits", "save add", "descfunc"):
+                for column in ("save bits", "save add"):
                     self.assertEqual(words[column], bonus[column])
+                self.assertEqual(words["descfunc"], "19")
                 self.assertFalse(words["add"] or words["multiply"] or words["advdisplay"])
                 if number % 3 == 0:  # the middle one, whose line in D2R has a number
                     self.assertEqual(bonus["descstrpos"], f"ModStr{key}")

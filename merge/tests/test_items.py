@@ -183,6 +183,19 @@ class PatchTests(unittest.TestCase):
                 row = patched("021-enhanced-damage.json", "itemstatcost", f"item_{end}damage_percent", bank)
                 self.assertEqual([row[f"op stat{n}"] for n in (1, 2, 3)], [f"{end}damage", "", ""])
 
+    def test_effects_of_a_hit_are_for_melee_only(self):
+        for bank in merge_106b.BANKS:
+            for stat in ("knockback", "howl", "stupidity", "freeze", "slow", "damagetomana"):
+                row = patched("130-melee-hit-events.json", "itemstatcost", f"item_{stat}", bank)
+                self.assertEqual([row["itemevent1"], row["itemevent2"], row["itemeventfunc2"]],
+                                 ["damagedinmelee" if stat == "damagetomana" else "domeleedamage", "", ""])
+
+    def test_a_cursed_unique_curses_on_half_of_its_hits(self):
+        rows = [row[0] for row in d2r_table("monumod").records()]
+        self.assertEqual(rows.index("ai_after_death"), 34)  # the constant the loader reads
+        for bank in merge_106b.BANKS:
+            self.assertEqual(patched("110-enchanted-constants.json", "monumod", "ai_after_death", bank)["constants"], "50")
+
     def test_every_two_handed_weapon_has_a_one_hand_pair(self):
         weapons = [row for row in dicts(build("weapons")) if row["2handed"] == "1" and row.get("version") in (None, "", "0")]
         self.assertFalse([row["name"] for row in weapons if int(row["mindam"] or 0) < 1 or int(row["maxdam"] or 0) < 1])

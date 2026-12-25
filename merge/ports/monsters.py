@@ -9,7 +9,7 @@ from functools import lru_cache
 
 from ai_cells import AIP
 from reference import Table, d2r_table
-from rules import CODING, ROW, Rule, always, port
+from rules import CODING, ROW, Rule, always, patched, port
 from treasure import DIFFICULTIES, drops, rows
 
 HIT = 4  # 1.06b's hit roll takes four times a monster's attack rating (D2Game 0x6fd1dbf0)
@@ -220,10 +220,14 @@ port({
     "monumod": Rule(
         key=(ROW, ROW),
         source=lambda reference: Table("monumod", ["row", "constants"], [[str(i), str(CONSTANTS.get(i, ""))] for i in range(32)]),
-        cols={"constants": lambda src, d2r: src["constants"] or d2r["constants"]},
+        cols={
+            "constants": lambda src, d2r: src["constants"] or d2r["constants"],
+            # Magic Resistant comes in Normal too (0x6fcdbc70); the part `magicres` keeps it out of Act I.
+            "upick": lambda src, d2r: "6" if src["row"] == "8" else d2r["upick"],
+        },
         kept={ROW: "the row's number"},
         new={"uniquemod": CODING, "id": CODING, "enabled": CODING, "xfer": CODE, "champion": CODE, "fpick": CODE, "exclude[12]": CODE,
-             "cpick*": CODE, "upick*": CODE},
+             "cpick*": CODE, "upick (*)": CODE},
         new_rows={"*": "the constants there stay D2R's: ports/monsters.py, CONSTANTS"},
     ),
     "superuniques": Rule(
@@ -273,12 +277,13 @@ port({
         kept={ROW: "the row's number"},
         new={"druid": "not in Classic", "assassin": "not in Classic", "warlock": "not in Classic"},
     ),
-}, patched={("monumod", modifier, "constants") for modifier in ("firespike_explode", "suicideminion_explode")})
+}, patched=patched("110-enchanted-constants.json"))
 
 # Life in hundredths on top: minion x2, champion x4, unique x8 in every difficulty (0x6fcdb910). `strong` and `champion` double
 # attack rating and damage, not on minions (table 0x6fd5f478, 0x6fcdc250). D2R 0x495500 and 0x4961f0 read 10 to 15; the part
-# `championdamage` keeps a champion's lowest damage. 16 to 21 and 28 to 33 (the last two in patches/110) are the shares of a level table that D2R adds for an
-# element: 1.06b adds the monster's own damage instead, in the part `enchanted`.
+# `championdamage` keeps a champion's lowest damage. 16 to 21 and 28 to 33 are the shares of a level table that D2R adds for an
+# element: 1.06b adds the monster's own damage instead, in the part `enchanted`. patches/110 has 32 and 33, and 34, the chance
+# of a Cursed unique's curse.
 CONSTANTS = {1: 100, 2: 100, 3: 100, 4: 300, 5: 300, 6: 300, 7: 700, 8: 700, 9: 700, 10: 100, 11: 100, 12: 0, 13: 100, 14: 0, 15: 100,
              **dict.fromkeys((*range(16, 22), *range(28, 32)), 0)}
 

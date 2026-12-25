@@ -9,7 +9,7 @@ client_size = [1920, 1080]
 name = "Resurrected Classic"
 folder = "ResurrectedClassic"
 plugins_subdir = "d2rloader/plugins"
-plugin_dlls = ["classic-rules.dll", "classic-maps.dll", "classic-ui.dll", "loot-filter.dll"]
+plugin_dlls = ["classic-rules.dll", "classic-maps.dll", "classic-ui.dll", "aa-settings-host.dll", "loot-filter.dll"]
 [saves]
 root = "~/Saved Games/Diablo II Resurrected/mods"
 slot1_name = "{folder}"

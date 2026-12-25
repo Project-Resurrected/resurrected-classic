@@ -22,7 +22,13 @@ sha256 = "93021dad48533bcfca8a95c69a0cc00cdb9008a3ce6ceba1d04c7aca71985a10"  # t
 default_mod = "ResurrectedClassic"
 
 [stage]
-plugins = ["classic-rules", "classic-maps", "classic-ui", "loot-filter"]
+plugins = ["classic-rules", "classic-maps", "classic-ui", "aa-settings-host", "loot-filter"]
 
 [package]
-preserve = ["d2rloader/config/d2rloader.toml"]
+# What a player may edit: written once, then kept by an update and a repair.
+preserve = [
+  "d2rloader/config/d2rloader.toml",
+  "d2rloader/config/loot-filter.toml",
+  "d2rloader/config/filter/classic-default.json",
+  "d2rloader/config/filter/classic-highlights.json",
+]

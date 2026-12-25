@@ -8,8 +8,8 @@ Security problems: do not open a public issue; see [SECURITY.md](SECURITY.md).
 ## How it is built
 
 The mod is a [d2rAI-toolkit](https://github.com/Project-Resurrected/d2rAI-toolkit) project. A converter takes 1.06b's
-numbers into D2R's tables, a few JSON patches change layouts and texts, and four D2RLoader plugins carry the rules that
-tables cannot. Three of the plugins are built here. The fourth, the loot filter, is a prebuilt binary: its source is
+numbers into D2R's tables, a few JSON patches change layouts and texts, and five D2RLoader plugins carry the rules that
+tables cannot. Four of the plugins are built here. The fifth, the loot filter, is a prebuilt binary: its source is
 private and its licence does not allow others to build it ([NOTICE.md](NOTICE.md)).
 
 | Path | Purpose |
@@ -20,13 +20,15 @@ private and its licence does not allow others to build it ([NOTICE.md](NOTICE.md
 | `plugin/classic-rules/` | Rules for host and guests: combat, drops, prices, experience, monster behaviour |
 | `plugin/classic-maps/` | World rules for host and guests: portals, cow level, Atma |
 | `plugin/classic-ui/` | Client only: Classic characters only, no respec, speed bonuses in words |
-| `plugin/common/` | What the three plugins share: the entry point and checked byte patches |
+| `plugin/settings-host/` | Client only: the loot filter's page behind Esc > Loot Filter (`aa-settings-host.dll`), with its layout in `files/` |
+| `plugin/common/` | What the plugins share: the entry point and checked byte patches |
 | `plugin/loot-filter/loot-filter.dll` | The Project Resurrected loot filter, a client-only plugin, as the binary `pin.json` names |
 | `companions/` | The default loot filter rules and an example |
 | `tools/` | Toolkit entry point, install and release candidate commands, portable tests |
 | `tests/game/` | Checks that run inside the game, through the toolkit |
 
-Each gameplay hook is a part with its own off word ([TESTING.md](TESTING.md)). Nothing is imported from PD2 Resurrected.
+Each gameplay hook is a part with its own off word ([TESTING.md](TESTING.md)). Only
+`plugin/settings-host/` and its layout in `files/` come from PD2 Resurrected.
 
 Documents: [ruleset](docs/adr/0003-ruleset.md) and the other [decisions](docs/adr/), [terms](GLOSSARY.md),
 [known differences](docs/deviations.md), [monster AI cells](docs/ai-cells.md), [roadmap](docs/roadmap.md),
@@ -68,7 +70,7 @@ GitHub Actions is started by hand only, when a clean machine is the thing being 
 
 ## Install into a test copy
 
-Close the game, then run `tools/install.ps1 -Game <test game folder>`. It builds the data and installs it with the four
+Close the game, then run `tools/install.ps1 -Game <test game folder>`. It builds the data and installs it with the five
 plugins. Use a separate copy of the game, never the one you play. Test slots are locked through the toolkit; their
 numbers are machine settings and stay out of this repository.
 

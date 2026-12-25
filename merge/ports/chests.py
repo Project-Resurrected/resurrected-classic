@@ -1,16 +1,19 @@
-"""What chests, barrels, urns, corpses and the like hold. ports/drops.py adds the classes and
-plugin/classic-rules/chests.cpp picks one by its name.
+"""What chests, barrels, urns, corpses and the like hold, and a quest boss's bonus item. ports/drops.py adds the classes;
+plugin/classic-rules/chests.cpp and boss_items.cpp pick one by its name.
 
 1.06b has ten lists (treasureclass rows 48 to 57, table D2Game 0x6fd60210): three for each of Acts 1 to 3 and one for Act 4,
 the same in all difficulties. One item of the list falls, all entries equally likely (0x6fcc9f70). Nine lists name an item 1.06b
 does not have, bqv: then nothing falls (0x6fce6f40).
+
+Duriel, Mephisto, Diablo and the Cow King drop one more item from a list of their own (0x6fcffe60; the Cow King has Diablo's).
 """
 from collections import Counter
 
 from reference import Table
 
-FIRST = 48
-NAMES = [f"Classic chest {act}{part}" for act in (1, 2, 3) for part in "abc"] + ["Classic chest 4"]
+CHESTS = [f"Classic chest {act}{part}" for act in (1, 2, 3) for part in "abc"] + ["Classic chest 4"]
+LISTS = {name: number for number, name in enumerate(CHESTS, 48)}
+LISTS |= {"Classic bonus Duriel": 61, "Classic bonus Mephisto": 62, "Classic bonus Diablo": 64}
 COLUMNS = ["Treasure Class", "Picks", "NoDrop"] + [f"{part}{i}" for i in range(1, 11) for part in ("Item", "Prob")]
 
 
@@ -30,7 +33,7 @@ def classes(reference) -> Table:
     lists = list(source.records())
     known = {table.get(row, "code") for table in map(reference.table, ("weapons", "armor", "misc")) for row in table.records()}
     made = []
-    for number, name in enumerate(NAMES, FIRST):
+    for name, number in LISTS.items():
         row = lists[number]
         made += rows(name, [source.get(row, f"code{i}") for i in range(1, int(source.get(row, "numcodes")) + 1)], known)
     return Table("treasureclassex", COLUMNS, made)

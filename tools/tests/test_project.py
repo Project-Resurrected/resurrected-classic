@@ -1,6 +1,7 @@
 """Portable checks of the project with the real toolkit Build and synthetic input, never a game install."""
 import hashlib
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -67,16 +68,18 @@ class ProjectTests(unittest.TestCase):
                 Build(project, SyntheticBase()).run()
 
     def test_plugin_boundaries_and_abi_resources(self):
-        for part, scope in (("rules", "Shared"), ("maps", "Shared"), ("ui", "Client")):
-            source = (ROOT / f"plugin/classic-{part}/plugin.cpp").read_text()
+        for part, scope in (("classic-rules", "Shared"), ("classic-maps", "Shared"), ("classic-ui", "Client"),
+                            ("settings-host", "Client")):
+            source = (ROOT / f"plugin/{part}/plugin.cpp").read_text()
             self.assertIn(f"PluginFlags::{scope}", source)
             self.assertIn("PluginFlags::ModScopedOnly", source)
-            self.assertIn("D2RL_PLUGIN_MANIFEST_RESOURCE_ID", (ROOT / f"plugin/classic-{part}/plugin.rc").read_text())
+            self.assertIn("D2RL_PLUGIN_MANIFEST_RESOURCE_ID", (ROOT / f"plugin/{part}/plugin.rc").read_text())
         mod = json.loads((ROOT / "mod.json").read_text())
         self.assertEqual(mod["savepath"], "ResurrectedClassic/")
         self.assertTrue(mod["extendedSaves"])
         self.assertEqual(mod["plugins"], [f"plugin/build/Release/{p}.dll" for p in
-                                          ("classic-rules", "classic-maps", "classic-ui", "loot-filter")])
+                                          ("classic-rules", "classic-maps", "classic-ui", "aa-settings-host",
+                                           "loot-filter")])
 
     def test_the_loot_filter_is_the_pinned_build(self):
         dll = "plugin/loot-filter/loot-filter.dll"
@@ -100,6 +103,47 @@ class ProjectTests(unittest.TestCase):
             text = (ROOT / name).read_bytes().replace(b"\r\n", b"\n")
             self.assertEqual(hashlib.sha256(text).hexdigest(), digest,
                              f"{name} changed: test it in the loot filter's repository, then update pin.json")
+
+    def test_the_page_the_filter_and_its_files_fit_together(self):
+        """The filter starts without any of these and says so only in its log."""
+        dll = (ROOT / "plugin/loot-filter/loot-filter.dll").read_bytes()
+        settings = tomllib.loads((ROOT / "companions/config/loot-filter.toml").read_text("utf-8"))["loot-filter"]
+        page = json.loads((ROOT / "files/data/global/ui/layouts/aa-settings-host/lootfilterhd.json").read_text("utf-8"))
+
+        def widgets(node):
+            yield node
+            for child in node.get("children", []):
+                yield from widgets(child)
+
+        rows = {w["name"].removeprefix("Row loot-filter/loot-filter_"): list(widgets(w)) for w in widgets(page)
+                if w["type"] == "TableRowWidget"}
+        self.assertEqual(list(rows), ["selected_filter", "minimap_icons", "light_beams", "light_glows", "drop_sounds",
+                                      "drop_sound_3d_attenuation", "auto_show_items_on_join", "alt_pickup_override",
+                                      "auto_reload"])  # PD2 Resurrected's page
+        for key, row in rows.items():
+            self.assertIn(key.encode(), dll)
+            self.assertIn(key, settings)
+            name = f"loot-filter/loot-filter_{key}"
+            if key == "selected_filter":
+                self.assertIn(name.replace("/", ":"), [w["name"] for w in row])
+                continue
+            button = next(w for w in row if w["name"] == name + ":off")
+            self.assertEqual(button["fields"]["onClickMessage"], "PanelManager:OpenPanel:aa-settings-host/" + name)
+            self.assertIn(name + ":on", [w["name"] for w in button["children"]])
+        for effect in ("beam.particles", "aura_fanatic_fade.particles"):  # the filter refuses any other version of these
+            data = (ROOT / "files/data/hd/vfx/particles/pd2r_private" / effect).read_bytes()
+            self.assertIn(hashlib.sha256(data).hexdigest().encode(), dll, effect)
+        self.assertTrue((ROOT / "companions/config" / settings["selected_filter"]).is_file())
+
+    def test_an_update_keeps_the_players_filter_settings(self):
+        release = tomllib.loads((ROOT / "release.toml").read_text("utf-8"))
+        config = ROOT / "companions/config"
+        ours = {f"d2rloader/config/{p.relative_to(config).as_posix()}" for p in config.rglob("*") if p.is_file()}
+        self.assertEqual(set(release["package"]["preserve"]), ours | {"d2rloader/config/d2rloader.toml"})
+
+    def test_our_plugins_name_their_author(self):
+        self.assertEqual(re.findall(r'\.author = (.*),', (ROOT / "plugin/common/entry.h").read_text()), ['"Synpoo"'])
+        self.assertIn(b"\0Synpoo\0", (ROOT / "plugin/loot-filter/loot-filter.dll").read_bytes())
 
 if __name__ == "__main__":
     unittest.main()

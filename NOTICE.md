@@ -18,6 +18,8 @@ It does **not** cover, and grants no rights to:
 - **The loot filter's settings page** (`plugin/settings-host/`, `aa-settings-host.dll` and its layout in `files/`) is adapted
   from PD2 Resurrected: MIT, Copyright (c) 2026 synpoox and PD2 Resurrected contributors. The terms are
   those of [LICENSE](LICENSE).
+- **The loot filter's beam and glow** (`files/data/hd/vfx/particles/pd2r_private/`) are PD2 Resurrected's particle effects,
+  made from the game's own.
 - **D2RLoader PluginSDK** (`third_party/PluginSDK`), which the plugins are built with: MIT, D2RLoader contributors, see
   its [licence](https://github.com/D2RLoader/PluginSDK/blob/03a5af9e0feb3f95f95e148e330e01f6635950df/LICENSE). The
   release archive has a copy in `third_party/PluginSDK/LICENSE`.

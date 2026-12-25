@@ -19,6 +19,8 @@ game. It never uploads, tags or publishes. It refuses:
 - a toolkit or PluginSDK that is not at its pin;
 - a failing table conversion, modkit build, table gate, test of `merge/` or `tools/`, plugin build or plugin test;
 - a `loot-filter.dll` that is not the one `plugin/loot-filter/pin.json` names;
+- a package without the filter's settings page, its plugin, its two pause menu buttons, its settings, its filters or its beam
+  and glow;
 - a file that must not ship (saves, logs, debug settings), by the toolkit's own list.
 
 The packing is the toolkit's `release/stage.py` and `release/package_release.py`, set up in
@@ -49,6 +51,7 @@ The owner decides whether the archive may be given to others. It holds, all buil
 - 6 string files: D2R's own, with the few texts of `patches/080-texts.json` changed. A mod's string file replaces the
   whole file.
 - 7 screen layouts, D2R's own with our changes, and the loot filter's settings page, which is ours.
+- 2 particle effects for the loot filter's beam and glow, made from the game's own.
 - `dataversionbuild.txt`, the number 93847: the same as that build's own file.
 
 No 1.06b file, picture, sound or map is in it. PD2 Resurrected's public releases hold the same kind of data.

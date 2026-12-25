@@ -43,6 +43,12 @@ class ReleaseCandidateTests(unittest.TestCase):
             with self.assertRaisesRegex(rc.Refused, "pin.json"):
                 rc.check_loot_filter(other)
 
+    def test_a_package_without_the_filters_page_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            mod = Path(tmp)
+            with self.assertRaisesRegex(rc.Refused, "aa-settings-host.dll.*lootfilterhd.json.*beam.particles"):
+                rc.check_loot_filter_files(mod)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -181,18 +181,21 @@ need a melee hit; champions' stun; the reduction for elements.
 
 ## Loot filter
 
-The filter's own tests, which also load the two filters in `companions/`, run in its private repository. Here
+The filter's own tests, which also load the filters in `companions/`, run in its private repository. Here
 `tools/tests` and `parts_test` check that the DLL is the pinned build, fits this loader and shares no address with a
-part, and that the two filters are the ones it was tested with.
+part, that the filters are the ones it was tested with, and that the page, the DLL, the settings and the beam and glow files
+fit together.
 
 In game, with a Classic character in a locked slot:
 
 | Check | Expected |
 | --- | --- |
 | Esc | One Loot Filter button. It opens the settings; closing them with the cross or Esc goes back to the menu with that button lit, and the next Esc to the game, where a click walks |
-| Every control of that page | The tick or the profile changes on the page and in `loot-filter.toml`, and is the same after a restart. Off shows the potions the example filter hid. Reload logs `Loaded ... (options)`; with a broken file it logs the line and keeps the rules |
+| Every control of that page | The tick or the profile changes on the page and in `loot-filter.toml`, and is the same after a restart. Off shows the potions the example filter hid |
+| The page with a controller | It opens on the profile list. Up, down and A reach and change every row, also after a pick, and never the menu behind; B goes back to the menu |
+| Classic Highlights, drop a unique ring and a perfect ruby | Beam, glow, minimap star and a sound on the ring, glow and circle on the ruby; each goes with its switch and comes back |
 | Without `loot-filter.dll` | The menu has no Loot Filter button, and its place does nothing |
-| Loader log | `[loot-filter] Ready.` and `Ground model transform verified`; no `witness` or `mismatch` line except the light beams' |
+| Loader log | `[loot-filter] Ready.` and `Ground model transform verified`; `Native particle ownership admitted`; no `witness`, `mismatch` or `light beams stay off` line |
 | `/filter status` in chat, then in the console | `ON`, `classic-default.json`, `rules=1`, `hide=0`, `text=1` |
 | Start a game without touching the label key | Ground labels are off |
 | With the default filter, drop yps and wms | Normal labels |

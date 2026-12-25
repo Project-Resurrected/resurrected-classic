@@ -2,8 +2,8 @@
 //
 // From PD2 Resurrected's settings host for D2RLoader 1.3.1 (MIT, NOTICE.md). The filter asks the plugin "aa-settings-host" for the
 // service "settings" and gives it one row for each setting, with a callback that applies and saves it. The page is a layout of
-// the mod (aa-settings-host/lootfilterhd.json) with a widget for each row it shows; rows without a widget are accepted and stay
-// hidden, such as the light beams, which loader 1.3.1 cannot draw.
+// the mod (aa-settings-host/lootfilterhd.json) with PD2 Resurrected's nine rows; a row without a widget is accepted and stays
+// hidden.
 //
 // The loader's widget service cannot read or fill a drop-down list, so that takes D2R's own functions. While the filter has rows,
 // D2R's own filter stays off: its active profile is cleared, which D2R sets from lootfilter.json when a character joins. The
@@ -94,9 +94,17 @@ sig_patch::Entry LootConfig {"D2R's filter settings", "settings", Kind::Rip, 12,
                              "48 8b cf e8 ?? ?? ?? ?? 48 8b f8 e8 ?? ?? ?? ?? 80 3f 00 4c 8b f8 74"};
 sig_patch::Entry LootClear {"D2R's filter off", "settings", Kind::Rip, 21, 25,
                             "80 7d 37 00 49 8b cf 74 0b 48 8d 55 0f e8 ?? ?? ?? ?? eb 05 e8 ?? ?? ?? ?? 80 7d 37 00"};
-sig_patch::Entry* const Entries[] = {&FetchPanel, &FindChild, &SelectState, &SetStates, &LootConfig, &LootClear};
+// 0x77e10, whether a controller is in use; 0x846020, the focus manager; 0x868230, (manager, widget) moves its focus.
+sig_patch::Entry PadMode {"controller in use", "settings", Kind::Code, 0, 0, "48 83 ec 28 e8 ?? ?? ?? ?? 80 b8 c8 0d 00 00 00 75 10"};
+sig_patch::Entry FocusManager {"focus manager", "settings", Kind::Code, 0, 0,
+                               "48 83 ec 28 48 8b 05 ?? ?? ?? ?? 48 85 c0 75 1a 48 8d 4c 24 30 88 44 24 30 e8 ?? ?? ?? ?? 84 c0 74 01 cc 48 8b 05 ?? "
+                               "?? ?? ?? 48 8b 80 d0 00 00 00"};
+sig_patch::Entry FocusWidget {"widget focus", "settings", Kind::Code, 0, 0,
+                              "48 89 5c 24 18 56 48 83 ec 20 48 8b da 48 8b f1 48 85 d2 75 1e 48 8d 4c 24 38 88 54 24 38 e8 ?? ?? ?? ?? 84 c0 74 43 cc"};
+sig_patch::Entry* const Entries[] = {&FetchPanel, &FindChild, &SelectState, &SetStates, &LootConfig, &LootClear, &PadMode, &FocusManager, &FocusWidget};
 
 constexpr size_t ActiveNameSize = 0x28;
+constexpr size_t FocusedPanel = 0x198;    // in the focus manager
 constexpr uint32_t MaxStates = 250;       // what D2R's drop-down list holds
 constexpr size_t StatesAt = 0x1080;       // NativeString[MaxStates]
 constexpr size_t StateCount = 0x3794;     // int32
@@ -123,7 +131,6 @@ struct Row {
     int32_t index = 0;                 // drop-down
     int32_t shown = -1;                // what the list showed at the last sync or pick
     std::vector<std::string> options;  // state i of the list is option i
-    std::string last;                  // the last option that was not "off"
     ToggleApplied onToggle = nullptr;
     IndexApplied onIndex = nullptr;
     ToggleRefresh refreshToggle = nullptr;
@@ -147,9 +154,6 @@ auto Usable() noexcept -> bool { return g_live > 0 && !g_noPage; }
 
 void SetIndex(Row& row, int32_t index) {
     row.index = index;
-    if (index > 0 && static_cast<size_t>(index) < row.options.size()) {
-        row.last = row.options[index];
-    }
     g_dirty = true;
 }
 
@@ -338,6 +342,28 @@ void ShowOptions(uint8_t* list, const std::vector<std::string>& options) {
     }
 }
 
+// D2R leaves a controller on the pause menu behind the page, where A could press Save and Exit: when the page opens and again
+// when its drop-down list closes.
+void KeepFocus() noexcept {
+    D2RL::Panels::PanelInfo page {.structSize = D2RL::Panels::PanelInfoSize};
+    if (!reinterpret_cast<bool (*)() noexcept>(PadMode.address)() ||
+        g_panels->getPanelInfo(g_context, g_panel, &page) != D2RL::Panels::Result::Success ||
+        page.presentationState != D2RL::Panels::PresentationState::Open) {
+        return;
+    }
+    const auto fetch = reinterpret_cast<void* (*)(const char*) noexcept>(FetchPanel.address);
+    const auto find = reinterpret_cast<void* (*)(void*, const char*) noexcept>(FindChild.address);
+    auto* manager = reinterpret_cast<uint8_t* (*)() noexcept>(FocusManager.address)();
+    void* focused = manager != nullptr ? *reinterpret_cast<void**>(manager + FocusedPanel) : nullptr;
+    if (focused == nullptr || (focused != fetch("PauseLayout") && focused != fetch("PauseLayoutGarden"))) {
+        return;
+    }
+    void* panel = fetch(settings_rows::Panel);
+    if (void* row = panel != nullptr ? find(panel, settings_rows::FirstRow) : nullptr) {
+        reinterpret_cast<void (*)(void*, void*) noexcept>(FocusWidget.address)(manager, row);
+    }
+}
+
 void Show(D2RL::Widgets::WidgetHandle panel, const char* name, bool shown) noexcept {
     D2RL::Widgets::WidgetHandle widget {};
     if (g_widgets->findWidget(g_context, panel, name, &widget) == D2RL::Widgets::Result::Success) {
@@ -390,6 +416,7 @@ void OnFrame(const D2RL::PluginContext*, const D2RL::Overlay::Frame*, void*) noe
     if (config != nullptr && *reinterpret_cast<size_t*>(config + ActiveNameSize) != 0) {
         reinterpret_cast<void (*)(void*) noexcept>(LootClear.address)(config);
     }
+    KeepFocus();
     if ((!g_opened && !g_dirty) || g_widgets->findPanel(g_context, settings_rows::Panel, &panel) != D2RL::Widgets::Result::Success) {
         return;
     }
@@ -407,7 +434,6 @@ void OnFrame(const D2RL::PluginContext*, const D2RL::Overlay::Frame*, void*) noe
                 Show(panel, settings_rows::TickWidget(row.name).c_str(), row.value);
                 continue;
             }
-            Show(panel, settings_rows::TickWidget(settings_rows::Power).c_str(), row.index > 0);
             if (uint8_t* list = List(row)) {
                 ShowOptions(list, row.options);
                 if (row.index >= 0 && static_cast<size_t>(row.index) < row.options.size()) {
@@ -454,26 +480,13 @@ auto OnPick() noexcept -> bool {
 }
 
 void OnClick(std::string_view name) noexcept {
-    const bool power = name == settings_rows::Power, reload = name == settings_rows::Reload;
-    if (reload) {
-        Refresh();  // a filter file that is new in the folder joins the list
-    }
     ToggleApplied onToggle = nullptr;
     void* userData = nullptr;
     bool value = false;
-    Apply apply;
     try {
         const std::lock_guard guard(g_lock);
         for (Row& row : g_rows) {
-            if (row.removed) {
-                continue;
-            }
-            if (row.dropdown && (power || (reload && row.index > 0))) {
-                if (power) {
-                    SetIndex(row, row.index > 0 ? 0 : settings_rows::TurnOn(row.options, row.last));
-                }
-                apply = {row.onIndex, row.index, row.userData};  // the same index again reads the file again
-            } else if (!row.dropdown && row.name == name) {
+            if (!row.removed && !row.dropdown && row.name == name) {
                 row.value = value = !row.value;
                 onToggle = row.onToggle;
                 userData = row.userData;
@@ -482,9 +495,6 @@ void OnClick(std::string_view name) noexcept {
         }
     } catch (...) {
         return;
-    }
-    if (apply.onIndex != nullptr) {
-        apply.onIndex(apply.index, apply.userData);
     }
     if (onToggle != nullptr) {
         onToggle(value, userData);

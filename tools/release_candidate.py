@@ -32,7 +32,7 @@ STEPS = [  # each list runs side by side once the one before has passed
 ]
 # What a player reads, at the paths the README links to. stage.py adds LICENSE and NOTICE.md itself.
 PLAYER_DOCS = ("README.md", "CHANGELOG.md", "docs/player-notes.md", "docs/deviations.md", "docs/loot-filter.md",
-               "docs/images/readme-banner.svg")
+               "docs/images/readme-banner.png")
 
 
 class Refused(Exception):

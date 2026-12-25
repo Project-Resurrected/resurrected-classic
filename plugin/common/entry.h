@@ -1,4 +1,5 @@
-// Plugin lifecycle, compiled separately into each DLL. plugin.cpp defines CLASSIC_PLUGIN_FLAGS and g_parts first.
+// Plugin lifecycle, compiled separately into each DLL. plugin.cpp defines CLASSIC_PLUGIN_FLAGS and g_parts first, and
+// CLASSIC_ANY_MOD, its description, for a plugin that is not only for this mod.
 // "<plugin>-off.txt" beside the plugin's config leaves parts out by their word.
 #pragma once
 #include <D2RLPlugin/api.h>
@@ -19,8 +20,13 @@ constexpr D2RL::PluginInfo Info {
     .id = CLASSIC_PLUGIN_NAME,
     .name = CLASSIC_PLUGIN_NAME,
     .version = CLASSIC_PLUGIN_VERSION,
+#ifdef CLASSIC_ANY_MOD
+    .author = "Project Resurrected",
+    .description = CLASSIC_ANY_MOD,
+#else
     .author = "Resurrected Classic",
     .description = "Diablo II 1.06b rules for Resurrected Classic.",
+#endif
     .flags = CLASSIC_PLUGIN_FLAGS,
 };
 auto Status(D2R::Game::Client*, const D2RL::ConsoleCommandContext* command, void*) noexcept
@@ -34,10 +40,14 @@ auto Status(D2R::Game::Client*, const D2RL::ConsoleCommandContext* command, void
 }
 D2RL_PLUGIN_EXPORT auto D2RLoaderGetPluginInfo() noexcept -> const D2RL::PluginInfo* { return &Info; }
 D2RL_PLUGIN_EXPORT auto D2RLoaderLoadPlugin(const D2RL::PluginContext* context) noexcept -> bool {
-    if (context == nullptr || context->activeMod == nullptr ||
-        std::strcmp(context->activeMod, "ResurrectedClassic") != 0) {
+    if (context == nullptr || context->activeMod == nullptr) {
         return false;
     }
+#ifndef CLASSIC_ANY_MOD
+    if (std::strcmp(context->activeMod, "ResurrectedClassic") != 0) {
+        return false;
+    }
+#endif
     g_context = context;
     plog::Init(context, CLASSIC_PLUGIN_NAME);
     crash_guard::Install(CLASSIC_PLUGIN_VERSION, context->exeBase);
@@ -48,7 +58,7 @@ D2RL_PLUGIN_EXPORT auto D2RLoaderLoadPlugin(const D2RL::PluginContext* context) 
         build_guard::ImageStamp(static_cast<uintptr_t>(context->exeBase)), D2RL::GetBuildVersion(context));
     plog::Info("%s loaded (mod %s, %s)", CLASSIC_PLUGIN_VERSION, context->activeMod, image);
     parts::InstallAll(g_parts, std::size(g_parts), context, CLASSIC_PLUGIN_NAME, imageOk);
-    if (!context->RegisterConsoleCommand(CLASSIC_PLUGIN_NAME, Status, "Resurrected Classic: the state of this plugin's parts.")) {
+    if (!context->RegisterConsoleCommand(CLASSIC_PLUGIN_NAME, Status, "The state of this plugin's parts.")) {
         crash_guard::Remove();
         g_context = nullptr;
         return false;

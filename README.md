@@ -80,8 +80,8 @@ These steps are for the release archive, `ResurrectedClassic-<version>.7z`. It c
 
 - **From D2R:** both graphics modes, automatic gold pickup, quick cast, item comparison, moving items with one click and
   controller play. The mod changes none of them, but it has not been tried with a real controller yet.
-- **Loot filter:** the Project Resurrected loot filter colours gems and skulls and hides nothing by default. Type
-  `/filter` to turn it off, or [write your own](docs/loot-filter.md).
+- **Loot filter:** the Project Resurrected loot filter colours gems and skulls and hides nothing by default. Turn it
+  off or pick another under Esc > Loot Filter, or [write your own](docs/loot-filter.md).
 - **Honest skill texts:** they say what a skill does in this mod, in every language of the game.
 
 ## What will surprise you

@@ -67,16 +67,18 @@ class ProjectTests(unittest.TestCase):
                 Build(project, SyntheticBase()).run()
 
     def test_plugin_boundaries_and_abi_resources(self):
-        for part, scope in (("rules", "Shared"), ("maps", "Shared"), ("ui", "Client")):
-            source = (ROOT / f"plugin/classic-{part}/plugin.cpp").read_text()
+        for part, scope in (("classic-rules", "Shared"), ("classic-maps", "Shared"), ("classic-ui", "Client"),
+                            ("settings-host", "Client")):
+            source = (ROOT / f"plugin/{part}/plugin.cpp").read_text()
             self.assertIn(f"PluginFlags::{scope}", source)
             self.assertIn("PluginFlags::ModScopedOnly", source)
-            self.assertIn("D2RL_PLUGIN_MANIFEST_RESOURCE_ID", (ROOT / f"plugin/classic-{part}/plugin.rc").read_text())
+            self.assertIn("D2RL_PLUGIN_MANIFEST_RESOURCE_ID", (ROOT / f"plugin/{part}/plugin.rc").read_text())
         mod = json.loads((ROOT / "mod.json").read_text())
         self.assertEqual(mod["savepath"], "ResurrectedClassic/")
         self.assertTrue(mod["extendedSaves"])
         self.assertEqual(mod["plugins"], [f"plugin/build/Release/{p}.dll" for p in
-                                          ("classic-rules", "classic-maps", "classic-ui", "loot-filter")])
+                                          ("classic-rules", "classic-maps", "classic-ui", "aa-settings-host",
+                                           "loot-filter")])
 
     def test_the_loot_filter_is_the_pinned_build(self):
         dll = "plugin/loot-filter/loot-filter.dll"

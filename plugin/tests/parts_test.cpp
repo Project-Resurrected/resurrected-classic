@@ -2,8 +2,9 @@
 // No part may write where another one reads, writes or hooks, every word is used once, and every part is on by default.
 // The loot filter is not started, because it calls the game while it starts: its sites come from plugin/loot-filter/pin.json.
 //
-// The game image is blank and every byte check passes. `parts_test <game image>` runs the same on a real one, laid out as in
-// memory (RVA = file offset), and compares the bytes.
+// The game image is blank and every byte check passes; a part that finds its addresses by signature stays off there.
+// `parts_test <game image>` runs the same on a real one, laid out as in memory (RVA = file offset): it compares the bytes,
+// writes the patches as the loader does, so that a later signature must still match, and every part must be on.
 #include <D2RLPlugin/api.h>
 #include "build_guard.h"
 #include "byte_patch.h"
@@ -65,9 +66,13 @@ auto Write(const PluginContext* context, uint64_t rva, const void* expected, uin
     g_ranges.push_back({rva, size, true, ""});
     return Expect(context, rva, expected, expectedSize);
 }
-auto PatchBytes(const PluginContext* c, uint64_t rva, const void* expected, uint32_t expectedSize, const void*, uint32_t size) noexcept
+auto PatchBytes(const PluginContext* c, uint64_t rva, const void* expected, uint32_t expectedSize, const void* bytes, uint32_t size) noexcept
     -> bool {
-    return Write(c, rva, expected, expectedSize, size);
+    const bool ok = Write(c, rva, expected, expectedSize, size);
+    if (ok && g_realImage) {
+        std::memcpy(g_image + rva, bytes, size);
+    }
+    return ok;
 }
 auto PatchFill(const PluginContext* c, uint64_t rva, const void* expected, uint32_t expectedSize, uint8_t, uint32_t size) noexcept
     -> bool {
@@ -258,7 +263,8 @@ int main(int argc, char** argv) {
         Check(load(&context), std::string(plugin) + " loads");
         g_command(nullptr, &command, nullptr);
         for (const std::string& line : g_status) {
-            Check(line.compare(FirstWord(line.c_str()).size(), 4, " on:") == 0, "on by default: " + line);
+            const bool noSignature = !g_realImage && line.find("failed: no signature match") != std::string::npos;
+            Check(noSignature || line.compare(FirstWord(line.c_str()).size(), 4, " on:") == 0, "on by default: " + line);
         }
         unload();
         all.insert(all.end(), g_ranges.begin(), g_ranges.end());

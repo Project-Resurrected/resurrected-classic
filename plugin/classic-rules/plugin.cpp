@@ -49,6 +49,18 @@ void InstallFreezingArrow(const D2RL::PluginContext* context, char* report, size
 void InstallIronMaidenMerc(const D2RL::PluginContext* context, char* report, size_t size) noexcept;  // iron_maiden_merc.cpp
 void InstallMonsterBolts(const D2RL::PluginContext* context, char* report, size_t size) noexcept;  // monster_bolts.cpp
 void InstallMultishot(const D2RL::PluginContext* context, char* report, size_t size) noexcept;  // multishot.cpp
+void InstallThrowingDrops(const D2RL::PluginContext* context, char* report, size_t size) noexcept;  // throwing_drops.cpp
+void InstallBossItems(const D2RL::PluginContext* context, char* report, size_t size) noexcept;  // boss_items.cpp
+void InstallPetStats(const D2RL::PluginContext* context, char* report, size_t size) noexcept;  // pet_stats.cpp
+void InstallMeleeDamage(const D2RL::PluginContext* context, char* report, size_t size) noexcept;  // melee_damage.cpp
+void InstallFlatReduction(const D2RL::PluginContext* context, char* report, size_t size) noexcept;  // flat_reduction.cpp
+void InstallCasterMinions(const D2RL::PluginContext* context, char* report, size_t size) noexcept;  // caster_minions.cpp
+void InstallExtraFast(const D2RL::PluginContext* context, char* report, size_t size) noexcept;  // extra_fast.cpp
+void InstallTeleportElite(const D2RL::PluginContext* context, char* report, size_t size) noexcept;  // teleport_elite.cpp
+void InstallMagicResistant(const D2RL::PluginContext* context, char* report, size_t size) noexcept;  // magic_resistant.cpp
+void InstallStunResist(const D2RL::PluginContext* context, char* report, size_t size) noexcept;  // stun_resist.cpp
+void InstallModifierChain(const D2RL::PluginContext* context, char* report, size_t size) noexcept;  // modifier_chain.cpp
+void InstallAuraEnchanted(const D2RL::PluginContext* context, char* report, size_t size) noexcept;  // aura_enchanted.cpp
 
 #define CLASSIC_PLUGIN_FLAGS D2RL::PluginFlags::Shared | D2RL::PluginFlags::ModScopedOnly | D2RL::PluginFlags::NativeHooks
 namespace {
@@ -101,6 +113,18 @@ parts::Part g_parts[] = {
     {"monsterbolts", true, InstallMonsterBolts},
     {"freezearrow", true, InstallFreezingArrow},
     {"multishot", true, InstallMultishot},
+    {"throwingdrops", true, InstallThrowingDrops},
+    {"bossitems", true, InstallBossItems},
+    {"petstats", true, InstallPetStats},
+    {"meleedamage", true, InstallMeleeDamage},
+    {"flatreduction", true, InstallFlatReduction},
+    {"castermin", true, InstallCasterMinions},
+    {"extrafast", true, InstallExtraFast},
+    {"elitetele", true, InstallTeleportElite},
+    {"magicres", true, InstallMagicResistant},
+    {"stunresist", true, InstallStunResist},
+    {"modifierchain", true, InstallModifierChain},
+    {"auraenchanted", true, InstallAuraEnchanted},
 };
 }
 #include "entry.h"

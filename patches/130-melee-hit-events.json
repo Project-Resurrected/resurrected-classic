@@ -1,7 +1,13 @@
 {
- "about": "D2R starts crushing blow and open wounds from these item events, in the loader's own D2RCore.dll. 1.06b's rules differ, so plugin classic-rules rolls both itself (parts crushblow and openwounds) and the events are emptied. Without the plugin neither works.",
+ "about": "D2R starts crushing blow and open wounds from these item events, in the loader's own D2RCore.dll. 1.06b's rules differ, so plugin classic-rules rolls both itself (parts crushblow and openwounds) and the events are emptied. Without the plugin neither works. Knockback, flee, blind, freeze, slow and damage taken to mana keep their melee event and lose the missile one: 1.06b raises them for melee hits only (D2Game 0x6fd1e8db, 0x6fd1d7f7, event table 0x6fd6eccc).",
  "ops": [
   {"op": "set", "table": "itemstatcost", "key": "item_openwounds", "set": {"itemevent1": "", "itemeventfunc1": "", "itemevent2": "", "itemeventfunc2": ""}},
-  {"op": "set", "table": "itemstatcost", "key": "item_crushingblow", "set": {"itemevent1": "", "itemeventfunc1": "", "itemevent2": "", "itemeventfunc2": ""}}
+  {"op": "set", "table": "itemstatcost", "key": "item_crushingblow", "set": {"itemevent1": "", "itemeventfunc1": "", "itemevent2": "", "itemeventfunc2": ""}},
+  {"op": "set", "table": "itemstatcost", "key": "item_knockback", "set": {"itemevent2": "", "itemeventfunc2": ""}},
+  {"op": "set", "table": "itemstatcost", "key": "item_howl", "set": {"itemevent2": "", "itemeventfunc2": ""}},
+  {"op": "set", "table": "itemstatcost", "key": "item_stupidity", "set": {"itemevent2": "", "itemeventfunc2": ""}},
+  {"op": "set", "table": "itemstatcost", "key": "item_damagetomana", "set": {"itemevent2": "", "itemeventfunc2": ""}},
+  {"op": "set", "table": "itemstatcost", "key": "item_freeze", "set": {"itemevent2": "", "itemeventfunc2": ""}},
+  {"op": "set", "table": "itemstatcost", "key": "item_slow", "set": {"itemevent2": "", "itemeventfunc2": ""}}
  ]
 }

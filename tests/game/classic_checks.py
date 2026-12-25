@@ -18,11 +18,14 @@ RULES = ("drcap", "monbase", "monresist", "monelem", "monplayers", "minions", "n
          "ai-zakarum-priest", "ai-high-council", "ai-summoner", "ai-arrow-trap", "ai-evil-hole", "ai-fallen", "ai-gloam",
          "ai-corrupt-archer", "ai-diablo", "chests",
          "championdamage", "enchanted", "fireburst", "dollburst", "bossdeath", "hitrecovery",
-         "ltngmastery", "mercmaiden", "monsterbolts", "freezearrow", "multishot", "auramana", "auralength")
+         "ltngmastery", "mercmaiden", "monsterbolts", "freezearrow", "multishot", "auramana", "auralength",
+         "throwingdrops", "bossitems", "petstats", "meleedamage", "flatreduction", "castermin", "extrafast", "elitetele",
+         "magicres", "stunresist", "modifierchain", "auraenchanted")
 PLUGINS = {
     "classic-rules": tuple(f"{part} on" for part in RULES),
     "classic-maps": ("cowlock on", "portals on", "atma on"),
     "classic-ui": ("classicmode on", "respec on", "speedwords on"),
+    "aa-settings-host": ("filterpage on",),
 }
 VERSION_BYTE, CLASS_BYTE, STATUS_BYTE = 0xF8, 0x18, 0x14
 CLASSIC, HARDCORE = 1, 0x04

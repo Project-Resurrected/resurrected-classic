@@ -202,14 +202,14 @@ Unit tests: plugin/tests/combat_test.cpp and sequences_test.cpp.
 | absorborder | Energy Shield, 75% fire resistance, one fire hit | Mana pays for a share of the resisted hit | About four times the mana |
 | (all) | Host and guest over TCP/IP, attack and cast with 100% speed on both; the guest uses Jab, Frenzy and Lightning | Both see the same animation speed and the hits on the same frame | - |
 
-## Movement and stash gold (#55)
+## Movement and stash gold (#56)
 
 One session. `movespeed`, `charge` and `stashgold` are the off words. Without `movespeed` the table's 7 and 11 count in full.
 
 | Do | Expected |
 | --- | --- |
 | Without gear, walk and then run 20 tiles (100 subtiles) in a straight line; again with +30% faster run/walk; a guest watches | 12.2 and 6.9 seconds, with the item 8.7 and 5.6 (D2R: 10.7 and 7.1). No jumping back on either screen |
-| Paladin, Charge over 20 tiles; Barbarian, a far Leap | Charge is a third faster than running, not two and a half times. Leap is a little faster than running and lands on its target |
+| Paladin, Charge over 20 tiles; Barbarian, a far Leap | Charge is a third faster than running, from a standstill and out of a run, not two and a half times. Leap is a little faster than running and lands on its target |
 | Level 25, deposit more than the stash takes | The stash shows a maximum of 150,000 and stops there |
 | Level 25 with 700,000 in the stash: save and reload, try to deposit, withdraw 10,000, buy something the carried gold does not pay | 700,000 after the reload, no deposit, 690,000, and then less by the rest of the price; never 0 |
 

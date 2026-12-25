@@ -27,8 +27,8 @@ Never play with a modified game on Battle.net. It can cost you your account.
 4. Make a new character. Characters are kept apart from your normal ones, in
    `Saved Games\Diablo II Resurrected\mods\ResurrectedClassic\`. Do not copy other characters into it.
 
-**To update**, save your own loot filter from `d2rloader\config\filter\` if you made one, delete
-`mods\ResurrectedClassic`, then unpack the new archive.
+**To update** by hand, save `loot-filter.toml` and your own filters from `d2rloader\config\`, delete
+`mods\ResurrectedClassic`, unpack the new archive and put them back. The launcher keeps them.
 
 ## What is different from today's Diablo II: Resurrected
 
@@ -81,7 +81,7 @@ Automatic gold pickup, quick cast, item comparison, moving items with one click,
 D2R's own and unchanged. Controller play has not been tried with a real controller yet.
 
 The [Project Resurrected loot filter](loot-filter.md) colours gems and skulls and hides nothing unless you tell it to.
-`/filter` turns it off.
+`/filter` or Esc > Loot Filter turns it off.
 
 Skill texts show what the skills do in this mod, in every language of the game.
 

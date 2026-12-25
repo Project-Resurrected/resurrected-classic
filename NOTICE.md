@@ -15,6 +15,11 @@ It does **not** cover, and grants no rights to:
 - **The project loot filter** (`plugin/loot-filter/loot-filter.dll`) includes work by PyreFly and Lukaszpg (Unhoarder).
   The project distributes the modified binary by permission. The original authors retain their rights. This permission
   does not relicense the binary under MIT. PyreFly's licence is below and in `third_party/loot-filter/LICENSE`.
+- **The loot filter's settings page** (`plugin/settings-host/`, `aa-settings-host.dll` and its layout in `files/`) is adapted
+  from PD2 Resurrected: MIT, Copyright (c) 2026 synpoox and PD2 Resurrected contributors. The terms are
+  those of [LICENSE](LICENSE).
+- **The loot filter's beam and glow** (`files/data/hd/vfx/particles/pd2r_private/`) are PD2 Resurrected's particle effects,
+  made from the game's own.
 - **D2RLoader PluginSDK** (`third_party/PluginSDK`), which the plugins are built with: MIT, D2RLoader contributors, see
   its [licence](https://github.com/D2RLoader/PluginSDK/blob/03a5af9e0feb3f95f95e148e330e01f6635950df/LICENSE). The
   release archive has a copy in `third_party/PluginSDK/LICENSE`.

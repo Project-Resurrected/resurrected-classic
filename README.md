@@ -72,8 +72,8 @@ mod, and says what to do about D2RLoader. To install it by hand, take `Resurrect
 
 - **Game version:** checked with Diablo II: Resurrected 3.4 (build 95032) on Windows. The launcher
   starts the mod only on that build. 3.3 (build 93847) should work when installed by hand, but has not been tried.
-- **Updating:** save your own loot filter if you made one, delete `mods\ResurrectedClassic`, then unpack the new
-  archive. Your characters are in another folder and stay.
+- **Updating:** the launcher keeps your loot filter settings. By hand, save `d2rloader\config\` from the mod's folder,
+  delete `mods\ResurrectedClassic`, unpack the new archive and put your loot filter files back. Your characters are in another folder and stay.
 - **Together with PD2 Resurrected:** that mod needs a newer D2RLoader. Use a separate copy of the game for each.
 - **Never play on Battle.net with a modified game.** It can cost you your account.
 </details>
@@ -82,8 +82,8 @@ mod, and says what to do about D2RLoader. To install it by hand, take `Resurrect
 
 - **From D2R:** both graphics modes, automatic gold pickup, quick cast, item comparison, moving items with one click and
   controller play. The mod changes none of them, but it has not been tried with a real controller yet.
-- **Loot filter:** the Project Resurrected loot filter colours gems and skulls and hides nothing by default. Type
-  `/filter` to turn it off, or [write your own](docs/loot-filter.md).
+- **Loot filter:** the Project Resurrected loot filter colours gems and skulls and hides nothing by default. Turn it
+  off or pick another under Esc > Loot Filter, or [write your own](docs/loot-filter.md).
 - **Honest skill texts:** they say what a skill does in this mod, in every language of the game.
 
 ## What will surprise you

@@ -6,8 +6,14 @@ from fractions import Fraction
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from ports.chests import rows  # noqa: E402
+from ports.chests import classes, rows  # noqa: E402
+from reference import Reference  # noqa: E402
 from rules import RULES, SPAWNABLE, load  # noqa: E402
+
+try:
+    REFERENCE, MISSING = Reference(), ""
+except Exception as error:  # noqa: BLE001 - whatever is missing, the reason is shown with the skip
+    REFERENCE, MISSING = None, str(error)
 
 
 class ChestClasses(unittest.TestCase):
@@ -24,6 +30,16 @@ class ChestClasses(unittest.TestCase):
             return sum((shares(item, share * weight / total) for item, weight in made[name].items()), Counter())
 
         self.assertEqual({code: Fraction(count, 30) for code, count in Counter(codes).items()}, {code: share for code, share in shares("chest").items() if share})
+
+    @unittest.skipIf(MISSING, MISSING)
+    def test_a_boss_bonus_always_gives_an_item(self):
+        made = {row[0]: row for row in classes(REFERENCE).records()}
+        for boss in ("Duriel", "Mephisto", "Diablo"):  # 22 items each, no NoDrop
+            row = made[f"Classic bonus {boss}"]
+            self.assertEqual(("1", "0", 22), (row[1], row[2], sum(int(row[i]) for i in range(4, 23, 2) if row[i])))
+            codes = [part[i] for part in map(made.get, filter(None, row[3:23:2])) for i in range(3, 23, 2) if part[i]]
+            self.assertEqual(22, len(set(codes)))
+            self.assertIn("rin", codes)
 
     def test_racks(self):
         load()

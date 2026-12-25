@@ -27,7 +27,7 @@ The owner decided to keep these rules, although they surprise players of today's
 | Enhanced damage on an item | Minimum and maximum damage each roll a percentage | One roll for both | D2R has one roll. The range is the same |
 | Vidala's complete set | One of the pieces adds a single point of damage | No point | Which piece adds it depends on the order you put them on |
 | The point of damage from enhanced damage on armour | Counts for melee only | Counts for bows and crossbows too | D2R gives archers all plain damage from armour |
-| Items that make monsters flee, blind or freeze them | Work on every hit, whatever number the item shows | Flee and freeze on every hit, blind on 99 of 100. Freeze and blind work less often on monsters far above your level. The item shows blind and freeze as +25 | D2R treats the number as a chance |
+| Items that make monsters flee, blind or freeze them | Work on every melee hit, whatever number the item shows | Flee and freeze on every melee hit, blind on 99 of 100. Freeze and blind work less often on monsters far above your level. The item shows blind and freeze as +25 | D2R treats the number as a chance |
 | Magic and exploding arrow items | Show no level | Show level 1 | D2R needs a level |
 | The Eye of Etlich, length of the cold | 2 to 12 seconds | 2 to 10 seconds | D2R cannot save more |
 | Enhanced damage, enhanced defence and chance of blocking | The item names them without a number | The item shows the number | Only the speed bonuses are in words as in 1.06b |
@@ -71,6 +71,7 @@ The owner decided to keep these rules, although they surprise players of today's
 | Charge, next target when the first is gone | In melee reach and within 3.3 yards | In melee reach and within 2 | D2R's rule |
 | Charge while chilled, under Holy Freeze or in heavy armour | Can slow down to nothing | Keeps at least a third of its normal speed | The same lowest percentage as walking |
 | Mace Mastery | Scepters, wands, clubs, hammers and maces | Staves too | D2R counts staves as blunt weapons |
+| Damage of blunt weapons to undead | Half more with scepters, wands, clubs, hammers and maces | Staves too, as the item says | D2R counts staves as blunt weapons |
 | Blessed Hammer | Gains from Might and Fanaticism too | Gains from Concentration only | D2R's rule |
 | Fend | Strikes every monster in reach | 12 at most | D2R's limit. More do not fit around you |
 | Thorns and Iron Golem against players | Return a smaller share than against monsters | The same share | D2R has one number for both |
@@ -84,6 +85,7 @@ The owner decided to keep these rules, although they surprise players of today's
 | Andariel, Duriel, Mephisto, Diablo, Izual, Hephasto | Exact life, defence, attack rating and experience | Up to 1.1% off, life up to 0.3% | Their numbers are too large for D2R's table |
 | Swarms, physical resistance | Stops at 99% | Stops at 95%, as for every other monster | Only a swarm with a bonus such as Stone Skin gets there |
 | Missiles of enchanted uniques | Missiles with damage of their own add it once more as the element | Only the shooter's damage is added | Few uniques shoot one |
+| A Cursed unique's Amplify Damage | A quarter of the monster's level | A fifth of it, plus 1 | Fixed in D2R. The curse is 2 levels lower at level 60 |
 | Claw Vipers | Cold on the charge only | Cold on the bite too | D2R uses one element for both |
 | Fetish Shaman's aura | Reaches 14 to 23 yards by level | 16 to 21 | Fixed steps in D2R |
 | Oblivion Knights | Shield the last ally they find | Shield the nearest | D2R's rule |
@@ -115,7 +117,7 @@ The owner decided to keep these rules, although they surprise players of today's
 
 These parts are D2R's own. Nobody has checked how far they differ, so a difference here is possible and not listed:
 
-- the map files and the way the game puts random maps together; only the sizes in the level tables were compared
+- the map files and the way the game puts random maps together; only the sizes and the numbers of rooms in the level tables were compared
 - sound and music
 - what the townspeople say
 - quest rewards, except the Hellforge
@@ -140,3 +142,5 @@ These parts are D2R's own. Nobody has checked how far they differ, so a differen
 | Double Swing, Frenzy, Leap Attack | D2Game `0x6fd3a040` | |
 | Charge | D2Game `0x6fd4af20` | `0x5622c0` |
 | Swarms, physical resistance | D2Game `0x6fd1c026` | |
+| A Cursed unique's Amplify Damage | D2Game `0x6fcdbfd0` | D2RCore 1.3.1 `0x8208a0` |
+| Damage of blunt weapons to undead | D2Game `0x6fd1e78e` | |

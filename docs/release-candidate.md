@@ -44,9 +44,9 @@ In-game checks are not part of the command: see "The short list" in [TESTING.md]
 
 The owner decides whether the archive may be given to others. It holds, all built and never committed here:
 
-- 64 tables in `data/global/excel/`: D2R's own, with 1.06b's values in the cells the port takes. Four of them,
+- 68 tables in `data/global/excel/`: D2R's own, with 1.06b's values in the cells the port takes. Four of them,
   `rareprefix.txt` and `raresuffix.txt` in both folders, are the game's files unchanged; the loot filter reads them.
-- 4 string files: D2R's own, with the few texts of `patches/080-texts.json` changed. A mod's string file replaces the
+- 6 string files: D2R's own, with the few texts of `patches/080-texts.json` changed. A mod's string file replaces the
   whole file.
 - 7 screen layouts, D2R's own with our changes, and the loot filter's settings page, which is ours.
 - `dataversionbuild.txt`, the number 93847: the same as that build's own file.

@@ -91,7 +91,7 @@ SKILL: dict[str, dict[str, str]] = {
     "67": {"calc1": "ln12"},
     "70": {"petmax": "lvl", **blank("calc1", "aurastat1", "aurastatcalc1", "aurastat2", "aurastatcalc2", "aurastat3",
                                     "aurastatcalc3"),
-           "passivestat4": "velocitypercent", "passivecalc4": "100"},  # 0x6fd42340: speed 200%, limit 0x6fceaa60
+           "passivestat4": "velocitypercent", "passivecalc4": "125"},  # 75 + 125 = 200 (1.06b 0x6fd424c6)
     "72": {"aurastatcalc1": "-par5"},
     "74": {"Param5": "50"},  # 0x6fd41730: half physical, half fire
     "75": golem("par2*(lvl-1)") | {"calc1": f"(100+(par1*(lvl-1)))*(100+{GOLEM_LIFE})/100-100", "Param8": "",

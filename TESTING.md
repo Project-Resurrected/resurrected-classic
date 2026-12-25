@@ -488,3 +488,9 @@ character screen and plays as an expansion character. Whether it can join a Clas
 
 By hand: kill Diablo in Normal, Nightmare and Hell. The end screen shows and the next difficulty opens; no portal leads
 to Act V.
+
+## Raise Skeleton movement speed (#59)
+
+The targeted converter test fails at 175 before the correction and passes at 200 afterwards.
+Both built skill tables contain velocitypercent +125; the 68-table gate has zero open differences.
+The owner waived in-game verification; this is an offline correction only.

@@ -1,0 +1,1 @@
+- **Esc > Loot Filter** opens the loot filter's settings: on or off, the filter file, reload, and three options.

@@ -8,6 +8,21 @@ are the same for everyone. Credits and licence are in [NOTICE.md](../NOTICE.md).
 It hides nothing and writes the names of gems and skulls in violet. Ground labels stay off until you show them, as in
 1.06b; `auto_show_items_on_join` in `loot-filter.toml` changes that. Gold is always picked up.
 
+## Settings
+
+**Esc > Loot Filter** opens the filter's settings. Every change is saved at once in `loot-filter.toml`.
+
+| Setting | What it does |
+| --- | --- |
+| Loot Filter | Turns the filter on or off. On again takes the profile you used last, after a restart the first in the list |
+| Profile | The filter files in the filter folder, and "None (Off)" |
+| Reload | Reads the filter file again, and finds new files |
+| Reload When the File Changes | Does the same by itself when you save the file |
+| Ctrl Shows Hidden Items | See below |
+| Show Item Names When a Game Starts | Switches the ground labels on when you join a game |
+
+The page is in English in every language.
+
 ## Commands
 
 | Type in chat | What it does |
@@ -21,8 +36,9 @@ If your filter hides items, hold **Ctrl** to see them and pick them up.
 ## Your own filter
 
 1. Put a `.json` file in `mods\ResurrectedClassic\d2rloader\config\filter\`.
-2. Name it in `selected_filter` in `mods\ResurrectedClassic\d2rloader\config\loot-filter.toml`.
-3. Restart the game. After that, an edited filter reloads by itself, or with Ctrl+Shift+F9.
+2. Open **Esc > Loot Filter** and pick it under Profile. An edited filter reloads by itself, or with Reload.
+
+If the file has an error, the last working filter stays on and `d2rloader\logs\loot-filter.log` names the line.
 
 Do not edit `classic-default.json`: installing the mod replaces it. Copy it instead. This example hides two kinds of
 armour and shows rings in gold:
@@ -46,5 +62,5 @@ armour and shows rings in gold:
 
 ## Limits
 
-There are no light beams or glows on D2RLoader 1.3.1, no settings page and no drop sounds. Never load a second loot
-filter.
+There are no light beams or glows on D2RLoader 1.3.1 and no drop sounds. D2R's own loot filter is off: the settings page
+takes the place of its screen. Never load a second loot filter.

@@ -161,6 +161,9 @@ In game, with a Classic character in a locked slot:
 
 | Check | Expected |
 | --- | --- |
+| Esc | One Loot Filter button. It opens the settings; closing them with the cross or Esc goes back to the menu with that button lit, and the next Esc to the game, where a click walks |
+| Every control of that page | The tick or the profile changes on the page and in `loot-filter.toml`, and is the same after a restart. Off shows the potions the example filter hid. Reload logs `Loaded ... (options)`; with a broken file it logs the line and keeps the rules |
+| Without `loot-filter.dll` | The menu has no Loot Filter button, and its place does nothing |
 | Loader log | `[loot-filter] Ready.` and `Ground model transform verified`; no `witness` or `mismatch` line except the light beams' |
 | `/filter status` in chat, then in the console | `ON`, `classic-default.json`, `rules=1`, `hide=0`, `text=1` |
 | Start a game without touching the label key | Ground labels are off |
@@ -172,6 +175,9 @@ In game, with a Classic character in a locked slot:
 | Close the game, set `filter/classic-default.json` again, start it, drop a Ruby (gsr) and a Perfect Skull (skz) | Violet name, RGB 200, 120, 255 |
 | Drop a Ring, a Cap and gold | Normal labels; gold is picked up by walking over it |
 | 30 or more drops on one screen, 10 minutes | No crash, no flicker |
+
+The first three rows passed with mouse and keyboard on 2026-12-24 (#57). Not tried: the menu and the page with a
+controller, for lack of one.
 
 ## Combat hooks (#13)
 

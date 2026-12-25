@@ -1,6 +1,6 @@
 [project]
 repo = "Project-Resurrected/resurrected-classic"
-default_branch = "main"
+default_branch = "next"
 glossary = "GLOSSARY.md"
 adr_dir = "docs/adr"
 [issues]

@@ -32,7 +32,7 @@ Each gameplay hook is a part with its own off word ([TESTING.md](TESTING.md)). O
 
 Documents: [ruleset](docs/adr/0003-ruleset.md) and the other [decisions](docs/adr/), [terms](GLOSSARY.md),
 [known differences](docs/deviations.md), [monster AI cells](docs/ai-cells.md), [roadmap](docs/roadmap.md),
-[release candidate](docs/release-candidate.md).
+[release candidate](docs/release-candidate.md), [branches and releases](docs/releasing.md).
 
 ## Setup
 
@@ -66,7 +66,7 @@ python -m unittest discover -s merge/tests
 
 `plugin/build/Release/parts_test.exe <game image>` also compares every patched address with the real game image.
 
-GitHub Actions is started by hand only, when a clean machine is the thing being tested. It runs the portable tests.
+GitHub Actions runs the portable tests and builds the plugins on every pull request. Both must be green to merge.
 
 ## Install into a test copy
 
@@ -76,7 +76,8 @@ numbers are machine settings and stay out of this repository.
 
 ## Pull requests
 
-- Branch from `main`. The PR body opens with `Closes #<issue>`.
+- Branch from `next` and target it; `main` is the last release ([branches and releases](docs/releasing.md)).
+  The PR body opens with `Closes #<issue>`.
 - Port only differences a player notices. Never invent 1.06b behaviour: name the table cell or the function address.
 - A departure from 1.06b gets a row in [docs/deviations.md](docs/deviations.md).
 - For anything a player notices, add `changelog.d/<issue>-<slug>.md`: one bullet, `- ` and a plain sentence. A release

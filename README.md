@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/images/readme-banner.svg" alt="Resurrected Classic: Diablo II 1.06b. Five classes, four acts, before
+  <img src="docs/images/readme-banner.png" alt="Resurrected Classic: Diablo II 1.06b. Five classes, four acts, before
   the expansion." width="100%">
 </p>
 

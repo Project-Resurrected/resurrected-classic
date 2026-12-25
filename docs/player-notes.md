@@ -80,7 +80,7 @@ Automatic gold pickup, quick cast, item comparison, moving items with one click,
 D2R's own and unchanged. Controller play has not been tried with a real controller yet.
 
 The [Project Resurrected loot filter](loot-filter.md) colours gems and skulls and hides nothing unless you tell it to.
-`/filter` turns it off.
+`/filter` or Esc > Loot Filter turns it off.
 
 Skill texts show what the skills do in this mod, in every language of the game.
 

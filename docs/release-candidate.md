@@ -22,8 +22,8 @@ game. It never uploads, tags or publishes. It refuses:
 - a file that must not ship (saves, logs, debug settings), by the toolkit's own list.
 
 The packing is the toolkit's `release/stage.py` and `release/package_release.py`, set up in
-[release.toml](../release.toml). The three classic-* plugins are not built bit for bit the same twice, so two runs of
-one commit differ in those DLLs. `loot-filter.dll` is the same in every build. The manifest's `released` date is the
+[release.toml](../release.toml). The four plugins built here are not bit for bit the same twice, so two runs of one
+commit differ in those DLLs. `loot-filter.dll` is the same in every build. The manifest's `released` date is the
 commit's, not the day of the build.
 
 The archive also holds the README, the changelog, the player notes, the known differences, the loot filter page, NOTICE
@@ -48,7 +48,7 @@ The owner decides whether the archive may be given to others. It holds, all buil
   `rareprefix.txt` and `raresuffix.txt` in both folders, are the game's files unchanged; the loot filter reads them.
 - 4 string files: D2R's own, with the few texts of `patches/080-texts.json` changed. A mod's string file replaces the
   whole file.
-- 5 screen layouts, D2R's own with our changes.
+- 7 screen layouts, D2R's own with our changes, and the loot filter's settings page, which is ours.
 - `dataversionbuild.txt`, the number 93847: the same as that build's own file.
 
 No 1.06b file, picture, sound or map is in it. PD2 Resurrected's public releases hold the same kind of data.

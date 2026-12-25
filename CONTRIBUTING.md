@@ -28,7 +28,7 @@ private and its licence does not allow others to build it ([NOTICE.md](NOTICE.md
 | `tests/game/` | Checks that run inside the game, through the toolkit |
 
 Each gameplay hook is a part with its own off word ([TESTING.md](TESTING.md)). Only
-`plugin/settings-host/` comes from PD2 Resurrected.
+`plugin/settings-host/` and its layout in `files/` come from PD2 Resurrected.
 
 Documents: [ruleset](docs/adr/0003-ruleset.md) and the other [decisions](docs/adr/), [terms](GLOSSARY.md),
 [known differences](docs/deviations.md), [monster AI cells](docs/ai-cells.md), [roadmap](docs/roadmap.md),
@@ -70,7 +70,7 @@ GitHub Actions is started by hand only, when a clean machine is the thing being 
 
 ## Install into a test copy
 
-Close the game, then run `tools/install.ps1 -Game <test game folder>`. It builds the data and installs it with the four
+Close the game, then run `tools/install.ps1 -Game <test game folder>`. It builds the data and installs it with the five
 plugins. Use a separate copy of the game, never the one you play. Test slots are locked through the toolkit; their
 numbers are machine settings and stay out of this repository.
 

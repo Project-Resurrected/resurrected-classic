@@ -3,6 +3,8 @@
   "savepath": "ResurrectedClassic/",
   "title": "Resurrected Classic",
   "version": "0.1.0-alpha",
+  "author": "Synpoo",
+  "website": "https://github.com/Project-Resurrected/resurrected-classic",
   "extendedSaves": true,
   "plugins": [
     "plugin/build/Release/classic-rules.dll",

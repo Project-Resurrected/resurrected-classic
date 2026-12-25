@@ -11,6 +11,11 @@
 // further away: it goes through the padding in front of a function.
 #include "sig_patch.h"
 
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <Windows.h>
+
 namespace boss_items {
 
 constexpr int Set = 5, Rare = 6, Unique = 7;
@@ -151,6 +156,12 @@ void InstallBossItems(const D2RL::PluginContext* context, char* report, size_t s
     Entry* const entries[] = {&g_duriel,     &g_mephisto,   &g_diablo,        &g_cowKing,  &g_padding,    &g_setCode,     &g_makeItem,
                               &g_deleteItem, &g_dataTables, &g_tcIndexByName, &g_tcRecord, &g_itemRecord, &g_itemQuality, &g_unitSeed};
     if (!sig_patch::Resolve(context->exeBase, entries, report, size)) {
+        return;
+    }
+    HMODULE self = nullptr;  // the game holds a pointer into this plugin from now on
+    if (!GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_PIN,
+                            reinterpret_cast<LPCWSTR>(&DropBossItem), &self)) {
+        std::snprintf(report, size, "failed: the plugin could not be kept loaded; nothing patched");
         return;
     }
     g_padding.name = "way to the plugin";

@@ -71,6 +71,7 @@ The owner decided to keep these rules, although they surprise players of today's
 | Charge, next target when the first is gone | In melee reach and within 3.3 yards | In melee reach and within 2 | D2R's rule |
 | Charge while chilled, under Holy Freeze or in heavy armour | Can slow down to nothing | Keeps at least a third of its normal speed | The same lowest percentage as walking |
 | Mace Mastery | Scepters, wands, clubs, hammers and maces | Staves too | D2R counts staves as blunt weapons |
+| Damage of blunt weapons to undead | Half more with scepters, wands, clubs, hammers and maces | Staves too, as the item says | D2R counts staves as blunt weapons |
 | Blessed Hammer | Gains from Might and Fanaticism too | Gains from Concentration only | D2R's rule |
 | Fend | Strikes every monster in reach | 12 at most | D2R's limit. More do not fit around you |
 | Thorns and Iron Golem against players | Return a smaller share than against monsters | The same share | D2R has one number for both |
@@ -142,3 +143,4 @@ These parts are D2R's own. Nobody has checked how far they differ, so a differen
 | Charge | D2Game `0x6fd4af20` | `0x5622c0` |
 | Swarms, physical resistance | D2Game `0x6fd1c026` | |
 | A Cursed unique's Amplify Damage | D2Game `0x6fcdbfd0` | D2RCore 1.3.1 `0x8208a0` |
+| Damage of blunt weapons to undead | D2Game `0x6fd1e78e` | |

@@ -69,7 +69,7 @@ The owner decided to keep these rules, although they surprise players of today's
 | Taunt without a target | Finds a monster up to 23 yards away | Up to 13 | Fixed in D2R |
 | Double Swing, Frenzy and Leap Attack, second target | Within 3.3 yards, whatever the weapon | In melee reach, and within 2.7 yards plus the weapon's reach | D2R's rule. The difference is under a yard |
 | Charge, next target when the first is gone | In melee reach and within 3.3 yards | In melee reach and within 2 | D2R's rule |
-| Charge while chilled, under Holy Freeze or in heavy armour | Can slow down to nothing | Keeps at least a quarter of its speed | D2R's rule |
+| Charge while chilled, under Holy Freeze or in heavy armour | Can slow down to nothing | Keeps at least a third of its normal speed | The same lowest percentage as walking |
 | Mace Mastery | Scepters, wands, clubs, hammers and maces | Staves too | D2R counts staves as blunt weapons |
 | Blessed Hammer | Gains from Might and Fanaticism too | Gains from Concentration only | D2R's rule |
 | Fend | Strikes every monster in reach | 12 at most | D2R's limit. More do not fit around you |

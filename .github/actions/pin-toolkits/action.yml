@@ -1,0 +1,36 @@
+name: Pin the toolkits
+description: >-
+  Checks out the two toolkit commits in worktrees of their own: toolkit.version builds the mod, launcher-toolkit.version
+  packs it for the launcher. Sets LAUNCHER_TOOLKIT, D2R_TOOLKIT, D2R_TOOLKIT_STRICT and MODKIT_CASCLIB.
+inputs:
+  main:
+    description: The runner's d2rAI-toolkit checkout (vars.D2R_TOOLKIT). It is only fetched, never moved.
+    required: true
+runs:
+  using: composite
+  steps:
+    - shell: powershell
+      env:
+        MAIN: ${{ inputs.main }}
+      run: |
+        $ErrorActionPreference = 'Continue'  # native stderr is progress here; every exit code is checked
+        $pin = "$(Get-Content launcher-toolkit.version)".Trim()
+        if ($pin -notmatch '^[0-9a-f]{40}$') { throw "launcher-toolkit.version: not a full commit SHA" }
+        git -C $env:MAIN cat-file -e "$pin^{commit}" 2>$null
+        if ($LASTEXITCODE) {
+            git -C $env:MAIN fetch -q --no-write-fetch-head origin $pin
+            if ($LASTEXITCODE) { throw "toolkit commit $pin is not on origin" }
+        }
+        # the toolkit's own helper, from the newer commit: the older one has none yet
+        $helper = Join-Path $env:RUNNER_TEMP "ci_toolkit_pin-$pin.ps1"
+        git -C $env:MAIN show "${pin}:tools/ci_toolkit_pin.ps1" | Set-Content -Encoding utf8 $helper
+        if ($LASTEXITCODE) { throw "toolkit $pin has no tools/ci_toolkit_pin.ps1" }
+        $base = Join-Path $env:RUNNER_TOOL_CACHE "d2r-toolkit"
+        foreach ($file in "launcher-toolkit.version", "toolkit.version") {  # the last one stays D2R_TOOLKIT
+            # PD2 Resurrected's lock: its runner makes worktrees in the same checkout
+            powershell -ExecutionPolicy Bypass -File $helper -Main $env:MAIN -PinFile $file -Base $base -MutexName 'Global\pd2r-ci-toolkit'
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+        }
+        Add-Content -Encoding utf8 $env:GITHUB_ENV "LAUNCHER_TOOLKIT=$(Join-Path $base $pin)"
+        # the helper pointed it at the older toolkit, and the newer one's scripts would import modkit from there
+        Add-Content -Encoding utf8 $env:GITHUB_ENV "PYTHONPATH="

@@ -44,7 +44,7 @@ also writes `dist/<version>/launcher/`: the same archive with the `release-manif
 [launcher.toml](../launcher.toml). The toolkit there only packs what the pinned one built, and needs
 `catalog.gate_game_build`. The D2R folder is the one the release was tested in, with D2RLoader 1.3.1; it is only read. It
 downloads the live feed to add this product to it, and uploads nothing. The patch notes are the changelog's section for
-the version, so step 2 below comes first.
+the version.
 
 The plugins differ in each build, so publish the files of one run and do not build again. From that toolkit, with
 `RESURRECTED_VALIDATE_RELEASE` set as its `docs/release.md` says:
@@ -55,14 +55,10 @@ python release/github_release.py <version> --assets <dist>/launcher --config <di
 
 It makes the release public first and changes the feed last. The built commit is in `manifest.json`.
 
-## Before a real release
+## A real release
 
-1. Set `version` in `mod.json`. The plugins and the archive take it from there; `--version` alone does not reach the
-   plugins.
-2. Rename `### Unreleased` in [CHANGELOG.md](../CHANGELOG.md) to `### <version> (<YYYY-MM-DD>)`, with the bullets from
-   `changelog.d/` folded in.
-3. Correct what says that nothing is released: the README's badge, note and install section, the player notes, and the
-   roadmap.
+The version, the changelog and the publication: [branches and releases](releasing.md). The `release` workflow runs this
+command with the toolkit commit in `launcher-toolkit.version` and publishes the files of that one run.
 
 ## Blizzard's data in the archive
 

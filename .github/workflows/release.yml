@@ -1,0 +1,117 @@
+name: release
+# The full build, the package and the launcher release, on the owner's runner: it needs the game and the 1.06b
+# files, which never go to GitHub. Only from main: called by release-auto.yml on a promotion, or by hand (the
+# recovery path). dry_run, on by default, stops before the publish job: no tag, no release, no launcher feed.
+# docs/releasing.md. From PD2 Resurrected's release.yml.
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Build, package and check only: no tag, GitHub release or launcher feed"
+        type: boolean
+        default: true
+  workflow_call:
+    inputs:
+      dry_run:
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: powershell
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.workflow_ref == format('{0}/.github/workflows/release-auto.yml@refs/heads/main', github.repository)))
+    runs-on: [self-hosted, windows]
+    timeout-minutes: 60
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    env:
+      MODKIT_CACHE: ${{ vars.D2R_TOOLKIT }}\d2r-data
+      MODKIT_GAME: ${{ vars.D2R_GAME }}  # only read: D2R 3.4 with the D2RLoader release.toml names
+      D2_PATCHES: ${{ vars.D2_PATCHES }}
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5  # v4.3.1
+        with:
+          submodules: true
+          persist-credentials: false
+      - uses: ./.github/actions/pin-toolkits
+        with:
+          main: ${{ vars.D2R_TOOLKIT }}
+      - name: Build and package
+        # tables, table gate, every test, plugins, the archive and the launcher's release (docs/release-candidate.md)
+        run: py -3 tools/release_candidate.py --launcher "$env:LAUNCHER_TOOLKIT" "$env:MODKIT_GAME"; exit $LASTEXITCODE
+      - id: version
+        name: The launcher's own check
+        env:
+          RESURRECTED_VALIDATE_RELEASE: ${{ vars.RESURRECTED_VALIDATE_RELEASE }}
+        run: |
+          $v = (Get-Content mod.json -Raw | ConvertFrom-Json).version
+          py -3 "$env:LAUNCHER_TOOLKIT\release\release_validate.py" "dist\$v\launcher"; if ($LASTEXITCODE) { throw "the launcher's validate-release refused the release" }
+          "version=$v" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
+        with:
+          name: release
+          path: |
+            dist/*/launcher/*.7z
+            dist/*/launcher/RELEASE_NOTES-*.md
+            dist/*/launcher/release-manifest.json
+            dist/*/launcher/feed.json
+            dist/*/launcher/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+
+  publish:
+    needs: build
+    if: ${{ !inputs.dry_run && github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.workflow_ref == format('{0}/.github/workflows/release-auto.yml@refs/heads/main', github.repository))) }}
+    environment: release
+    runs-on: [self-hosted, windows]
+    timeout-minutes: 30
+    env:
+      VERSION: ${{ needs.build.outputs.version }}
+      RESURRECTED_VALIDATE_RELEASE: ${{ vars.RESURRECTED_VALIDATE_RELEASE }}
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5  # v4.3.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4
+        with:
+          name: release
+          path: release-files
+      - uses: ./.github/actions/pin-toolkits
+        with:
+          main: ${{ vars.D2R_TOOLKIT }}
+      - name: Publish, then point the launcher's feed at it
+        env:
+          # Contents: write on this repository (the release) and on resurrected-launcher (the shared feed)
+          GH_TOKEN: ${{ secrets.LAUNCHER_FEED_TOKEN }}
+        run: |
+          $v = $env:VERSION
+          if (-not $env:GH_TOKEN) { throw "set LAUNCHER_FEED_TOKEN in the release environment" }
+          $ErrorActionPreference = 'Continue'  # a new tag answers "Not Found" on stderr
+          $out = gh api "repos/$env:GITHUB_REPOSITORY/git/ref/tags/v$v" --silent 2>&1 | Out-String
+          $code = $LASTEXITCODE
+          $ErrorActionPreference = 'Stop'
+          if ($code -eq 0) { throw "tag v$v already exists: docs/releasing.md, If publishing fails" }
+          if ($out -notmatch 'HTTP 404') { throw "could not check tag v${v}: $out" }
+          # github_release.py reuses a draft with the commit and notes it was made with: never one of another commit
+          $drafts = gh api "repos/$env:GITHUB_REPOSITORY/releases?per_page=100" --jq '.[] | select(.draft) | [.tag_name, .target_commitish] | @tsv'
+          if ($LASTEXITCODE) { throw "could not list the releases" }
+          $draft = @($drafts | Where-Object { $_ -like "v$v`t*" } | ForEach-Object { $_.Split("`t")[1] })[0]
+          if ($draft -and $draft -ne $env:GITHUB_SHA) { throw "a draft of v$v from commit $draft is left: delete it on GitHub, then re-run this job" }
+          # release.toml with launcher.toml, as tools/release_candidate.py joins them
+          $config = "$env:RUNNER_TEMP\launcher-release.toml"
+          [IO.File]::WriteAllText($config, (("release.toml", "launcher.toml" | ForEach-Object { [IO.File]::ReadAllText("$env:GITHUB_WORKSPACE\$_") }) -join "`n"))
+          $files = (Get-ChildItem release-files -Recurse -Filter SHA256SUMS | Select-Object -First 1).DirectoryName
+          # a draft, uploaded and checked, then public and Latest; the shared feed changes last
+          py -3 "$env:LAUNCHER_TOOLKIT\release\github_release.py" $v --assets $files --config $config --commit $env:GITHUB_SHA
+          if ($LASTEXITCODE) { throw "publishing failed: docs/releasing.md, If publishing fails" }

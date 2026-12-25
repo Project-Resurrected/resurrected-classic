@@ -24,9 +24,6 @@ It does **not** cover, and grants no rights to:
   its [licence](https://github.com/D2RLoader/PluginSDK/blob/03a5af9e0feb3f95f95e148e330e01f6635950df/LICENSE). The
   release archive has a copy in `third_party/PluginSDK/LICENSE`.
 
-The banner's lettering is drawn from EB Garamond and Inter, both under the SIL Open Font License. No font file is
-included.
-
 ## No affiliation
 
 We are not affiliated with, endorsed or sponsored by Blizzard Entertainment or the authors above. All credit for their

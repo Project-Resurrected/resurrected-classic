@@ -16,7 +16,8 @@ foreach(name classic-rules classic-maps classic-ui aa-settings-host)
     target_link_libraries(${name} PRIVATE plugin_common)
     target_include_directories(${name} PRIVATE common)
     target_compile_definitions(${name} PRIVATE CLASSIC_PLUGIN_NAME="${name}" CLASSIC_PLUGIN_VERSION="${MOD_VERSION}")
-    target_compile_options(${name} PRIVATE /W4 /permissive- /EHsc /utf-8)
+    # /MP: cmake --parallel only builds projects side by side, not the files of one
+    target_compile_options(${name} PRIVATE /W4 /permissive- /EHsc /utf-8 /MP)
     set_property(TARGET ${name} PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded")
 endforeach()
 

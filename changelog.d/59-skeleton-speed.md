@@ -1,1 +1,0 @@
-- Fixed raised skeleton movement speed to match Diablo II 1.06b.

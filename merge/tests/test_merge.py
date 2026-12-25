@@ -138,7 +138,7 @@ class MergeTests(unittest.TestCase):
         for level, real in ((1, 5.1), (20, 16.4)):  # what D2R's own step function gave in the review
             self.assertAlmostEqual(reach(12, -1000, 12, 2 * (level - 1)), real, delta=0.05)
         shown = skills.DESC["130"]["desccalca3"]
-        self.assertEqual(shown, "((lvl<6) ? 4+lvl : 11+((lvl-6)*3+4)/8)*2")
+        self.assertEqual(shown, "((lvl<6) ? (4+lvl) : (11+((lvl-6)*3+4)/8))*2")
         for lvl in range(1, 21):
             howl = 4 + lvl if lvl < 6 else 11 + ((lvl - 6) * 3 + 4) // 8
             self.assertLess(abs(howl - reach(12, -1000, 12, 2 * (lvl - 1))), 1, lvl)

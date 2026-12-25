@@ -33,6 +33,28 @@ and the licences. A test checks that every link between them works there.
 
 In-game checks are not part of the command: see "The short list" in [TESTING.md](../TESTING.md).
 
+## For the launcher
+
+```text
+python tools/release_candidate.py --launcher <newer toolkit> <D2R folder>
+```
+
+also writes `dist/<version>/launcher/`: the same archive with the `release-manifest.json` and `feed.json` that
+[resurrected-launcher](https://github.com/Project-Resurrected/resurrected-launcher) reads. The settings are in
+[launcher.toml](../launcher.toml). The toolkit there only packs what the pinned one built, and needs
+`catalog.gate_game_build`. The D2R folder is the one the release was tested in, with D2RLoader 1.3.1; it is only read. It
+downloads the live feed to add this product to it, and uploads nothing. The patch notes are the changelog's section for
+the version, so step 2 below comes first.
+
+The plugins differ in each build, so publish the files of one run and do not build again. From that toolkit, with
+`RESURRECTED_VALIDATE_RELEASE` set as its `docs/release.md` says:
+
+```text
+python release/github_release.py <version> --assets <dist>/launcher --config <dist>/launcher.toml --commit <built commit>
+```
+
+It makes the release public first and changes the feed last. The built commit is in `manifest.json`.
+
 ## Before a real release
 
 1. Set `version` in `mod.json`. The plugins and the archive take it from there; `--version` alone does not reach the
@@ -48,8 +70,8 @@ The owner decides whether the archive may be given to others. It holds, all buil
 
 - 68 tables in `data/global/excel/`: D2R's own, with 1.06b's values in the cells the port takes. Four of them,
   `rareprefix.txt` and `raresuffix.txt` in both folders, are the game's files unchanged; the loot filter reads them.
-- 6 string files: D2R's own, with the few texts of `patches/080-texts.json` changed. A mod's string file replaces the
-  whole file.
+- 6 string files: D2R's own, with the few texts of `patches/080-texts.json` and `090-speed-words.json` changed. A mod's
+  string file replaces the whole file.
 - 7 screen layouts, D2R's own with our changes, and the loot filter's settings page, which is ours.
 - 2 particle effects for the loot filter's beam and glow, made from the game's own.
 - `dataversionbuild.txt`, the number 93847: the same as that build's own file.

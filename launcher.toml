@@ -1,0 +1,16 @@
+# The release for the Resurrected launcher. tools/release_candidate.py --launcher adds this to release.toml, for a toolkit
+# newer than toolkit.version: the pinned one builds the mod and knows neither this catalog nor the game-build gate.
+
+[repos]
+github = "Project-Resurrected/resurrected-classic"
+
+# The builder appends game_exe and loader_files, so [catalog] stays the last table.
+[catalog]
+product_id = "project-classic"
+min_launcher_version = "0.3.0"  # the first launcher with a page for this product
+gate_game_build = true          # Play is refused on a game build this release was not tested with
+required_settings = [{file = "d2rloader/config/d2rloader.toml", key = "d2rcore.save_format.mode", value = "extended"}]
+save_format_version = 1         # raise it, with save_breaking and a notice, in a release that breaks saves
+feed_url = "https://github.com/Project-Resurrected/resurrected-launcher/releases/download/catalog/feed.json"
+feed_repo = "Project-Resurrected/resurrected-launcher"
+feed_tag = "catalog"
